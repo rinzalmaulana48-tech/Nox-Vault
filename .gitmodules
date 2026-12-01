@@ -1,0 +1,4 @@
+[submodule "tools/craft-anything"]
+	path = tools/craft-anything
+	url = https://github.com/storytold/craft-anything.git
+	shallow = true
