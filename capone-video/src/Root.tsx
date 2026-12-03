@@ -3,6 +3,7 @@ import {Composition} from 'remotion';
 import {SheetStyle, SheetEras} from './Sheet';
 import {CastTest} from './cap/CastTest';
 import {Capone, END} from './Film';
+import {V2Test, V2_TEST_LEN} from './v2/test';
 
 export const Root = () => (
   <>
@@ -13,5 +14,6 @@ export const Root = () => (
     <Composition id="CastTest1" component={() => <CastTest row={1} />} durationInFrames={30} fps={30} width={1920} height={1080} />
     <Composition id="CastTest2" component={() => <CastTest row={2} />} durationInFrames={30} fps={30} width={1920} height={1080} />
     <Composition id="Capone" component={Capone} durationInFrames={Math.round(END * 30)} fps={30} width={1920} height={1080} />
+    <Composition id="V2Test" component={V2Test} durationInFrames={V2_TEST_LEN} fps={30} width={1920} height={1080} />
   </>
 );
