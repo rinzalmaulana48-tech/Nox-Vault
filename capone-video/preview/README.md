@@ -7,3 +7,4 @@ Karakter digambar dengan kode (SVG) di `src/capone.tsx`, bukan gambar AI, jadi b
 Foto referensi (domain publik, Wikimedia Commons): `public/ref_capone_1930.jpg`, `public/ref_capone_mugshot.jpg`.
 
 Render ulang: `COMP=SheetStyle SC=1 node stills.mjs out 0` (atau `SheetEras`, `SheetErasTebal`).
+- `03_capone_4_gaya_vektor.png`: Capone 1929 setengah badan, proporsi dewasa seperti borninlore, dalam 4 gaya vektor: semi-realis garis tipis, garis tebal & kontras, flat tanpa outline, noir 1920-an. Dibuat oleh `style-explore/capone_styles.py` (satu geometri, 4 gaya).
