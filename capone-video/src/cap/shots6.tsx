@@ -244,7 +244,7 @@ export const S102: React.FC<SP> = ({f, d, a}) => {
           </g> : null}
         </W></Layer>
       </Camera>
-      <Big f={f} at={a(505.5)} text="SOMETHING ELSE FOLLOWED YOU" x={960} y={110} size={62} color={CREAM} />
+      <Big f={f} at={a(505.5)} text="SOMETHING ELSE FOLLOWED YOU" x={1110} y={110} size={62} color={CREAM} />
       {f > ty ? <Big f={f} at={ty} text="20 YEARS ASLEEP" x={1440} y={700} size={76} color={GOLD} rot={-4} /> : null}
     </>
   );
@@ -322,7 +322,7 @@ export const S104: React.FC<SP> = ({f, d, a}) => {
 // S105 1939 — pemerintah melepaskan sisa dirimu pulang
 export const S105: React.FC<SP> = ({f, d, a}) => {
   const to = a(529.6);
-  const op = pr(f, to, to + 30, io);
+  const op = pr(f, to - 6, to + 54, io);
   const walk = pr(f, to + 10, d, lin);
   return (
     <>
@@ -440,7 +440,7 @@ export const S108: React.FC<SP> = ({f, d, a}) => {
 // S109 cermin: wajah dengan bekas luka — "perang di Prancis"
 export const S109: React.FC<SP> = ({f, d, a}) => {
   const tsc = a(549.4), tfr = a(551.0), te = a(553.9);
-  const fade = pr(f, te, te + 30);
+  const fade = pr(f, te, te + 18);
   return (
     <>
       <Camera cam={camKeys(f, [[0, {x: 1100, y: 480, z: 1.2}], [d, {x: 1080, y: 460, z: 1.3}]])} bg="#3a2a2a">
@@ -454,11 +454,11 @@ export const S109: React.FC<SP> = ({f, d, a}) => {
         </W></Layer>
       </Camera>
       {f > tsc ? <NameLabel f={f} at={tsc} x={1700} y={200} tx={1300} ty={430} name="THE SCARS" /> : null}
-      {f > tfr ? <div style={{position: 'absolute', left: 120, top: 120, opacity: 1 - fade * 0.8}}>
+      {f > tfr ? <div style={{position: 'absolute', left: 120, top: 120, opacity: 1 - fade}}>
         <div style={{fontFamily: FONT.title, fontSize: 56, color: CREAM, WebkitTextStroke: `6px ${OL}`, paintOrder: 'stroke fill', transform: `scale(${pop(f, tfr, 8)})`, transformOrigin: 'left'}}>THE STORY: <span style={{color: GOLD}}>"A WAR IN FRANCE"</span></div>
         {f > a(552.1) ? <div style={{fontFamily: FONT.title, fontSize: 56, color: CREAM, WebkitTextStroke: `6px ${OL}`, paintOrder: 'stroke fill', marginTop: 10, transform: `scale(${pop(f, a(552.1), 8)})`, transformOrigin: 'left'}}>THE TRUTH: <span style={{color: RED}}>A BROOKLYN BAR</span></div> : null}
       </div> : null}
-      {f > te ? <Big f={f} at={te + 10} text="EITHER WAY... FORGOTTEN" x={960} y={820} size={60} color={CREAM} /> : null}
+      {f > te + 16 ? <Big f={f} at={te + 16} text="EITHER WAY... FORGOTTEN" x={560} y={180} size={60} color={CREAM} /> : null}
     </>
   );
 };
@@ -569,7 +569,7 @@ export const S112: React.FC<SP> = ({f, d, a}) => {
       )}
       <Big f={f} at={a(574.9)} text="TORRIO'S ANSWER" x={960} y={100} size={70} color={CREAM} />
       {f > tk && f < to ? <Big f={f} at={tk} text="THE KEYS TO A KINGDOM" x={960} y={190} size={52} color={GOLD} /> : null}
-      {f > tr && f < to ? <Big f={f} at={tr} text="WALKED AWAY RICH" x={1500} y={420} size={56} color={GOLD} rot={4} /> : null}
+      {f > tr && f < to ? <Big f={f} at={tr} text="WALKED AWAY RICH" x={1250} y={420} size={56} color={GOLD} rot={4} /> : null}
       {f >= to ? <Big f={f} at={to + 4} text="DIED AN OLD MAN" x={1500} y={300} size={64} color={GOLD} rot={5} /> : null}
     </>
   );
