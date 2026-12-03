@@ -347,7 +347,7 @@ export const S51: React.FC<SP> = ({f, d, a}) => {
         </W></Layer>
       </Camera>
       {f > th ? <Big f={f} at={th} text="...AND HOLDS ON" x={960} y={220} size={86} color={CREAM} /> : null}
-      <Flash at={[tr + 2, tr + 7, tr + 11, tr + 18]} d={4} color="#fff6d0" o={0.8} />
+      <Flash at={[tr + 2, tr + 12, tr + 23]} d={6} color="#fff6d0" o={0.55} />
       <Dim o={pr(f, tr + 8, tr + 30) * 0.7} />
     </>
   );
@@ -411,7 +411,7 @@ export const S54: React.FC<SP> = ({f, d, a}) => {
         </W></Layer>
       </Camera>
       <Tag f={f} at={4} text="JANUARY 1925" sub="outside Torrio's home" />
-      <Flash at={shots} d={4} color="#fff2c0" o={0.85} />
+      <Flash at={[ts, ts + 10, ts + 20]} d={6} color="#fff2c0" o={0.55} />
       {shots.map((t, i) => f >= t ? <div key={i} style={{position: 'absolute', left: 1500 + i * 60 - 120, top: 200, transform: `scale(${pop(f, t, 6)})`, fontFamily: FONT.title, fontSize: 90, color: RED, WebkitTextStroke: `6px ${CREAM}`, paintOrder: 'stroke fill'}}>●</div> : null)}
       {f > shots[4] + 6 ? <Big f={f} at={shots[4] + 6} text="5 TIMES" x={1560} y={380} size={110} color={CREAM} shadow="#a01020" /> : null}
     </>

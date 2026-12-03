@@ -54,7 +54,7 @@ export const S77: React.FC<SP> = ({f, d, a}) => {
 export const S78: React.FC<SP> = ({f, d, a}) => {
   const tp = a(372.6), ts = a(374.2);
   const enter = pr(f, tp - 6, tp + 20, eo);
-  const fl = [ts, ts + 3, ts + 6, ts + 9, ts + 13, ts + 17, ts + 22, ts + 28];
+  const fl = [ts, ts + 10, ts + 21];
   const cam = camKeys(f, [[0, {x: 960, y: 540, z: 1.1}], [tp, {x: 960, y: 560, z: 1.0}], [d, {x: 960, y: 560, z: 1.0}]]);
   return (
     <>
@@ -69,7 +69,7 @@ export const S78: React.FC<SP> = ({f, d, a}) => {
       </Camera>
       <Tag f={f} at={4} text="2122 N. CLARK ST." sub="February 14, 1929 · morning" />
       {f > tp ? <Big f={f} at={tp} text="FAKE POLICE" x={960} y={180} size={86} color={CREAM} shadow="#2a3450" /> : null}
-      <Flash at={fl} d={3} color="#fff2c0" o={0.9} />
+      <Flash at={fl} d={6} color="#fff2c0" o={0.6} />
       <Dim o={pr(f, ts, ts + 30) * 0.88} />
     </>
   );
@@ -111,7 +111,7 @@ export const S80: React.FC<SP> = ({f, d, a}) => {
       <Newspaper f={f} at={a(380.5)} head="CHICAGO HORROR" x={1500} y={330} rot={6} w={520} date="LONDON" />
       <Newspaper f={f} at={a(381.0)} head="7 SLAIN" x={420} y={760} rot={5} w={460} date="PARIS" />
       <Newspaper f={f} at={a(381.6)} head="WHO WILL STOP HIM?" x={1500} y={760} rot={-5} w={520} date="WASHINGTON" />
-      {f > tf ? <Big f={f} at={tf} text="NO MORE SMILES" x={960} y={140} size={80} color={RED} shadow="#1d1820" /> : null}
+      {f > tf ? <Big f={f} at={tf} text="NO MORE SMILES" x={960} y={86} size={62} color={RED} shadow="#1d1820" /> : null}
     </>
   );
 };
@@ -184,12 +184,12 @@ export const S84: React.FC<SP> = ({f, d, a}) => {
       <Camera cam={camKeys(f, [[0, {z: 1.05}], [d, {z: 1.15}]])} bg="#2a1c2a">
         <Layer p={1}><W>
           <Backdrop id="s84b" c1="#4a3a4a" c2="#140c14" />
-          <Capone f={f} uid="s84c" era="silk" x={960} y={1080} h={900} mouth="grin" />
+          <Capone f={f} uid="s84c" era="silk" x={960} y={1150} h={900} mouth="grin" />
           {f < tp ? Array.from({length: 6}).map((_, i) => { const t = ((f + i * 7) % 30) / 30; const s = i % 2 ? 1 : -1; return <g key={i} transform={`translate(${960 + s * lerp(900, 230, Math.min(1, t * 2)) + (t > 0.5 ? s * (t - 0.5) * 600 : 0)} ${380 + i * 70 - (t > 0.5 ? (t - 0.5) * 400 : 0)})`}><ellipse rx={18} ry={8} fill="#c8a040" stroke={OL} strokeWidth={3} /></g>; }) : null}
           {f >= tp ? <g transform={`translate(1500 600) scale(${pop(f, tp, 10)}) rotate(6)`}>{R(-200, -150, 400, 300, '#c8a870', 6, 10)}<text x={0} y={20} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={60} fill={OL}>EVIDENCE</text><text x={0} y={90} textAnchor="middle" fontFamily="Caveat" fontWeight={700} fontSize={56} fill={RED}>(empty)</text></g> : null}
         </W></Layer>
       </Camera>
-      {f < tp ? <Big f={f} at={a(404.7)} text="CAN'T TOUCH YOU" x={960} y={150} size={86} color={CREAM} /> : <Big f={f} at={tp} text="CAN'T PROVE ANYTHING" x={960} y={150} size={86} color={CREAM} />}
+      {f < tp ? <Big f={f} at={a(404.7)} text="CAN'T TOUCH YOU" x={960} y={128} size={80} color={CREAM} /> : <Big f={f} at={tp} text="CAN'T PROVE ANYTHING" x={960} y={128} size={80} color={CREAM} />}
     </>
   );
 };

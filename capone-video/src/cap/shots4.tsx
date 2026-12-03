@@ -336,7 +336,7 @@ export const S72: React.FC<SP> = ({f, d, a}) => {
           {f > tr ? Array.from({length: 4}).map((_, i) => <path key={i} d="M0 -30 L6 -6 L30 0 L6 6 L0 30 L-6 6 L-30 0 L-6 -6 Z" transform={`translate(${975 + Math.cos(i * 1.6 + f / 10) * 40} ${475 + Math.sin(i * 1.6 + f / 10) * 34}) scale(${0.3 + 0.4 * Math.abs(Math.sin(f / 6 + i))})`} fill="#ffffff" />) : null}
         </W></Layer>
       </Camera>
-      <Big f={f} at={a(337.0)} text="LOUDER THAN ANY MAN IN CHICAGO" x={960} y={160} size={56} color={CREAM} />
+      {f < ts ? <><Big f={f} at={a(337.0)} text="LOUDER THAN" x={400} y={470} size={64} color={CREAM} /><Big f={f} at={a(337.2)} text="ANY MAN IN CHICAGO" x={400} y={550} size={58} color={CREAM} /></> : null}
       {f >= ts && f < tr ? <Big f={f} at={ts} text="SILK SUITS" x={1500} y={460} size={90} color={GOLD} /> : null}
       {f >= tr && f < tf ? <Big f={f} at={tr} text="DIAMOND RING" x={1500} y={420} size={90} color={GOLD} sub="the size of a marble" /> : null}
       {f >= tf ? <Big f={f} at={tf} text="PEARL-GREY FEDORA" x={1460} y={760} size={80} color={GOLD} /> : null}
@@ -360,7 +360,7 @@ export const S73: React.FC<SP> = ({f, d, a}) => {
           <Crown x={960} y={lerp(-200, 230, crown)} s={0.55} r={wob(f, 1, 3, 40)} />
         </W></Layer>
       </Camera>
-      {f > a(347.3) ? <Big f={f} at={a(347.3)} text="THE WHOLE POINT OF A KING" x={960} y={160} size={62} color={CREAM} /> : null}
+      {f > a(347.3) ? <><Big f={f} at={a(347.3)} text="THE WHOLE POINT" x={330} y={470} size={62} color={CREAM} /><Big f={f} at={a(347.5)} text="OF A KING" x={330} y={550} size={62} color={GOLD} /></> : null}
     </>
   );
 };
