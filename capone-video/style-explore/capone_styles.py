@@ -108,8 +108,9 @@ STYLES = {
 }
 
 
-def svg_for(key, uid):
-    s = STYLES[key]
+def svg_for(key, uid, parts='all', raw=False, over=None):
+    """parts: 'all' = bust lengkap; 'neck' = leher saja; 'head' = kepala tanpa leher/badan/latar. raw=True -> (defs, isi)."""
+    s = {**STYLES[key], **(over or {})}
     ol = s['ol'] or 'none'
     ow = s['ow'] if s['outline'] else 0
     fine = s['fine']
@@ -140,43 +141,49 @@ def svg_for(key, uid):
     defs.append(f'<linearGradient id="{uid}bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{s["bg"][0]}"/><stop offset="1" stop-color="{s["bg"][1]}"/></linearGradient>')
     if s['halftone']:
         defs.append(f'<pattern id="{uid}ht" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4.5" cy="4.5" r="2.1" fill="{s["ol"]}" opacity="0.55"/></pattern>')
-    add(f'<rect x="-20" y="-20" width="640" height="840" fill="url(#{uid}bg)"/>')
-    if key == 'semi':  # siluet kota Chicago tipis
-        add('<path d="M0 520 L0 430 L40 430 L40 380 L70 380 L70 300 L96 300 L96 380 L130 380 L130 450 L170 450 L170 520 Z M600 520 L600 360 L566 360 L566 300 L546 280 L526 300 L526 400 L490 400 L490 520 Z" fill="#2a1730" opacity="0.55"/>')
-    if key == 'bold':
-        add('<circle cx="300" cy="320" r="300" fill="#a3242c" opacity="0.35"/>')
-    if key == 'flat':
-        for i, y in enumerate(range(80, 760, 120)):
-            add(f'<rect x="{20 + (i % 2) * 40}" y="{y}" width="{520 - (i % 3) * 60}" height="18" rx="9" fill="#ffffff" opacity="0.06"/>')
-    if key == 'noir':
-        add('<rect x="-20" y="-20" width="640" height="840" fill="url(#' + uid + 'ht)" opacity="0.12"/>')
-        add('<path d="M0 640 L600 520 L600 800 L0 800 Z" fill="#2a1c14" opacity="0.12"/>')
+    if parts == 'all':
+        add(f'<rect x="-20" y="-20" width="640" height="840" fill="url(#{uid}bg)"/>')
+        if key == 'semi':  # siluet kota Chicago tipis
+            add('<path d="M0 520 L0 430 L40 430 L40 380 L70 380 L70 300 L96 300 L96 380 L130 380 L130 450 L170 450 L170 520 Z M600 520 L600 360 L566 360 L566 300 L546 280 L526 300 L526 400 L490 400 L490 520 Z" fill="#2a1730" opacity="0.55"/>')
+        if key == 'bold':
+            add('<circle cx="300" cy="320" r="300" fill="#a3242c" opacity="0.35"/>')
+        if key == 'flat':
+            for i, y in enumerate(range(80, 760, 120)):
+                add(f'<rect x="{20 + (i % 2) * 40}" y="{y}" width="{520 - (i % 3) * 60}" height="18" rx="9" fill="#ffffff" opacity="0.06"/>')
+        if key == 'noir':
+            add('<rect x="-20" y="-20" width="640" height="840" fill="url(#' + uid + 'ht)" opacity="0.12"/>')
+            add('<path d="M0 640 L600 520 L600 800 L0 800 Z" fill="#2a1c14" opacity="0.12"/>')
 
     # badan
-    cj = clip('j', JACKET)
-    shape(JACKET, s['suit'])
-    for x in range(-10, 620, 26):
-        add(f'<path d="M{x} 560 L{x + 6} 800" stroke="{s["stripe"]}" stroke-width="2" {cj}/>')
-    shade("M330 556 L455 556 C520 568 580 600 612 650 L612 800 L380 800 Z", s['suit_sh'], cj)
-    shape(SHIRT, s['shirt'])
-    cs = clip('s', SHIRT)
-    shade("M205 556 L458 552 L440 590 C380 610 280 610 222 590 Z", s['shirt_sh'], cs)
-    shape(NECK, s['skin'])
-    shade(NECK_SH, s['skin_sh'], clip('n', NECK))
-    shape(COLLAR_L, s['shirt'])
-    shape(COLLAR_R, s['shirt'])
-    shade(COLLAR_R, s['shirt_sh'], clip('cr', COLLAR_R), 0.7)
-    shape(TIE, s['tie'])
-    shade("M330 642 L351 642 L374 800 L330 800 Z", s['tie_sh'], clip('t', TIE))
-    shape(TIE_KNOT, s['tie'])
-    shape(LAPEL_L, s['suit'])
-    shape(LAPEL_R, s['suit'])
-    shade(LAPEL_R, s['suit_sh'], clip('lr', LAPEL_R), 0.8)
-    shape(POCKET, s['suit_sh'])
-    shape(POCKET_SQ, s['shirt'], sw=ow * 0.7)
-    if s['rim']:
-        add(f'<path d="M-10 660 C30 600 100 572 160 560" fill="none" stroke="{s["rim"]}" stroke-width="5" stroke-linecap="round"/>')
+    if parts == 'all':
+        cj = clip('j', JACKET)
+        shape(JACKET, s['suit'])
+        for x in range(-10, 620, 26):
+            add(f'<path d="M{x} 560 L{x + 6} 800" stroke="{s["stripe"]}" stroke-width="2" {cj}/>')
+        shade("M330 556 L455 556 C520 568 580 600 612 650 L612 800 L380 800 Z", s['suit_sh'], cj)
+        shape(SHIRT, s['shirt'])
+        cs = clip('s', SHIRT)
+        shade("M205 556 L458 552 L440 590 C380 610 280 610 222 590 Z", s['shirt_sh'], cs)
+    if parts in ('all', 'neck'):
+        shape(NECK, s['skin'])
+        shade(NECK_SH, s['skin_sh'], clip('n', NECK))
+    if parts == 'all':
+        shape(COLLAR_L, s['shirt'])
+        shape(COLLAR_R, s['shirt'])
+        shade(COLLAR_R, s['shirt_sh'], clip('cr', COLLAR_R), 0.7)
+        shape(TIE, s['tie'])
+        shade("M330 642 L351 642 L374 800 L330 800 Z", s['tie_sh'], clip('t', TIE))
+        shape(TIE_KNOT, s['tie'])
+        shape(LAPEL_L, s['suit'])
+        shape(LAPEL_R, s['suit'])
+        shade(LAPEL_R, s['suit_sh'], clip('lr', LAPEL_R), 0.8)
+        shape(POCKET, s['suit_sh'])
+        shape(POCKET_SQ, s['shirt'], sw=ow * 0.7)
+        if s['rim']:
+            add(f'<path d="M-10 660 C30 600 100 572 160 560" fill="none" stroke="{s["rim"]}" stroke-width="5" stroke-linecap="round"/>')
 
+    if parts == 'neck':
+        return (''.join(defs), ''.join(out)) if raw else ''
     # kepala
     shape(EAR_L, s['skin'])
     line(EAR_L_IN, s['skin_sh'] if not s['outline'] else featline, fine)
@@ -246,6 +253,8 @@ def svg_for(key, uid):
     if s['rim']:
         add(f'<path d="M146 170 C138 110 172 60 236 42" fill="none" stroke="{s["rim"]}" stroke-width="5" stroke-linecap="round"/>')
 
+    if raw:
+        return ''.join(defs), ''.join(out)
     if s['paper']:
         add(f'<rect x="-20" y="-20" width="640" height="840" fill="#b89a6a" opacity="0.10" style="mix-blend-mode:multiply"/>')
 
