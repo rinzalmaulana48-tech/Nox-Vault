@@ -8,10 +8,12 @@ import {ROWS1} from './v2/s1';
 import {ROWS2} from './v2/s2';
 import {ROWS3} from './v2/s3';
 import {ROWS4} from './v2/s4';
+import {ROWS5} from './v2/s5';
+import {ROWS6} from './v2/s6';
 
 const T = (s: number) => Math.round(s * 30);
 type Row = [number, React.FC<SP>];
-export const SHOTS2: Row[] = [...ROWS1, ...ROWS2, ...ROWS3, ...ROWS4];
+export const SHOTS2: Row[] = [...ROWS1, ...ROWS2, ...ROWS3, ...ROWS4, ...ROWS5, ...ROWS6];
 export const END2 = 599.3;
 
 const Shot: React.FC<{C: React.FC<SP>; s: number; e: number}> = ({C, s, e}) => {
