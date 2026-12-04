@@ -4,3 +4,4 @@ __pycache__/
 audio/
 public/vo.wav
 *.bak
+audio2/
