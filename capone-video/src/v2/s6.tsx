@@ -8,7 +8,7 @@ import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, Fla
 import {Street, Office, Pool, Seat, Cell, Mansion, QuietRoom, Armchair, Shaft, LG, HangLamp} from './loc';
 import {Bar} from './loc2';
 import {Harbor} from './loc3';
-import {toBody, reach, inHand, Board, broomPose, KeyRing} from './hands';
+import {toBody, reach, inHand, Board, broomPose, KeyRing, sitHands, ChairBack} from './hands';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const BIG = (fill: string) => R(-700, -700, 3320, 2480, fill, 0);
@@ -185,7 +185,7 @@ const P11: React.FC<SP> = ({f, d}) => {
 };
 const P12: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 900, 560)} bg={<Cell uid="p12c" light={lerp(0.7, 0.3, pr(f, 0, d))} />}
-    mid={<><Seat x={760} y={1000} h={760} w={540} c="#d8d2c4" /><Capone f={f} uid="p12x" era="prisonAlc" x={760} y={1000} h={760} eyes="half" brow="sad" mouth="neutral" pose={{sit: true, armL: 26, elbL: -50, armR: 26, elbR: -50}} /></>}>
+    mid={<><Seat x={760} y={1000} h={760} w={540} c="#d8d2c4" /><Capone f={f} uid="p12x" era="prisonAlc" x={760} y={1000} h={760} eyes="half" brow="sad" mouth="frown" pose={{sit: true, ...sitHands('clasp')}} /></>}>
     <Tint c="#203048" o={0.25} />
   </Sc>
 );
@@ -198,7 +198,7 @@ const P13: React.FC<SP> = ({f, d}) => {
 };
 const P14: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.08, 1.2, 960, 460)} base="#0a0a0e" bg={<>{BIG('#14161a')}</>}
-    mid={<Capone f={f} uid="p14c" era="prisonAlc" {...CU(960)} mouth="neutral" eyes="open" />}>
+    mid={<Capone f={f} uid="p14c" era="prisonAlc" {...CU(960)} mouth="frown" eyes="half" brow="sad" />}>
     <AbsoluteFill style={{background: `linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.92) ${lerp(30, 38, pr(f, 0, d))}%, rgba(0,0,0,0) ${lerp(34, 40, pr(f, 0, d))}%, rgba(0,0,0,0) ${lerp(48, 42, pr(f, 0, d))}%, rgba(0,0,0,0.92) ${lerp(52, 44, pr(f, 0, d))}%, rgba(0,0,0,0.92) 100%)`}} />
   </Sc>
 );
@@ -249,7 +249,7 @@ const P20: React.FC<SP> = ({f, d}) => (
 );
 const P21: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.06, 1.16, 960, 460)} base="#0a0a0e" bg={<>{BIG('#14161a')}</>}
-    mid={<Capone f={f} uid="p21c" era="prisonAlc" {...CU(960)} mouth="o" eyes="wide" brow="up" />}>
+    mid={<Capone f={f} uid="p21c" era="prisonAlc" {...CU(960)} mouth="frown" eyes="wide" brow="sad" look={Math.sin(f / 4) * 0.5} />}>
     <AbsoluteFill style={{boxShadow: 'inset 0 0 260px 100px rgba(60,20,80,0.9)'}} />
   </Sc>
 );
@@ -289,7 +289,7 @@ const P25: React.FC<SP> = ({f, d}) => (
 );
 const P26: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<CellBlock uid="p26b" />} blur={3}
-    mid={<><Silhouette x={1360} y={980} s={1.2} c="#b8a0d8" o={0.25 + 0.1 * Math.sin(f / 6)} /><Capone f={f} uid="p26c" era="prisonAlc" {...MED(760, 0.95)} mouth="talk" brow="up" pose={{armR: 60, elbR: -40, handR: 'open'}} /></>}>
+    mid={<><Silhouette x={1360} y={980} s={1.2} c="#b8a0d8" o={0.25 + 0.1 * Math.sin(f / 6)} /><Capone f={f} uid="p26c" era="prisonAlc" {...MED(760, 0.95)} mouth="talk" brow="up" look={0.6} pose={{...reach('R', 880, 600 + Math.sin(f / 6) * 10, {hand: 'open'}), ...reach('L', 230, 980, {hand: 'relax'})}} /></>}>
     <Bubble f={f} at={10} text="Johnny? That you?" x={1150} y={260} w={340} tail="l" />
   </Sc>
 );
@@ -374,7 +374,7 @@ const L08: React.FC<SP> = ({f, d}) => (
 );
 const L09: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.04, 1.16, 960, 470)} bg={<QuietRoom uid="l9q" f={f} dim={pr(f, 0, d) * 0.3} />} blur={12}
-    mid={<Capone f={f} uid="l9c" era="old" {...CU(960)} mouth="neutral" eyes="half" brow="sad" />} />
+    mid={<Capone f={f} uid="l9c" era="old" {...CU(960)} mouth="o" eyes="open" brow="up" look={Math.sin(f / 7) * 0.8} />} />
 );
 const L10: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.1)} base="#2a2420" bg={<Table uid="l10t" c="#6a5a48" dark="#56482e" />}

@@ -5,7 +5,7 @@ import {Capone, Torrio, Galluccio, Sister, Mae, Gangster, Worker, SonnyKid, OUT,
 import {Knife, Clock, Ledger, Crib, Photo, Silhouette, Mirror, Bottle, Envelope} from '../cap/world';
 import {Newspaper} from '../cap/kit';
 import {up} from '../cap/shots1';
-import {toBody, reach, inHand, Watch, Pen, Baby, Receiver} from './hands';
+import {toBody, reach, inHand, Watch, Pen, Baby, Receiver, sitHands, ChairBack} from './hands';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, CREAM, RED, OL, FONT} from './core';
 import {Street, Office, BigDesk, Pool, HangLamp, Seat, CityNight} from './loc';
 import {Bar, CafeTable, Church, Flat} from './loc2';
@@ -115,15 +115,23 @@ const T12: React.FC<SP> = ({f, d, a}) => (
 const C3: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="III" title="Scarface" />;
 const H01: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<Bar uid="h1b" f={f} />} blur={2}
-    mid={<Capone f={f} uid="h1c" era="young" {...MED(1100, 0.95)} mouth="smile" scars={false} pose={{armL: 30, elbL: -100, handL: 'relax', armR: 30, elbR: -100}} />}>
+    mid={<>
+      {/* pintu depan Harvard Inn: Capone menjaga pintu */}
+      {R(300, 150, 520, 900, '#3a2014', 6)}{R(340, 190, 440, 860, '#7a4a2a', 4)}
+      {R(380, 230, 360, 300, '#e8d8a8', 4)}<text x={560} y={400} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={44} fill="#6a3a1a">HARVARD</text><text x={560} y={450} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={44} fill="#6a3a1a">INN</text>
+      {R(380, 600, 360, 380, '#6a3e22', 3)}<circle cx={720} cy={640} r={16} fill="#d8b860" stroke={OL} strokeWidth={4} />
+      <Capone f={f} uid="h1c" era="young" {...MED(1000, 0.95)} mouth="smile" scars={false} look={0.4} pose={{...reach('L', ...toBody(MED(1000, 0.95), 724, 650), {hand: 'fist'}), ...reach('R', 760, 940, {hand: 'relax'})}} />
+    </>}>
     <LocTag f={f} text="THE HARVARD INN" sub="CONEY ISLAND · 1917" at={6} />
   </Sc>
 );
 const H02: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.05, 960, 560)} bg={<Bar uid="h2b" f={f} />} blur={4}
     mid={<>
-      <Galluccio f={f} uid="h2g" x={640} y={1300} h={1100} mouth="talk" pose={{sit: true, armR: 30, elbR: -60}} />
-      <Sister f={f} uid="h2s" x={1280} y={1300} h={1060} mouth="smile" look={-0.6} pose={{sit: true, armL: 30, elbL: -60}} />
+      <ChairBack x={640} y={500} w={360} h={420} />
+      <ChairBack x={1280} y={510} w={340} h={410} />
+      <Galluccio f={f} uid="h2g" x={640} y={1300} h={1100} mouth="talk" look={0.5} pose={{sit: true, ...reach('L', 330, 960, {hand: 'relax'}), ...reach('R', 760, 900, {hand: 'relax'})}} />
+      <Sister f={f} uid="h2s" x={1280} y={1300} h={1060} mouth="smile" look={-0.6} pose={{sit: true, ...reach('L', 260, 900, {bw: 0.78, hand: 'relax'}), ...reach('R', 700, 960, {bw: 0.78, hand: 'relax'})}} />
       <CafeTable x={960} y={900} w={1000} />
       <Bottle x={900} y={900} s={0.8} c="#3a7a5a" />
     </>}>
@@ -185,7 +193,7 @@ const H08: React.FC<SP> = ({f, d, a}) => {
 const H09: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} base="#d8e0e0"
     bg={<>{R(-700, -700, 3320, 2480, '#c8d4d0', 0)}{R(-700, 860, 3320, 900, '#9aa8a4', 0)}{R(1300, 180, 380, 420, '#e8f0f4', 6)}{Ln('M1490 180 L1490 600 M1300 390 L1680 390', '#7a8a8a', 8)}</>}
-    mid={<><Seat x={900} y={1100} h={1000} w={760} c="#e8ecec" /><Capone f={f} uid="h9c" era="young" x={900} y={1100} h={1000} bandage mouth="frown" eyes="half" pose={{sit: true, armL: 20, elbL: -40, armR: 20, elbR: -40}} /></>}>
+    mid={<><Seat x={900} y={1100} h={1000} w={760} c="#e8ecec" /><Capone f={f} uid="h9c" era="young" x={900} y={1100} h={1000} bandage mouth="frown" eyes="half" brow="sad" pose={{sit: true, ...sitHands('knees')}} /></>}>
     <Word f={f} at={12} t="SURVIVED" x={1500} y={180} s={80} rot={5} />
   </Sc>
 );
@@ -199,7 +207,7 @@ const H11: React.FC<SP> = ({f, d}) => (
     mid={<>
       <Worker f={f} uid="h11w" x={520} y={1180} h={1000} mouth="o" eyes="wide" pose={{armL: 30, elbL: -80}} />
       <Gangster f={f} uid="h11g" x={1460} y={1180} h={1000} mouth="o" brow="up" look={-0.5} />
-      <Capone f={f} uid="h11c" era="young" x={960} y={1200} h={1080} mouth="talk" pose={{armR: 60, elbR: -70, handR: 'point'}} />
+      <Capone f={f} uid="h11c" era="young" x={960} y={1200} h={1080} mouth="talk" brow="up" pose={{...reach('R', 900, 740 + Math.sin(f / 5) * 24, {hand: 'open'}), ...reach('L', 290, 960, {hand: 'relax'})}} />
     </>}>
     <Bubble f={f} at={10} text="France. The war." x={1200} y={200} w={360} tail="l" />
   </Sc>

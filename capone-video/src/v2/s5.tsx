@@ -10,7 +10,7 @@ import {Street, Office, BigDesk, Pool, Seat, Garage, Treasury, Mansion, HangLamp
 import {GarageExt} from './loc2';
 import {Brewery} from './loc3';
 import {Courtroom} from './loc4';
-import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
+import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose, sitHands, ChairBack, wallPose} from './hands';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const Columns: React.FC<{uid: string; sign: string; f?: number; snow?: boolean}> = ({uid, sign}) => (
@@ -52,7 +52,7 @@ const Q04: React.FC<SP> = ({f, d}) => (
 );
 const Q05: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Garage uid="q5g" dark />}
-    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Gangster key={i} f={f + i * 7} uid={'q5m' + i} x={330 + i * 210} y={930} h={560} back face={{hat: i % 2 ? 'fedora' : 'none'}} pose={{armL: 150, elbL: -14, armR: 150, elbR: -14, handL: 'open', handR: 'open'}} />)}</>}
+    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Gangster key={i} f={f + i * 7} uid={'q5m' + i} x={330 + i * 210} y={930} h={560} back face={{hat: i % 2 ? 'fedora' : 'none'}} pose={wallPose(i)} />)}</>}
     fg={<><Cop f={f} uid="q5a" {...MCU(120, 1.15)} back /><Cop f={f} uid="q5b" {...MCU(1820, 1.15)} back /></>} fgBlur={3}>
     <Tint c="#3a2a44" o={0.25} />
   </Sc>
@@ -134,7 +134,7 @@ const Q17: React.FC<SP> = ({f, d}) => (
   <AbsoluteFill>
     <Memory>
       <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Office uid="q17o" wall="#3a3a4a" />} blur={8}
-        mid={<Torrio f={f} uid="q17t" {...MCU(960)} mouth="neutral" pose={{armR: 22, elbR: -150, handR: 'point', foreFrontR: true}} />} />
+        mid={<Torrio f={f} uid="q17t" {...MCU(960)} mouth="talk" brow="up" pose={reach('R', 760 + Math.sin(f / 4) * 14, 330, {hand: 'point'})} />} />
     </Memory>
     <Bubble f={f} at={8} text="Violence is bad for business." x={1400} y={280} w={420} tail="l" />
   </AbsoluteFill>
@@ -161,7 +161,7 @@ const Q19: React.FC<SP> = ({f, d}) => (
 const C9: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="IX" title="The Accountant" />;
 const A01: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.05, 960, 520)} bg={<Street uid="a1s" time="day" f={f} laundry={false} shops={['POLICE', 'PRECINCT', 'POLICE']} />} blur={6}
-    mid={<Cop f={f} uid="a1c" {...MED(960, 1.0)} mouth="frown" brow="up" seed={9} pose={{armL: 60, elbL: -30, handL: 'open', armR: 60, elbR: -30, handR: 'open'}} />}>
+    mid={<Cop f={f} uid="a1c" {...MED(960, 1.0)} mouth="frown" brow="up" seed={9} tilt={2} pose={{...reach('L', 190, 840, {hand: 'open'}), ...reach('R', 824, 840, {hand: 'open'}), head: 6}} />}>
     <Bubble f={f} at={6} text="No proof." x={1350} y={250} w={260} tail="l" />
   </Sc>
 );
@@ -185,7 +185,7 @@ const A04: React.FC<SP> = ({f, d}) => (
 );
 const A05: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 560)} bg={<Treasury uid="a5t" />}
-    mid={<><HangLamp x={960} y={120} id="a5l" /><Wilson f={f} uid="a5w" x={960} y={1080} h={860} pose={{sit: true, armL: 30, elbL: -80, armR: 30, elbR: -80, handL: 'hold', handR: 'hold'}} /><BigDesk uid="a5d" x={960} y={820} w={1200} /><PaperStack x={1240} y={810} n={6} /></>}>
+    mid={<><HangLamp x={960} y={120} id="a5l" /><ChairBack x={960} y={400} w={360} h={420} c="#3a2a20" /><Wilson f={f} uid="a5w" x={960} y={1080} h={860} look={0.3} eyes="half" pose={{sit: true, head: 6, ...reach('L', 360, 1000, {bw: 0.85, hand: 'relax'}), ...reach('R', 700, 960, {bw: 0.85, hand: 'hold', prop: <g transform="rotate(30)"><rect x={-5} y={-80} width={10} height={120} fill="#1d1820" /></g>})}} /><BigDesk uid="a5d" x={960} y={820} w={1200} /><PaperStack x={1240} y={810} n={6} /></>}>
     <Word f={f} at={T(1.6)} t="AN ACCOUNTANT" x={960} y={150} s={84} />
   </Sc>
 );
@@ -238,7 +238,7 @@ const A08: React.FC<SP> = ({f, d}) => {
 };
 const A09: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.12, 960, 560)} base="#0e1210" bg={<Treasury uid="a9t" night />}
-    mid={<><HangLamp x={960} y={120} id="a9l" /><Wilson f={f} uid="a9w" x={960} y={1080} h={860} pose={{sit: true, armL: 30, elbL: -80, armR: 30, elbR: -80, handL: 'hold', handR: 'hold'}} eyes="half" /><BigDesk uid="a9d" x={960} y={820} w={1200} /><PaperStack x={700} y={810} n={8} /><PaperStack x={1240} y={810} n={10} /></>}>
+    mid={<><HangLamp x={960} y={120} id="a9l" /><ChairBack x={960} y={400} w={360} h={420} c="#3a2a20" /><Wilson f={f} uid="a9w" x={960} y={1080} h={860} look={Math.sin(f / 5) * 0.5} pose={{sit: true, head: 6, ...reach('L', 360, 1000, {bw: 0.85, hand: 'relax'}), ...reach('R', 680, 990, {bw: 0.85, hand: 'relax'})}} eyes="half" /><BigDesk uid="a9d" x={960} y={820} w={1200} /><PaperStack x={700} y={810} n={8} /><PaperStack x={1240} y={810} n={10} /></>}>
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,0.6) 80%)'}} />
   </Sc>
 );

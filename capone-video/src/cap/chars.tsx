@@ -172,10 +172,11 @@ export const CaponeHead: React.FC<CaponeHeadP> = ({f = 0, uid, mouth = 'neutral'
         <g key={i}>{ln(d as string, S.scar, (w as number) * 1.9)}{ln(d as string, '#f6d6c0', (w as number) * 0.6)}</g>
       )) : null}
       {bandage ? (
-        <g transform="rotate(-14 470 430)">
-          <rect x={430} y={330} width={70} height={190} rx={14} fill="#f4efe6" stroke={OL} strokeWidth={HOW * 0.7} />
-          {ln('M440 380 L490 380 M440 430 L490 430 M440 480 L490 480', '#d8cfc2', HFINE)}
-          <path d="M452 400 L476 470" stroke="#c23a3a" strokeWidth={HFINE * 2} opacity={0.6} />
+        <g transform="rotate(-10 500 430)">
+          <rect x={448} y={356} width={104} height={132} rx={12} fill="#f4efe6" stroke={OL} strokeWidth={HOW * 0.7} />
+          <path d="M470 380 L494 470" stroke="#c23a3a" strokeWidth={HFINE * 2.4} opacity={0.55} strokeLinecap="round" />
+          <rect x={430} y={384} width={140} height={22} rx={4} fill="#e8d8bc" stroke={OL} strokeWidth={HFINE} transform="rotate(-24 500 395)" />
+          <rect x={430} y={440} width={140} height={22} rx={4} fill="#e8d8bc" stroke={OL} strokeWidth={HFINE} transform="rotate(20 500 451)" />
         </g>
       ) : null}
       {/* cerutu */}
@@ -756,15 +757,23 @@ const SitLegs: React.FC<{o: Outfit; uid: string; back?: boolean}> = ({o, uid, ba
   const skirt = o.top === 'dress';
   const pc = skirt ? (o.skirt || o.c1) : (o.pants || o.c1), ps = skirt ? (o.skirtS || o.c1s) : (o.pantsS || o.c1s);
   const shin = skirt ? (o.legs || '#e0b8a0') : pc, shinS = skirt ? shade(o.legs || '#e0b8a0', 0.85) : ps;
+  // paha mengarah ke kamera (pendek, melebar ke lutut), lutut terbuka, betis turun ke lantai
+  const L = [{hip: [322, 505], k: 292, a: 300}, {hip: [509, 692], k: 722, a: 714}];
   return (
     <g>
-      {[[318, 500], [514, 696]].map(([a, b], i) => (
+      {L.map(({k, a}, i) => (
         <g key={i}>
-          <Cel id={uid + 'sh' + i} d={`M${a + 26} 1400 L${b - 26} 1400 L${b - 34} 1690 L${a + 34} 1690 Z`} c={shin} s={shinS} dx={-14} dy={0} />
-          <Cel id={uid + 'sw' + i} d={`M${a + 14} 1680 L${b - 14} 1680 C${b} 1700 ${b + 4} 1722 ${b - 6} 1736 L${a + 6} 1736 C${a - 4} 1722 ${a} 1700 ${a + 14} 1680 Z`} c={o.shoe || '#2a1a14'} s={o.shoeS || '#1a100c'} dx={-8} dy={-3} />
-          {!back ? <Cel id={uid + 'th' + i} d={`M${a} 1270 L${b} 1270 C${b + 8} 1330 ${b + 6} 1390 ${b - 10} 1430 C${b - 50} 1452 ${a + 50} 1452 ${a + 10} 1430 C${a - 6} 1390 ${a - 8} 1330 ${a} 1270 Z`} c={pc} s={ps} dx={-20} dy={-14} /> : null}
+          <Cel id={uid + 'sh' + i} d={`M${k - 88} 1450 L${k + 88} 1450 L${a + 70} 1690 L${a - 70} 1690 Z`} c={shin} s={shinS} dx={-14} dy={0} />
+          <Cel id={uid + 'sw' + i} d={`M${a - 80} 1676 L${a + 80} 1676 C${a + 96} 1696 ${a + 100} 1720 ${a + 88} 1736 L${a - 88} 1736 C${a - 100} 1720 ${a - 96} 1696 ${a - 80} 1676 Z`} c={o.shoe || '#2a1a14'} s={o.shoeS || '#1a100c'} dx={-8} dy={-3} />
         </g>
       ))}
+      {!back ? L.map(({hip: [h0, h1], k}, i) => (
+        <g key={'t' + i}>
+          <Cel id={uid + 'th' + i} d={`M${h0} 1262 L${h1} 1262 C${h1 + 10} 1320 ${k + 112} 1400 ${k + 100} 1452 C${k + 70} 1492 ${k - 70} 1492 ${k - 100} 1452 C${k - 112} 1400 ${h0 - 10} 1320 ${h0} 1262 Z`} c={pc} s={ps} dx={-20} dy={-16} />
+          <ellipse cx={k} cy={1446} rx={70} ry={26} fill="rgba(255,255,255,0.14)" />
+          {ln(`M${k - 60} 1300 C${k - 40} 1360 ${k - 30} 1400 ${k - 20} 1440`, ps, 3)}
+        </g>
+      )) : null}
     </g>
   );
 };

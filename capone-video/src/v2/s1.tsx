@@ -8,7 +8,7 @@ import {up} from '../cap/shots1';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, CREAM, RED, OL, FONT} from './core';
 import {CityNight, Street, Office, BigDesk, Garage, Cell, Treasury, Mansion, QuietRoom, Armchair, HangLamp, Seat, Pool} from './loc';
 import {Flat, Barbershop, Classroom, SchoolDesk, GarageExt} from './loc2';
-import {phoneEar, Scissors, Comb, Fabric, Singer, Pen, Receiver, EnvelopeH, PressCam, FlashGun} from './hands';
+import {phoneEar, Scissors, Comb, Fabric, Singer, Pen, Receiver, EnvelopeH, PressCam, FlashGun, sitHands, ChairBack, wallPose} from './hands';
 import {EnvPass} from './tpl';
 import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
@@ -63,7 +63,7 @@ const O07: React.FC<SP> = ({f, d}) => (
 );
 const O08: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 520)} bg={<Garage uid="o8g" dark />}
-    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Gangster key={i} f={f + i * 7} uid={'o8m' + i} x={330 + i * 210} y={980} h={640 + (i % 3) * 20} back face={{hat: i % 2 ? 'fedora' : 'none'}} pose={{armL: 150 + (i % 2) * 8, elbL: -14, armR: 150 + (i % 3) * 6, elbR: -14, handL: 'open', handR: 'open'}} />)}</>}>
+    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Gangster key={i} f={f + i * 7} uid={'o8m' + i} x={330 + i * 210} y={980} h={640 + (i % 3) * 20} back face={{hat: i % 2 ? 'fedora' : 'none'}} pose={wallPose(i)} />)}</>}>
     <Tint c="#3a2a44" o={0.25} />
   </Sc>
 );
@@ -77,7 +77,7 @@ const O10: React.FC<SP> = ({f, d}) => {
   const k = 760 / 1736;
   return (
     <Sc cam={push(f, d, 1.0, 1.1, 900, 560)} bg={<Cell uid="o10x" alc={false} light={0.6} />}
-      mid={<><Seat x={820} y={1000} h={760} w={520} c="#4a4a52" /><Capone f={f} uid="o10c" era="prisonAtl" x={820} y={1000} h={760} eyes="half" brow="sad" pose={{sit: true, armL: 26, elbL: -50, armR: 26, elbR: -50, handL: 'relax', handR: 'relax'}} /></>}>
+      mid={<><Seat x={820} y={1000} h={760} w={520} c="#4a4a52" /><Capone f={f} uid="o10c" era="prisonAtl" x={820} y={1000} h={760} eyes="half" brow="sad" mouth="frown" pose={{sit: true, ...sitHands('clasp')}} /></>}>
       <Tint c="#203048" o={0.25} />
     </Sc>
   );
@@ -96,7 +96,12 @@ const O12: React.FC<SP> = ({f, d, a}) => (
 );
 const O13: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.07, 1020, 520)} bg={<Treasury uid="o13t" night />} blur={6}
-    mid={<><HangLamp x={1080} y={-40} id="o13l" /><Wilson f={f} uid="o13w" {...MCU(1080)} mouth="neutral" eyes={f % 70 < 4 ? 'closed' : 'open'} /></>}>
+    mid={<>
+      <HangLamp x={1080} y={-40} id="o13l" />
+      <ChairBack x={1080} y={600} w={640} h={700} c="#3a2a20" />
+      <Wilson f={f} uid="o13w" {...MCU(1080)} mouth="neutral" eyes={f % 70 < 4 ? 'closed' : 'open'} look={0.3} pose={{armL: 8, elbL: -40, armR: 8, elbR: -40}} />
+      {R(-200, 980, 2400, 200, '#5a3a24', 5)}<PaperStack x={760} y={990} n={7} /><DeskLamp x={1500} y={990} id="o13dl" s={1.2} />
+    </>}>
     <AbsoluteFill style={{background: 'radial-gradient(circle at 54% 30%, rgba(255,255,255,0.5), transparent 6%)', opacity: pr(f, 20, 26) * (1 - pr(f, 28, 36))}} />
   </Sc>
 );
@@ -342,12 +347,17 @@ const B14: React.FC<SP> = ({f, d}) => (
     <AbsoluteFill />
   </Sc>
 );
-const B15: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06, 900, 560)} bg={<Classroom uid="b15c" />} blur={5}
-    mid={<><Capone f={f} uid="b15c" era="teen" {...MED(760, 0.95)} mouth="frown" eyes="half" brow="neutral" pose={{armL: 10, armR: 10}} /><SchoolDesk x={760} y={980} s={1.8} /></>}>
-    <Bubble f={f} at={12} text="Zzz..." x={1100} y={300} w={200} tail="l" size={30} />
-  </Sc>
-);
+const B15: React.FC<SP> = ({f, d}) => {
+  // duduk di bangku sekolah, kepala bertopang tangan, tertidur
+  const cp = {x: 760, y: 1240, h: 1150};
+  const pose = {sit: true, head: 12, ...reach('R', 640, 300, {bend: 'in', hand: 'fist'}), ...reach('L', 300, 1000, {hand: 'relax'})};
+  return (
+    <Sc cam={push(f, d, 1.0, 1.06, 900, 560)} bg={<Classroom uid="b15c" />} blur={5}
+      mid={<><ChairBack x={760} y={560} w={330} h={380} c="#7a5030" /><Capone f={f} uid="b15c" era="teen" {...cp} mouth="neutral" eyes="closed" brow="neutral" pose={pose} only="body" /><SchoolDesk x={760} y={1060} s={2.0} /><Capone f={f} uid="b15c" era="teen" {...cp} pose={pose} only="arms" /></>}>
+      <Bubble f={f} at={12} text="Zzz..." x={1100} y={300} w={200} tail="l" size={30} />
+    </Sc>
+  );
+};
 const B16: React.FC<SP> = ({f, d, a}) => {
   const hit = a(80.9);
   // Capone remaja menarik tinju lalu memukul; guru terhuyung kaget

@@ -335,3 +335,26 @@ export const broomPose = (ph: number): Pose => {
     ...reach('L', gx + ux * 320, gy + uy * 320, {hand: 'fist'}),
   };
 };
+
+// duduk: tangan di lutut / bertaut di antara lutut (koordinat lengan; badan sudah turun SD)
+export const sitHands = (mode: 'knees' | 'clasp' | 'lap' = 'knees', bw = 1): Pose => mode === 'clasp'
+  ? {...reach('L', 480, 1150, {bw, hand: 'relax'}), ...reach('R', 534, 1150, {bw, hand: 'fist'})}
+  : mode === 'lap'
+    ? {...reach('L', 420, 1010, {bw, hand: 'relax'}), ...reach('R', 594, 1010, {bw, hand: 'relax'})}
+    : {...reach('L', 300, 1090, {bw, hand: 'relax'}), ...reach('R', 714, 1090, {bw, hand: 'relax'})};
+
+// sandaran kursi kayu di belakang figur duduk (x tengah, yTop puncak sandaran, lebar w, tinggi h)
+export const ChairBack: React.FC<{x: number; y: number; w: number; h: number; c?: string}> = ({x, y, w, h, c = '#6a4026'}) => (
+  <g>
+    {sk(`M${x - w / 2} ${y} L${x - w / 2 + w * 0.12} ${y} L${x - w / 2 + w * 0.12} ${y + h} L${x - w / 2} ${y + h} Z`, c, 4)}
+    {sk(`M${x + w / 2 - w * 0.12} ${y} L${x + w / 2} ${y} L${x + w / 2} ${y + h} L${x + w / 2 - w * 0.12} ${y + h} Z`, c, 4)}
+    {sk(`M${x - w / 2 - 8} ${y - 10} C${x - w / 4} ${y - 34} ${x + w / 4} ${y - 34} ${x + w / 2 + 8} ${y - 10} L${x + w / 2 + 8} ${y + h * 0.16} L${x - w / 2 - 8} ${y + h * 0.16} Z`, shade(c, 1.12), 4)}
+    {[0.3, 0.5, 0.7].map((t) => <React.Fragment key={t}>{sk(`M${x - w / 2 + w * t - 8} ${y + h * 0.16} L${x - w / 2 + w * t + 8} ${y + h * 0.16} L${x - w / 2 + w * t + 8} ${y + h * 0.7} L${x - w / 2 + w * t - 8} ${y + h * 0.7} Z`, c, 3)}</React.Fragment>)}
+  </g>
+);
+
+// tampak belakang: telapak menempel di dinding di atas bahu
+export const wallPose = (i: number): Pose => ({
+  ...reach('L', 230 - (i % 2) * 20, 200 + (i % 3) * 20, {hand: 'open', front: false}),
+  ...reach('R', 784 + (i % 2) * 20, 210 + (i % 2) * 20, {hand: 'open', front: false}),
+});

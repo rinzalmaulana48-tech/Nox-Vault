@@ -8,7 +8,7 @@ import {up} from '../cap/shots1';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, Split, CREAM, RED, GOLD, OL, FONT} from './core';
 import {Street, Office, BigDesk, Pool, Seat, Garage} from './loc';
 import {Ballpark, SoupKitchen, Lexington, Hallway, Nightclub} from './loc4';
-import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
+import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose, sitHands, ChairBack} from './hands';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const C7: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="VII" title="The Boss" />;
@@ -163,9 +163,9 @@ const K16: React.FC<SP> = ({f, d}) => (
 const K17: React.FC<SP> = ({f, d}) => (
   <AbsoluteFill>
     <Split f={f}
-      left={<Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<SoupKitchen uid="k17k" f={f} />} blur={4} mid={<Capone f={f} uid="k17a" era="boss" {...MED(560, 1.0)} mouth="smile" pose={{armL: 50, elbL: -40, handL: 'open'}} />} />}
+      left={<Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<SoupKitchen uid="k17k" f={f} />} blur={4} mid={<Capone f={f} uid="k17a" era="boss" {...MED(560, 1.0)} mouth="smile" pose={reach('L', 150, 700, {hand: 'open'})} />} />}
       right={<Sc cam={push(f, d, 1.0, 1.05, 960, 540)} base="#cfc6b4" bg={<>{R(-700, -700, 3320, 2480, '#d8ccb0', 0)}<g transform="translate(1440 520)">{R(-300, -380, 600, 760, '#f0e4c4', 5)}<text x={0} y={-270} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={110} fill={RED}>WANTED</text></g></>}
-        mid={<Capone f={f} uid="k17b" era="boss" x={1440} y={1060} h={1100} mouth="frown" brow="angry" />} />} />
+        mid={<Capone f={f} uid="k17b" era="boss" x={1440} y={1060} h={1100} mouth="frown" brow="angry" pose={{...reach('L', 250, 930, {hand: 'fist'}), ...reach('R', 764, 930, {hand: 'fist'})}} />} />} />
     <Word f={f} at={20} t="BOTH TRUE" x={960} y={950} s={90} rot={0} />
   </AbsoluteFill>
 );

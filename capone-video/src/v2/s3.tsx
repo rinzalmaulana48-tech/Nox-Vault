@@ -5,7 +5,7 @@ import {Capone, Torrio, OBanion, Cop, Judge, Mayor, Gangster, Worker, Waiter, Ar
 import {Envelope, Money, Barrel, Bottle, Car, Train, Phone, Keys, Wreath, Flowers, Ledger, Skyline} from '../cap/world';
 import {Newspaper, Counter as NumCounter} from '../cap/kit';
 import {up} from '../cap/shots1';
-import {phoneEar, toBody, reach, inHand, held, Stem, Newspaper2, Handshake, KeyRing, EnvelopeH} from './hands';
+import {phoneEar, toBody, reach, inHand, held, Stem, Newspaper2, Handshake, KeyRing, EnvelopeH, sitHands, ChairBack} from './hands';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, Split, CREAM, RED, GOLD, OL, FONT} from './core';
 import {CityNight, Street, Office, BigDesk, Pool, HangLamp, Seat, Shaft} from './loc';
 import {Bar, CafeTable, Flat} from './loc2';
@@ -257,9 +257,17 @@ const F14: React.FC<SP> = ({f, d}) => (
 const F15: React.FC<SP> = ({f, d}) => {
   const shots = [8, 22, 36];
   const v = Math.max(0, ...shots.map((a) => (f >= a && f < a + 5 ? 1 - (f - a) / 5 : 0)));
+  // tersentak tiap tembakan, lutut lemas, lalu roboh ke trotoar
+  const jerk = shots.reduce((acc, a) => acc + (f >= a ? 1 : 0) * Math.exp(-(f - a) / 4) * (f >= a ? 1 : 0), 0);
+  const fall = pr(f, 38, 52, (t) => t * t);
+  const pose = {...reach('L', 520, 620, {hand: 'relax'}), ...reach('R', 560, 680, {hand: 'relax'}), bob: -fall * 40};
   return (
     <Sc cam={push(f, d, 1.04, 1.1, 1000, 520)} bg={<Street uid="f15s" time="dusk" f={f} laundry={false} snow shops={['HOME', 'HOME', 'HOME']} />} blur={3} shake={v > 0 ? 10 : 0}
-      mid={<><Torrio f={f} uid="f15t" x={700} y={1000} h={700} mouth="open" eyes="wide" brow="up" tilt={lerp(0, -70, pr(f, 30, 44, eo))} /><Car x={1450} y={960} s={1.1} c="#2a3a2a" />{v > 0 ? <circle cx={1250} cy={780} r={60 + v * 80} fill="#fff2a0" opacity={v} /> : null}</>}>
+      mid={<>
+        {fall > 0.9 ? <ellipse cx={760} cy={1004} rx={260} ry={30} fill="#5a0a10" opacity={0.6 * (fall - 0.9) * 10} /> : null}
+        <Torrio f={f} uid="f15t" x={700 + fall * 330} y={1000 - fall * 60} h={700} mouth="open" eyes={fall > 0.8 ? 'closed' : 'wide'} brow="up" tilt={-jerk * 6 + lerp(0, -82, fall)} pose={pose} />
+        <Car x={1450} y={960} s={1.1} c="#2a3a2a" />{v > 0 ? <circle cx={1250} cy={780} r={60 + v * 80} fill="#fff2a0" opacity={v} /> : null}
+      </>}>
       <FlashW f={f} at={shots} d={5} o={0.45} c="#fff2c8" />
     </Sc>
   );
@@ -307,7 +315,7 @@ const F20: React.FC<SP> = ({f, d}) => (
 const F21: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 560)} base="#8ab4d8"
     bg={<><rect x={-700} y={-700} width={3320} height={1300} fill="#8ac0e0" />{R(-700, 560, 3320, 300, '#3a6a8a', 0)}{R(-700, 820, 3320, 1000, '#c8a878', 0)}{Array.from({length: 22}).map((_, i) => Ln(`M${-700 + i * 160} 820 L${-760 + i * 170} 1780`, 'rgba(0,0,0,0.12)', 3))}{R(-700, 700, 3320, 20, '#f6f6f2', 3)}{Array.from({length: 30}).map((_, i) => R(-700 + i * 120, 560, 12, 150, '#f6f6f2', 2))}</>}
-    mid={<><Seat x={960} y={1080} h={900} w={600} c="#c89a5a" /><Torrio f={f} uid="f21t" x={960} y={1080} h={900} mouth="smile" eyes="closed" face={{hat: 'fedora'}} pose={{sit: true, armL: 24, elbL: -50, armR: 24, elbR: -50, handL: 'relax', handR: 'relax', head: -6}} /></>}>
+    mid={<><ChairBack x={960} y={430} w={420} h={520} c="#c89a5a" /><Seat x={960} y={1080} h={900} w={600} c="#c89a5a" /><Torrio f={f} uid="f21t" x={960} y={1080} h={900} mouth="smile" eyes="closed" face={{hat: 'fedora'}} pose={{sit: true, ...sitHands('lap', 0.86), head: -6}} /></>}>
     <Word f={f} at={8} t="RETIRED" x={1500} y={190} s={90} rot={5} />
   </Sc>
 );
