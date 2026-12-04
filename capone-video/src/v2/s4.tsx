@@ -9,7 +9,7 @@ import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, Fla
 import {Street, Office, BigDesk, Pool, Seat, Garage} from './loc';
 import {Ballpark, SoupKitchen, Lexington, Hallway, Nightclub} from './loc4';
 import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose, sitHands, ChairBack} from './hands';
-import {Extra} from './extras';
+import {Extra, walkPose} from './extras';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const C7: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="VII" title="The Boss" />;
@@ -193,7 +193,7 @@ const K20: React.FC<SP> = ({f, d}) => {
       mid={<>
         <Gangster f={f} uid="k20g1" x={700} y={900} h={560} face={{hat: 'fedora'}} pose={{armL: 40, elbL: -110, armR: 40, elbR: -110}} />
         <Gangster f={f} uid="k20g2" x={1220} y={900} h={560} face={{hat: 'fedora'}} pose={{armL: 40, elbL: -110, armR: 40, elbR: -110}} />
-        <Capone f={f} uid="k20c" era="boss" x={960} y={lerp(1300, 1060, t)} h={lerp(1100, 820, t)} back pose={{armL: 8 + w * 10, armR: 8 - w * 10, legL: w * 10, legR: -w * 10}} />
+        <Capone f={f} uid="k20c" era="boss" x={960} y={lerp(1300, 1060, t)} h={lerp(1100, 820, t)} back pose={walkPose(f)} />
       </>}>
       <Arrow f={f} at={20} name="NO NAME" x={1540} y={260} tx={1100} ty={420} />
     </Sc>
@@ -294,13 +294,19 @@ const K30: React.FC<SP> = ({f, d}) => (
     <Newspaper f={f} at={8} head="AL CAPONE: KING OF CHICAGO" x={960} y={640} rot={-2} w={900} />
   </Sc>
 );
-const K31: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.35, 960, 540)} base="#0a0608"
-    bg={<>{R(-700, -700, 3320, 2480, '#140c14', 0)}</>}
-    mid={<g transform="translate(960 560) scale(5)"><PressCamera x={0} y={0} s={1} flash={f > 30 && f < 36 ? 1 - (f - 30) / 6 : 0} /></g>}>
-    <AbsoluteFill style={{background: '#000', opacity: pr(f, d - 24, d)}} />
-  </Sc>
-);
+const K31: React.FC<SP> = ({f, d}) => {
+  // terlihat = terkubur: lampu kilat wartawan menyerbu Capone, lalu gelap
+  const fl = [4, 12, 18, 26, 32, 40, 46];
+  const v = (k: number) => Math.max(0, ...fl.filter((_, j) => j % 4 === k).map((a) => (f >= a && f < a + 6 ? 1 - (f - a) / 6 : 0)));
+  return (
+    <Sc cam={push(f, d, 1.0, 1.18, 960, 470)} bg={<Lexington uid="k31l" f={f} />} blur={6}
+      mid={<Capone f={f} uid="k31c" era="silk" {...MED(960, 1.0)} mouth="frown" eyes="half" brow="angry" look={0.2} pose={{...reach('R', 650, 300, {hand: 'open'}), ...reach('L', 330, 920, {hand: 'relax'})}} />}
+      fg={<>{[0, 1, 2, 3].map((i) => <Extra key={i} i={i + 700} kind="man" f={f} uid={'k31r' + i} x={[200, 680, 1260, 1720][i]} y={1320} h={1100} back face={{hat: 'fedora'}} pose={reporterPose(v(i), f + i * 9)} />)}</>} fgBlur={2}>
+      <FlashW f={f} at={fl} d={5} o={0.45} />
+      <AbsoluteFill style={{background: '#000', opacity: pr(f, d - 20, d)}} />
+    </Sc>
+  );
+};
 
 // ---------- JEDA: ajakan komentar ----------
 const X01: React.FC<SP> = ({f, d}) => (

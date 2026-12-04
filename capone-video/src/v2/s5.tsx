@@ -111,28 +111,38 @@ const Q10: React.FC<SP> = ({f, d}) => (
     mid={<>{[0, 1, 2].map((i) => <Extra i={i + 181} kind={(['man', 'woman', 'worker'] as const)[i]} key={i} f={f + i * 9} uid={'q10w' + i} x={480 + i * 480} y={1200} h={1000} mouth="o" brow="up" eyes="wide" pose={{armL: 40, elbL: -110, armR: 40, elbR: -110, handL: 'hold', handR: 'hold'}} />)}
       {[0, 1, 2].map((i) => <g key={'p' + i} transform={`translate(${480 + i * 480} 780)`}>{R(-150, -100, 300, 200, '#efe6cf', 4)}<text x={0} y={-30} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={44} fill={OL}>MASSACRE</text></g>)}</>} />
 );
+const holes = (n: number) => Array.from({length: n}).map((_, k) => {
+  const hx = Math.sin(k * 12.9898) * 43758.5453, hy = Math.sin(k * 78.233) * 12543.123;
+  const x = 160 + (hx - Math.floor(hx)) * 1600, y = 340 + (hy - Math.floor(hy)) * 340;
+  return <g key={'h' + k}><circle cx={x} cy={y} r={13} fill="#120a0a" stroke="#8a6a5a" strokeWidth={5} />{Ln(`M${x - 14} ${y - 10} l-14 -10 M${x + 12} ${y + 8} l16 8 M${x + 4} ${y - 14} l6 -16`, '#2a1814', 3)}</g>;
+});
 const Q11: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06)} base="#1a1414" bg={<Garage uid="q11g" dark />} blur={6}>
-    <AbsoluteFill style={{background: 'rgba(0,0,0,0.4)'}} />
-    <Word f={f} at={0} t="7 MEN" x={960} y={540} s={200} />
+  <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Garage uid="q11g" dark />}
+    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Extra i={i + 378} kind="gang" key={i} f={f + i * 7} uid={'q11m' + i} x={330 + i * 210} y={930} h={560} back pose={wallPose(i)} />)}
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => { const t = pr(f, i * 3, i * 3 + 5, eo); return t > 0 ? <g key={'n' + i} transform={`translate(${330 + i * 210} 260) scale(${t})`}><circle r={44} fill={RED} stroke={OL} strokeWidth={5} /><text y={18} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={54} fill="#f6f0e0">{i + 1}</text></g> : null; })}</>}>
+    <Tint c="#3a2a44" o={0.25} />
   </Sc>
 );
 const Q12: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06)} base="#1a1414" bg={<Garage uid="q12g" dark />} blur={2}>
-    <Word f={f} at={0} t="1 WALL" x={960} y={540} s={200} />
+  <Sc cam={push(f, d, 1.04, 1.12, 960, 520)} bg={<Garage uid="q12g" dark />} shake={f < 24 && f % 3 === 0 ? 5 : 0}
+    mid={<>{holes(Math.min(22, Math.floor(f * 1.2)))}{Array.from({length: 6}).map((_, k) => { const t = ((f + k * 5) % 30) / 30; return <circle key={k} cx={300 + k * 260} cy={520 - t * 60} r={20 + t * 50} fill="#c8b8a8" opacity={0.35 * (1 - t)} />; })}</>}>
+    <Word f={f} at={0} t="1 WALL" x={960} y={160} s={120} />
   </Sc>
 );
 const Q13: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06)} base="#1a1414" bg={<Table uid="q13t" c="#2a2424" dark="#201a1a" />}
-    mid={<Clock x={960} y={540} s={2.4} t={10.5} />}>
-    <Word f={f} at={0} t="1 MORNING" x={960} y={920} s={120} />
+  <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<GarageExt uid="q13g" f={f} />}
+    mid={<g transform="translate(1600 300)"><Clock x={0} y={0} s={0.9} t={10.5} /></g>}>
+    <Tint c="#ffd8a0" o={0.2} mode="soft-light" />
+    <Word f={f} at={0} t="1 MORNING" x={760} y={160} s={110} />
+    <LocTag f={f} text="FEBRUARY 14, 1929" sub="10:30 AM" at={2} />
   </Sc>
 );
 const Q14: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.04)} base="#0e0a0a" bg={<Garage uid="q14g" dark />} blur={14}>
-    <AbsoluteFill style={{background: 'rgba(0,0,0,0.5)'}} />
-    <Word f={f} at={0} t="7 · 1 · 1" x={960} y={480} s={200} />
-    <Stamp f={f} at={8} x={960} y={760} />
+  <Sc cam={drift(f, d, {x: 900, y: 600, z: 1.1}, {x: 1020, y: 620, z: 1.06})} base="#0e0a0a" bg={<Garage uid="q14g" dark />}
+    mid={<>{holes(22)}{[0, 1, 2, 3, 4, 5, 6].map((i) => <g key={i} transform={`translate(${300 + i * 220 + (i % 2) * 40} ${960 + (i % 3) * 40}) rotate(${(i % 2 ? 1 : -1) * (10 + i * 3)})`}>{P('M-80 0 C-80 -16 80 -16 80 0 C60 14 -60 14 -80 0 Z', '#2e2c34')}{P('M-46 -6 C-46 -64 46 -64 46 -6 Z', '#3a3a40')}{R(-46, -22, 92, 12, '#1d1820', 2)}</g>)}</>}>
+    <Tint c="#3a2a44" o={0.3} />
+    <Word f={f} at={0} t="7 · 1 · 1" x={960} y={170} s={150} />
+    <Stamp f={f} at={8} x={1500} y={330} />
   </Sc>
 );
 const Q15: React.FC<SP> = ({f, d}) => {

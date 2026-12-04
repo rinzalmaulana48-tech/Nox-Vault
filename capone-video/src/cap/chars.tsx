@@ -369,7 +369,7 @@ const HatG: React.FC<{hat: Hat; c: string; cs: string; band: string; cx: number;
 // ================= BADAN (rig) =================
 export type Hand = 'relax' | 'fist' | 'point' | 'open' | 'cigar' | 'hold' | 'none';
 export type Pose = {armL?: number; armR?: number; elbL?: number; elbR?: number; handL?: Hand; handR?: Hand; foreFrontL?: boolean; foreFrontR?: boolean;
-  legL?: number; legR?: number; head?: number; bob?: number; propL?: React.ReactNode; propR?: React.ReactNode; sit?: boolean;
+  legL?: number; legR?: number; kneeL?: number; kneeR?: number; head?: number; bob?: number; propL?: React.ReactNode; propR?: React.ReactNode; sit?: boolean;
   pbL?: boolean; pbR?: boolean; under?: React.ReactNode; over?: React.ReactNode; breathe?: number};
 export type Outfit = {
   top: 'suit' | 'vest' | 'shirt' | 'robe' | 'dress' | 'uniform' | 'judge' | 'sweater';
@@ -498,20 +498,20 @@ const ArmG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; e: number; hand: Ha
   );
 };
 
-const LegG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; uid: string}> = ({side, o, a, uid}) => {
+const LegG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; uid: string; k?: number}> = ({side, o, a, uid, k = 0}) => {
   const [hx, hy] = HIP[side];
   const isL = side === 'L';
   const tr = isL ? FB.TROUSER_L : FB.TROUSER_R;
   const pc = o.pants || o.c1, ps = o.pantsS || o.c1s, pst = o.pstripe === undefined ? o.stripe : o.pstripe;
   const shoe = isL ? FB.SHOE_L : FB.SHOE_R, toe = isL ? FB.TOECAP_L : FB.TOECAP_R, sole = isL ? FB.SOLE_L : FB.SOLE_R;
   return (
-    <g transform={`rotate(${a} ${hx} ${hy})`}>
+    <g transform={`rotate(${a} ${hx} ${hy}) translate(${hx} ${hy}) scale(1 ${1 - 0.09 * k}) translate(${-hx} ${-hy})`}>
       <Cel id={uid + 'tr'} d={tr} c={pc} s={ps} dx={-30} dy={0}>
         {pst ? stripes(300, 724, 920, 1720, pst, 24, 2) : null}
       </Cel>
       {ln(isL ? FB.CREASE_L : FB.CREASE_R, ps, 3)}
       <path d={isL ? FB.TURNUP_L : FB.TURNUP_R} fill={ps} opacity={0.5} stroke={OL} strokeWidth={FINE} />
-      <g transform={`translate(${isL ? FBN.FOOT_DX : -FBN.FOOT_DX} ${FBN.FOOT_DY})`}>
+      <g transform={`translate(${isL ? FBN.FOOT_DX : -FBN.FOOT_DX} ${FBN.FOOT_DY}) rotate(${-k * 14} ${hx} 1730)`}>
         <path d={sole} fill="#1d1418" stroke={OL} strokeWidth={OW} strokeLinejoin="round" />
         <Cel id={uid + 'sh'} d={shoe} c={o.shoe || '#2a1a14'} s={o.shoeS || '#1a100c'} dx={-18} dy={-6}>
           {o.toe && o.toe !== o.shoe ? <><path d={toe} fill={o.toe} transform="translate(-16 -3)" /></> : null}
@@ -739,7 +739,7 @@ export const Figure: React.FC<FigP> = ({f = 0, uid, x, y, h, outfit: o, pose = {
     <g transform={T} opacity={opacity}>
       {shadow ? <ellipse cx={507} cy={1722 - bob} rx={300} ry={30} fill="#0c0610" opacity={0.35} /> : null}
       <g transform={`translate(507 0) scale(${bw} 1) translate(-507 0)`}>
-        {sit ? <SitLegs o={o} uid={uid + 'sl'} back={back} /> : skirt ? <LegsSkirt o={o} uid={uid} a={legL} /> : o.top !== 'judge' ? <><LegG side="L" o={o} a={legL} uid={uid + 'l'} /><LegG side="R" o={o} a={legR} uid={uid + 'r'} /></> : null}
+        {sit ? <SitLegs o={o} uid={uid + 'sl'} back={back} /> : skirt ? <LegsSkirt o={o} uid={uid} a={legL} /> : o.top !== 'judge' ? <><LegG side="L" o={o} a={legL} k={pose.kneeL} uid={uid + 'l'} /><LegG side="R" o={o} a={legR} k={pose.kneeR} uid={uid + 'r'} /></> : null}
         <g transform={`translate(0 ${SD + br * 2})`}>
           {back ? arms : null}
           <g transform={`translate(507 ${1000}) scale(${1 + br * 0.006} ${1 + br * 0.004}) translate(-507 -1000)`}><TorsoG o={o} uid={uid + 't'} neck={neck} back={back} /></g>

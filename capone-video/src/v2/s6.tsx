@@ -8,8 +8,8 @@ import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, Fla
 import {Street, Office, Pool, Seat, Cell, Mansion, QuietRoom, Armchair, Shaft, LG, HangLamp} from './loc';
 import {Bar} from './loc2';
 import {Harbor} from './loc3';
-import {toBody, reach, inHand, Board, broomPose, KeyRing, sitHands, ChairBack} from './hands';
-import {Extra} from './extras';
+import {phoneEar, toBody, reach, inHand, Board, broomPose, KeyRing, sitHands, ChairBack} from './hands';
+import {Extra, walkPose} from './extras';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const BIG = (fill: string) => R(-700, -700, 3320, 2480, fill, 0);
@@ -167,15 +167,18 @@ const P04: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 const P05: React.FC<SP> = ({f, d}) => {
-  const digits = ['4', '0', '8', '8', '6'];
+  // papan mugshot: nomor 40886 diganti 85 (Alcatraz)
+  const sw = f >= 22;
+  const sh = f >= 18 && f < 28 ? Math.sin(f * 2) * 4 : 0;
+  const under = <g transform={`translate(507 830) rotate(${sh})`}><Board t={sw ? '85' : '40886'} sub={sw ? 'ALCATRAZ' : 'U.S.P. ATLANTA'} w={400} /></g>;
   return (
-    <AbsoluteFill style={{background: '#1d1820'}}>
-      <svg width={1920} height={1080}>
-        {digits.map((dg, i) => { const t = pr(f, 2 + i * 4, 20 + i * 4, (x) => x * x); const x = 560 + i * 200; return <text key={i} x={x} y={600 + t * 900} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={300} fill="#f6f0e0" transform={`rotate(${t * (i % 2 ? 40 : -40)} ${x} ${600 + t * 900})`}>{dg}</text>; })}
-      </svg>
-      <Word f={f} at={30} t="85" x={960} y={520} s={320} rot={0} />
-      <Word f={f} at={4} t="SHORTER" x={960} y={150} s={90} />
-    </AbsoluteFill>
+    <Sc cam={push(f, d, 1.04, 1.16, 960, 600)} base="#d8d0c0"
+      bg={<>{BIG('#cfc6b4')}{Array.from({length: 9}).map((_, i) => <g key={i}>{Ln(`M-700 ${80 + i * 100} L2620 ${80 + i * 100}`, '#a89e8a', 4)}<text x={300} y={70 + i * 100} fontFamily="Fredoka" fontWeight={700} fontSize={30} fill="#8a806c">{`${7 - Math.floor(i / 2)}'${(i % 2) * 6}"`}</text></g>)}</>}
+      mid={<Capone f={f} uid="p5c" era={sw ? 'prisonAlc' : 'prisonAtl'} {...MED(960, 1.05)} mouth="frown" eyes="half" pose={{under, ...reach('L', 320, 870, {hand: 'fist'}), ...reach('R', 694, 870, {hand: 'fist'})}} />}>
+      <Tint c="#808080" o={1} mode="saturation" />
+      <FlashW f={f} at={[20]} d={6} o={0.7} />
+      <Word f={f} at={28} t="SHORTER" x={960} y={140} s={90} />
+    </Sc>
   );
 };
 const P06: React.FC<SP> = ({f, d}) => (
@@ -204,7 +207,7 @@ const P10: React.FC<SP> = ({f, d}) => {
   const w = Math.sin(f / 6);
   return (
     <Sc cam={push(f, d, 1.0, 1.08, 960, 540)} bg={<CellBlock uid="p10b" />}
-      mid={<Guard f={f} uid="p10g" x={960} y={lerp(1200, 940, pr(f, 0, d))} h={lerp(1000, 640, pr(f, 0, d))} back pose={{armL: 8 + w * 10, armR: 8 - w * 10, legL: w * 10, legR: -w * 10}} />}>
+      mid={<Guard f={f} uid="p10g" x={960} y={lerp(1200, 940, pr(f, 0, d))} h={lerp(1000, 640, pr(f, 0, d))} back pose={walkPose(f)} />}>
       <Tint c="#203040" o={0.3} />
     </Sc>
   );
@@ -242,9 +245,15 @@ const P15: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 const P16: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.08)} base="#4a4e54" bg={<Table uid="p16t" c="#6a6e74" dark="#5a5e64" />}
-    mid={<Phone x={960} y={600} s={2.6} />}>
-    <Cross f={f} at={10} x={960} y={540} s={460} />
+  // telepon dinding penjara: tidak ada yang penting di ujung sana
+  <Sc cam={push(f, d, 1.0, 1.08, 960, 500)} bg={<CellBlock uid="p16b" />} blur={3}
+    mid={<>
+      <g transform="translate(1260 330)">{R(-60, -90, 120, 190, '#2a2a30', 4, 12)}<circle cx={0} cy={-20} r={34} fill="#d8d0c0" stroke={OL} strokeWidth={4} />{Array.from({length: 8}).map((_, k) => <circle key={k} cx={Math.cos(k * 0.78) * 22} cy={-20 + Math.sin(k * 0.78) * 22} r={5} fill="#2a2a30" />)}{R(-30, 50, 60, 30, '#3a3a42', 3, 4)}</g>
+      <path d="M1250 410 C1240 500 1180 470 1150 520 C1120 560 1080 520 1060 560" fill="none" stroke="#1d1820" strokeWidth={6} />
+      <Capone f={f} uid="p16c" era="prisonAlc" {...MED(960, 0.95)} mouth="neutral" eyes="half" brow="sad" look={0.3} pose={phoneEar('R', {capone: true, stand: false})} />
+    </>}
+    fg={<Guard f={f} uid="p16g" {...MCU(200, 1.2)} back />} fgBlur={3}>
+    <Bubble f={f} at={14} text="Hello...?" x={540} y={250} w={260} tail="r" />
   </Sc>
 );
 const P17: React.FC<SP> = ({f, d}) => (
@@ -260,13 +269,14 @@ const P18: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 const P19: React.FC<SP> = ({f, d}) => {
+  // penyakit lama menyusul: sakit kepala, gemetar, cahaya ungu menutup
   const t = pr(f, 0, d);
+  const tr = Math.sin(f * 1.7) * 3 * t;
   return (
-    <Sc cam={push(f, d, 1.0, 1.06)} base="#5a5e64" bg={<Cell uid="p19c" light={0.3} />}>
-      <svg width={1920} height={1080} style={{position: 'absolute'}}>
-        {Array.from({length: 7}).map((_, i) => <path key={i} d={`M${-100} ${200 + i * 110} C${300 + i * 40} ${180 + i * 120} ${600} ${300 + i * 60} ${lerp(0, 1300 + (i % 3) * 150, t)} ${260 + i * 100}`} stroke="#3a1a4a" strokeWidth={30 - i * 2} fill="none" strokeLinecap="round" opacity={0.75} />)}
-      </svg>
-      <AbsoluteFill style={{boxShadow: `inset 0 0 ${200 * t + 60}px ${80 * t}px rgba(60,20,80,0.85)`}} />
+    <Sc cam={push(f, d, 1.0, 1.12, 900, 560)} base="#3a3e44" bg={<Cell uid="p19c" light={0.25} />}
+      mid={<><Seat x={760} y={1000} h={760} w={540} c="#d8d2c4" /><Capone f={f} uid="p19x" era="prisonAlc" x={760 + tr} y={1000} h={760} eyes="closed" brow="sad" mouth="frown" tilt={tr * 0.6} pose={{sit: true, ...reach('L', 370, 240, {hand: 'open'}), ...reach('R', 644, 240, {hand: 'open'}), head: 8}} /></>}>
+      <Tint c="#5a2a7a" o={0.12 + 0.3 * t} />
+      <AbsoluteFill style={{boxShadow: `inset 0 0 ${160 + 200 * t}px ${40 + 60 * t}px rgba(60,20,80,0.8)`}} />
     </Sc>
   );
 };
@@ -336,7 +346,7 @@ const P28: React.FC<SP> = ({f, d}) => {
   return (
     <Sc cam={push(f, d, 1.0, 1.1, 960, 520)} base="#fff6e0"
       bg={<>{BIG('#3a3e44')}{R(560, 100, 800, 860, '#fff6e0', 0)}<Pool id="p28p" x={960} y={960} rx={700} ry={200} c="#fff6e0" o={0.7} />{Array.from({length: 9}).map((_, i) => R(560 + i * 90, 100, 14, 860, '#2a2a30', 0, 0, {opacity: 1 - pr(f, 0, 20)}))}</>}
-      mid={<Capone f={f} uid="p28c" era="brown" x={960} y={lerp(1150, 950, t)} h={lerp(900, 620, t)} back hat={false} pose={{armL: 8 + w * 8, armR: 8 - w * 8, legL: w * 8, legR: -w * 8}} />}>
+      mid={<Capone f={f} uid="p28c" era="brown" x={960} y={lerp(1150, 950, t)} h={lerp(900, 620, t)} back hat={false} pose={walkPose(f)} />}>
       <AbsoluteFill style={{background: '#fff6e0', opacity: pr(f, d - 20, d) * 0.6}} />
     </Sc>
   );
@@ -473,8 +483,8 @@ const L18: React.FC<SP> = ({f, d}) => {
   return (
     <AbsoluteFill>
       <Memory>
-        <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<Mansion uid="l18m" f={f} />} blur={3}
-          mid={<Torrio f={f} uid="l18t" x={lerp(900, 1100, t)} y={lerp(1060, 940, t)} h={lerp(760, 560, t)} back face={{hairC: '#c8c4c0'}} pose={{armL: 8 + w * 8, armR: 8 - w * 8, legL: w * 8, legR: -w * 8}} />} />
+        <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<Street uid="l18s" time="day" f={f} laundry={false} shops={['BROOKLYN', 'BAKERY', 'BARBER']} />} blur={3}
+          mid={<Torrio f={f} uid="l18t" x={lerp(900, 1100, t)} y={lerp(1060, 940, t)} h={lerp(760, 560, t)} back face={{hairC: '#c8c4c0'}} pose={walkPose(f)} />} />
       </Memory>
       <Word f={f} at={T(1.0)} t="DIED OLD. RICH. FREE." x={960} y={150} s={74} />
     </AbsoluteFill>

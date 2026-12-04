@@ -9,7 +9,7 @@ import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, Fla
 import {CityNight, Street, Office, BigDesk, Garage, Cell, Treasury, Mansion, QuietRoom, Armchair, HangLamp, Seat, Pool} from './loc';
 import {Flat, Barbershop, Classroom, SchoolDesk, GarageExt} from './loc2';
 import {phoneEar, Scissors, Comb, Fabric, Singer, Pen, Receiver, EnvelopeH, PressCam, FlashGun, sitHands, ChairBack, wallPose} from './hands';
-import {Extra} from './extras';
+import {Extra, walkPose} from './extras';
 import {EnvPass} from './tpl';
 import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
@@ -386,7 +386,7 @@ const B17: React.FC<SP> = ({f, d}) => {
   return (
     <Sc cam={push(f, d, 1.0, 1.12, 960, 520)} base="#1a1410"
       bg={<>{R(-700, -700, 3320, 2480, '#3a2a20', 0)}{R(-700, 860, 3320, 900, '#2a1e16', 0)}{R(700, 140, 520, 740, '#fff2d0', 8)}<Pool id="b17p" x={960} y={900} rx={600} ry={200} c="#fff2d0" o={0.5} /></>}
-      mid={<Capone f={f} uid="b17c" era="teen" x={960} y={lerp(1060, 900, pr(f, 0, d))} h={lerp(820, 640, pr(f, 0, d))} back pose={{armL: 10 + w * 12, armR: 10 - w * 12, legL: w * 12, legR: -w * 12}} />}>
+      mid={<Capone f={f} uid="b17c" era="teen" x={960} y={lerp(1060, 900, pr(f, 0, d))} h={lerp(820, 640, pr(f, 0, d))} back pose={walkPose(f)} />}>
       <Word f={f} at={T(2.2)} t="AGE 14" x={330} y={180} s={90} rot={-6} />
     </Sc>
   );

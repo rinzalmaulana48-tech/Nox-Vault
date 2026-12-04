@@ -5,8 +5,8 @@ import {Capone, Torrio, OBanion, Cop, Judge, Mayor, Gangster, Worker, Waiter, Ar
 import {Envelope, Money, Barrel, Bottle, Car, Train, Phone, Keys, Wreath, Flowers, Ledger, Skyline} from '../cap/world';
 import {Newspaper, Counter as NumCounter} from '../cap/kit';
 import {up} from '../cap/shots1';
-import {phoneEar, toBody, reach, inHand, held, Stem, Newspaper2, Handshake, KeyRing, EnvelopeH, sitHands, ChairBack} from './hands';
-import {Extra} from './extras';
+import {Pistol, phoneEar, toBody, reach, inHand, held, Stem, Newspaper2, Handshake, KeyRing, EnvelopeH, sitHands, ChairBack} from './hands';
+import {Extra, walkPose} from './extras';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, Split, CREAM, RED, GOLD, OL, FONT} from './core';
 import {CityNight, Street, Office, BigDesk, Pool, HangLamp, Seat, Shaft} from './loc';
 import {Bar, CafeTable, Flat} from './loc2';
@@ -72,7 +72,7 @@ const V06: React.FC<SP> = ({f, d, a}) => (
 );
 const V07: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.1, 960, 520)} bg={<Alley uid="v7a" f={f} door={pr(f, 0, 16, eo)} />}
-    mid={<Capone f={f} uid="v7c" era="young" x={960} y={lerp(1150, 950, pr(f, 10, d))} h={lerp(900, 700, pr(f, 10, d))} back hat pose={{armL: 8 + Math.sin(f / 5) * 10, armR: 8 - Math.sin(f / 5) * 10, legL: Math.sin(f / 5) * 10, legR: -Math.sin(f / 5) * 10}} />} />
+    mid={<Capone f={f} uid="v7c" era="young" x={960} y={lerp(1150, 950, pr(f, 10, d))} h={lerp(900, 700, pr(f, 10, d))} back hat pose={walkPose(f)} />} />
 );
 const V08: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.02, 1.1, 960, 480)} bg={<Bar uid="v8b" f={f} sign="SPEAK EASY" />} blur={10}
@@ -206,7 +206,7 @@ const F07: React.FC<SP> = ({f, d}) => {
   const w = Math.sin(f / 5);
   return (
     <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<FlowerShop uid="f7s" f={f} />}
-      mid={<>{[0, 1, 2].map((i) => <Extra i={i + 249} kind="gang" key={i} f={f + i * 5} uid={'f7g' + i} x={620 + i * 340} y={lerp(1180, 1080, pr(f, 0, d))} h={980} back pose={{armL: 8 + w * 10, armR: 8 - w * 10}} />)}</>}>
+      mid={<>{[0, 1, 2].map((i) => <Extra i={i + 249} kind="gang" key={i} f={f + i * 5} uid={'f7g' + i} x={620 + i * 340} y={lerp(1180, 1080, pr(f, 0, d))} h={980} back pose={walkPose(f, 1, i * 2)} />)}</>}>
       <LocTag f={f} text="NOVEMBER 10, 1924" sub="11:30 AM" at={6} />
     </Sc>
   );
@@ -223,12 +223,22 @@ const F09: React.FC<SP> = ({f, d}) => {
       mid={<g transform={`translate(960 ${560 + Math.sin(f / 2) * (f < 20 ? 10 : 2)}) scale(1.5)`}><Handshake sq={sq} sR="#5a4a3a" sRs="#40342a" sL="#3a3a44" sLs="#28282f" /></g>} />
   );
 };
-const F10: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.04, 960, 540)} base="#1a1414"
-    bg={<><rect x={-700} y={-700} width={3320} height={2480} fill="#5a4a40" /><rect x={400} y={160} width={1120} height={680} fill="#2a2420" stroke={OL} strokeWidth={14} /><text x={960} y={260} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={70} fill="#f6f0e0">SCHOFIELD</text>{[600, 960, 1320].map((x, i) => <Flowers key={i} x={x} y={820} s={1.2} f={f} />)}</>}>
-    <FlashW f={f} at={[10, 26, 42]} d={6} o={0.8} c="#fff2c8" />
-  </Sc>
-);
+const F10: React.FC<SP> = ({f, d}) => {
+  const shots = [6, 14, 22, 30, 38];
+  const fl = (k: number) => Math.max(0, ...shots.filter((_, j) => j % 2 === k).map((a) => (f >= a && f < a + 5 ? 1 - (f - a) / 5 : 0)));
+  const gL = {x: 190, y: 1240, h: 1060}, gR = {x: 1730, y: 1240, h: 1060};
+  // dua orang lainnya menembak O'Banion yang tangannya masih dijabat
+  return (
+    <Sc cam={push(f, d, 1.0, 1.08, 960, 520)} bg={<FlowerShop uid="f10s" f={f} />} blur={4} shake={fl(0) + fl(1) > 0 ? 8 : 0}
+      mid={<>
+        <OBanion f={f} uid="f10o" {...MED(960, 0.9)} mouth="o" eyes="wide" brow="up" tilt={(fl(0) - fl(1)) * 5} pose={{...reach('L', 250, 600, {hand: 'open'}), ...reach('R', 780, 780, {hand: 'fist'}), bob: f > 30 ? (f - 30) * 3 : 0}} />
+        <Extra i={260} kind="gang" fixH bw={1} f={f} uid="f10a" {...gL} brow="angry" mouth="frown" look={0.7} pose={reach('R', ...toBody(gL, 640, 450), {prop: <Pistol flash={fl(0)} s={1.1} />})} />
+        <Extra i={261} kind="gang" fixH bw={1} f={f} uid="f10b" {...gR} brow="angry" mouth="frown" look={-0.7} pose={reach('L', ...toBody(gR, 1280, 450), {prop: <g transform="scale(-1 1)"><Pistol flash={fl(1)} s={1.1} /></g>})} />
+      </>}>
+      <FlashW f={f} at={shots} d={4} o={0.3} c="#fff2c8" />
+    </Sc>
+  );
+};
 const F11: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 960, y: 640, z: 1.2}, {x: 960, y: 600, z: 1.1})} bg={<FlowerShop uid="f11s" f={0} mess={1} />}
     mid={<><g transform="translate(1100 1000) rotate(-20)">{P('M-110 30 L110 30 L90 10 L-90 10 Z', '#5a4a3a')}{P('M-60 12 C-60 -70 60 -70 60 12 Z', '#5a4a3a')}</g><Flowers x={700} y={1050} s={1.3} f={0} /></>}>
@@ -251,7 +261,7 @@ const F13: React.FC<SP> = ({f, d}) => (
 );
 const F14: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<Street uid="f14s" time="dusk" f={f} laundry={false} snow shops={['HOME', 'HOME', 'HOME']} />}
-    mid={<><Torrio f={f} uid="f14t" x={700} y={1000} h={640} mouth="smile" pose={{armL: 10 + Math.sin(f / 5) * 10, armR: 10 - Math.sin(f / 5) * 10, legL: Math.sin(f / 5) * 10, legR: -Math.sin(f / 5) * 10}} /><Car x={lerp(2400, 1550, pr(f, 10, d, eo))} y={960} s={1.0} c="#2a3a2a" /></>}>
+    mid={<><Torrio f={f} uid="f14t" x={260 + f * 2.6} y={1000} h={640} mouth="smile" pose={walkPose(f)} /><Car x={lerp(2400, 1550, pr(f, 10, d, eo))} y={960} s={1.0} c="#2a3a2a" /></>}>
     <LocTag f={f} text="JANUARY 24, 1925" sub="TORRIO'S HOME" at={6} />
   </Sc>
 );
@@ -273,12 +283,24 @@ const F15: React.FC<SP> = ({f, d}) => {
     </Sc>
   );
 };
-const F16: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06)} base="#2a1a1a" bg={<Street uid="f16s" time="dusk" f={0} laundry={false} snow />} blur={10}>
-    <Tint c="#3a0a10" o={0.35} />
-    <Word f={f} at={2} t="5 SHOTS" x={960} y={540} s={180} c={CREAM} sh={RED} rot={-4} />
-  </Sc>
-);
+const F16: React.FC<SP> = ({f, d}) => {
+  // insert: tangan dengan pistol menembak lima kali, selongsong berjatuhan, hitungan 1-5
+  const shots = [2, 8, 14, 20, 26];
+  const n = shots.filter((a) => f >= a).length;
+  const last = n ? shots[n - 1] : -99;
+  const fl = f - last < 4 ? 1 - (f - last) / 4 : 0;
+  const kick = fl * 9;
+  return (
+    <Sc cam={push(f, d, 1.04, 1.1, 1000, 520)} base="#2a1a1a" bg={<Street uid="f16s" time="dusk" f={0} laundry={false} snow />} blur={12} shake={fl > 0 ? 9 : 0}
+      mid={<>
+        <ArmIn uid="f16a" x={980} y={560} ang={-90 - kick} s={1.7} hand="hold" sleeve="#2e2c30" sleeveS="#1e1c20" prop={inHand(-90 - kick, <Pistol flash={fl} />)} />
+        {shots.map((a, k) => { if (f < a) return null; const t = (f - a) / 30; return <g key={k} transform={`translate(${1020 - t * 260 - k * 10} ${470 - 260 * t + 900 * t * t}) rotate(${(f - a) * 40})`}>{R(-8, -16, 16, 32, '#d8a840', 3, 3)}</g>; })}
+      </>}>
+      <Tint c="#3a0a10" o={0.25} />
+      <svg width={1920} height={1080} style={{position: 'absolute'}}>{Array.from({length: n}).map((_, k) => <path key={k} d={`M${1500 + k * 56} 120 l0 90`} stroke="#f6f0e0" strokeWidth={14} strokeLinecap="round" />)}</svg>
+    </Sc>
+  );
+};
 const lying = (C: React.FC<any>, f: number, uid: string, x: number, y: number, h: number, extra: Record<string, unknown> = {}) => (
   <C f={f} uid={uid} x={x} y={y} h={h} tilt={-90} shadow={false} {...extra} />
 );

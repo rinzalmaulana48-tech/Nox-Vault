@@ -85,13 +85,14 @@ export const idlePose = (i: number, f: number): Pose => ({
 export const walkPose = (f: number, speed = 1, ph = 0): Pose => {
   const t = (f * speed) / 5 + ph;
   const s = Math.sin(t);
-  return {armL: 6 - s * 16, armR: 6 + s * 16, elbL: -14 - Math.max(0, -s) * 14, elbR: -14 - Math.max(0, s) * 14, legL: s * 14, legR: -s * 14, bob: -Math.abs(Math.cos(t)) * 10};
+  const c = Math.cos(t);
+  return {armL: 6 - s * 16, armR: 6 + s * 16, elbL: -14 - Math.max(0, -s) * 14, elbR: -14 - Math.max(0, s) * 14, legL: s * 14, legR: -s * 14, kneeL: Math.max(0, c), kneeR: Math.max(0, -c), bob: -Math.abs(c) * 12 + 6, head: Math.sin(2 * t) * 1.5};
 };
 
-export type ExtraP = Omit<CastP, 'outfit' | 'face'> & {i: number; kind?: Kind; face?: Partial<FaceP>; outfit?: Partial<Outfit>; walk?: number};
-export const Extra: React.FC<ExtraP> = ({i, kind = 'man', face, outfit, h, pose, walk, look, mouth, ...p}) => {
+export type ExtraP = Omit<CastP, 'outfit' | 'face'> & {i: number; kind?: Kind; face?: Partial<FaceP>; outfit?: Partial<Outfit>; walk?: number; fixH?: boolean};
+export const Extra: React.FC<ExtraP> = ({i, kind = 'man', face, outfit, h, pose, walk, look, mouth, fixH, ...p}) => {
   const g = genExtra(i, kind);
   const M = mk({...g.o, ...outfit} as Outfit, {...g.fc, ...face}, g.hs, g.bw);
   const ps = pose ?? (walk ? walkPose(p.f, walk, i) : idlePose(i, p.f));
-  return M({...p, h: h * g.hm, pose: ps, seed: p.seed ?? i + 3, look: look ?? rng(i, 40, -0.5, 0.5), mouth: mouth ?? (rnd(i, 41) < 0.3 ? 'talk' : 'neutral'), brow: p.brow ?? (g.fc.brow as CastP['brow'])});
+  return M({...p, h: fixH ? h : h * g.hm, pose: ps, seed: p.seed ?? i + 3, look: look ?? rng(i, 40, -0.5, 0.5), mouth: mouth ?? (rnd(i, 41) < 0.3 ? 'talk' : 'neutral'), brow: p.brow ?? (g.fc.brow as CastP['brow'])});
 };

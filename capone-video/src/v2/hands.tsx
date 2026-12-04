@@ -358,3 +358,14 @@ export const wallPose = (i: number): Pose => ({
   ...reach('L', 230 - (i % 2) * 20, 200 + (i % 3) * 20, {hand: 'open', front: false}),
   ...reach('R', 784 + (i % 2) * 20, 210 + (i % 2) * 20, {hand: 'open', front: false}),
 });
+
+// pistol 1920-an; origin = genggaman, laras mengarah ke +x
+export const Pistol: React.FC<{flash?: number; s?: number}> = ({flash = 0, s = 1}) => (
+  <g transform={`scale(${s})`}>
+    {flash > 0 ? <g opacity={flash}><circle cx={150} cy={-30} r={46} fill="#ffe080" opacity={0.6} />{sk('M126 -30 L210 -70 L186 -32 L230 -4 L170 -18 L196 30 L130 -18 Z', '#fff2a0', 3)}</g> : null}
+    {sk('M-24 -46 L130 -46 L130 -18 L26 -18 L20 34 L-20 34 L-14 -18 L-24 -18 Z', '#2a2a30', 4)}
+    {sk('M-20 -46 L126 -46 L126 -38 L-20 -38 Z', '#4a4a54', 2)}
+    {sk('M8 -18 C10 4 36 6 40 -18', '#2a2a30', 3)}
+    {sk('M-14 -10 L16 -10 L12 28 L-12 28 Z', '#5a3a24', 2)}
+  </g>
+);
