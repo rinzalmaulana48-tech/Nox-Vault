@@ -106,8 +106,10 @@ export const Car: React.FC<{x: number; y: number; s?: number; c?: string; armor?
   const wheel = (cx: number) => (
     <g transform={`rotate(${spin ? f * 12 : 0} ${cx} 0)`}>
       <circle cx={cx} cy={0} r={62} fill="#16121a" stroke={OL} strokeWidth={LW} />
-      <circle cx={cx} cy={0} r={30} fill="#c8c0b0" stroke={OL} strokeWidth={3} />
-      {[0, 60, 120].map((a) => <path key={a} d={`M${cx - 28} 0 L${cx + 28} 0`} transform={`rotate(${a} ${cx} 0)`} stroke={OL} strokeWidth={3} />)}
+      <circle cx={cx} cy={0} r={44} fill="#e8e4dc" stroke={OL} strokeWidth={2.5} />
+      <circle cx={cx} cy={0} r={36} fill="#7a2a24" stroke={OL} strokeWidth={2.5} />
+      {[0, 30, 60, 90, 120, 150].map((a) => <path key={a} d={`M${cx - 34} 0 L${cx + 34} 0`} transform={`rotate(${a} ${cx} 0)`} stroke="#e8d8b0" strokeWidth={4} />)}
+      <circle cx={cx} cy={0} r={11} fill="#d8d0c0" stroke={OL} strokeWidth={2.5} />
     </g>
   );
   return (
@@ -124,17 +126,38 @@ export const Car: React.FC<{x: number; y: number; s?: number; c?: string; armor?
         </g>
       ) : (
         <g>
-          {P('M-400 -30 C-400 -80 -380 -110 -330 -116 L-220 -120 L-150 -250 C-140 -270 -120 -276 -90 -276 L170 -276 C200 -276 220 -266 236 -240 L290 -130 L370 -116 C404 -110 420 -86 420 -40 L420 0 L-400 0 Z', c)}
-          {P('M236 -240 L290 -130 L370 -116 C404 -110 420 -86 420 -40 L420 0 L300 0 Z', shade(c, 0.7), 0)}
-          {P('M-130 -236 C-124 -250 -110 -254 -96 -254 L40 -254 L40 -134 L-196 -134 Z', armor ? '#5a6a74' : '#9ab8c8', 3)}
-          {P('M60 -254 L166 -254 C186 -254 198 -246 210 -226 L256 -134 L60 -134 Z', armor ? '#5a6a74' : '#9ab8c8', 3)}
-          {armor ? <>{Ln('M-180 -150 L30 -150 M70 -150 L240 -150', '#2a3036', 8)}{[-240, -120, 0, 120, 240].map((xx) => <circle key={xx} cx={xx} cy={-70} r={7} fill="#8a8a90" stroke={OL} strokeWidth={2} />)}</> : null}
-          {Ln('M50 -254 L50 -30', OL, 3)}
-          {P('M-420 -40 L-330 -40 L-330 0 L-420 0 Z', '#c8c0b0', 3)}
-          {P('M330 -50 L430 -50 L430 -10 L330 -10 Z', '#c8c0b0', 3)}
-          {R(-410, -96, 34, 40, '#ffe6a0', 3, 8)}
-          {police ? <>{R(-60, -300, 70, 26, '#c8283c', 3, 8)}<text x={-10} y={-160} fontFamily="Fredoka" fontWeight={700} fontSize={36} fill="#fff3dc">POLICE</text></> : null}
-          {wheel(-260)}{wheel(260)}
+          {/* sedan akhir 1920-an: kap panjang, radiator tegak, spatbor terpisah, papan injakan */}
+          {P('M-170 -40 L-170 -270 C-170 -292 -150 -300 -120 -300 L250 -300 C284 -300 300 -286 304 -256 L314 -150 L314 -40 Z', c)}
+          {P('M250 -300 C284 -300 300 -286 304 -256 L314 -150 L314 -40 L262 -40 Z', shade(c, 0.75), 0)}
+          {P('M314 -170 L388 -166 C400 -164 404 -156 404 -144 L404 -50 L314 -50 Z', shade(c, 0.85))}
+          {P('M-400 -40 L-400 -150 C-400 -160 -394 -166 -384 -166 L-170 -172 L-170 -40 Z', c)}
+          {Array.from({length: 9}).map((_, i) => Ln(`M${-350 + i * 18} -150 L${-350 + i * 18} -100`, shade(c, 0.6), 4))}
+          {Ln('M-400 -166 L-170 -172 M-170 -150 L314 -150', shade(c, 0.6), 5)}
+          {Ln('M-398 -158 L-170 -160 L312 -160', '#b8b0a4', 3)}
+          {P('M-150 -296 L246 -296 C270 -296 286 -288 292 -270 L-160 -270 C-160 -286 -156 -294 -150 -296 Z', shade(c, 1.35), 0)}
+          {P('M-150 -280 L-150 -164 L-20 -164 L-20 -280 Z', armor ? '#5a6a74' : '#9ab8c8', 3)}
+          {P('M0 -280 L0 -164 L140 -164 L140 -280 Z', armor ? '#5a6a74' : '#9ab8c8', 3)}
+          {P('M160 -280 L250 -280 C272 -280 282 -270 284 -250 L288 -164 L160 -164 Z', armor ? '#5a6a74' : '#9ab8c8', 3)}
+          {armor ? <>{Ln('M-140 -230 L-30 -230 M10 -230 L130 -230 M170 -230 L276 -230', '#2a3036', 8)}{[-150, -60, 30, 120, 210, 290].map((xx) => <circle key={xx} cx={xx} cy={-60} r={6} fill="#8a8a90" stroke={OL} strokeWidth={2} />)}</> : null}
+          {Ln('M-10 -290 L-10 -44 M150 -290 L150 -44', OL, 3)}
+          {R(-48, -140, 26, 8, '#d8d0c0', 2, 3)}{R(112, -140, 26, 8, '#d8d0c0', 2, 3)}
+          {/* radiator krom + tutup */}
+          {P('M-424 -40 L-424 -176 C-424 -190 -412 -196 -400 -196 C-388 -196 -380 -190 -380 -176 L-380 -40 Z', '#d8d0c0', 4)}
+          {P('M-416 -48 L-416 -172 L-388 -172 L-388 -48 Z', '#5a5650', 2)}
+          {Array.from({length: 8}).map((_, i) => Ln(`M-416 ${-160 + i * 14} L-388 ${-160 + i * 14}`, '#a8a098', 2))}
+          {R(-410, -216, 20, 22, '#d8d0c0', 3, 4)}
+          {/* lampu depan bulat + tiang */}
+          {Ln('M-440 -110 L-380 -110', '#a8a098', 6)}
+          <circle cx={-452} cy={-130} r={30} fill="#d8d0c0" stroke={OL} strokeWidth={4} /><circle cx={-458} cy={-130} r={20} fill="#ffe6a0" stroke={OL} strokeWidth={2.5} />
+          {/* spatbor + papan injakan */}
+          {P('M-470 -30 C-470 -70 -440 -112 -380 -118 C-320 -122 -250 -110 -220 -60 L-200 -30 L200 -30 L220 -60 C250 -110 320 -122 370 -112 C410 -104 430 -70 434 -30 L434 -16 L-470 -16 Z', shade(c, 0.85))}
+          {Ln('M-200 -26 L200 -26', '#3a3434', 6)}
+          {/* ban serep di spatbor */}
+          <circle cx={-196} cy={-110} r={56} fill="#16121a" stroke={OL} strokeWidth={LW} /><circle cx={-196} cy={-110} r={30} fill={shade(c, 0.85)} stroke={OL} strokeWidth={3} /><circle cx={-196} cy={-110} r={8} fill="#d8d0c0" stroke={OL} strokeWidth={2} />
+          {/* bemper */}
+          {R(-496, -40, 60, 14, '#d8d0c0', 3, 6)}{R(420, -56, 40, 14, '#d8d0c0', 3, 6)}
+          {police ? <>{R(-120, -326, 60, 26, '#c8283c', 3, 8)}<circle cx={-90} cy={-336} r={12} fill="#ff6a5a" stroke={OL} strokeWidth={2.5} />{R(-6, -144, 150, 90, '#e8e4dc', 3, 6)}<text x={69} y={-90} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={30} fill="#1d1d26">POLICE</text>{R(-470, -60, 40, 20, '#c8283c', 2, 6)}</> : null}
+          {wheel(-300)}{wheel(300)}
         </g>
       )}
     </g>

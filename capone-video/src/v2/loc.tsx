@@ -68,10 +68,14 @@ export const Street: React.FC<{uid: string; time?: 'day' | 'dusk' | 'night'; f?:
     <g>
       <defs><LG id={uid + 'sky'} c={sky as [string, string]} /></defs>
       {R(-700, -700, 3320, 1700, `url(#${uid}sky)`, 0)}
+      <Skyline y={560} c={time === 'day' ? '#8a96a6' : time === 'dusk' ? '#5a3a58' : '#221830'} far seed={uid + 'fk'} lit={lit * 0.6} />
       {[[-640, 560, 520, wall[0]], [-100, 600, 480, wall[1]], [400, 560, 440, wall[2]], [860, 600, 520, wall[0]], [1400, 560, 480, wall[1]], [1900, 600, 560, wall[2]]].map(([x, w, h, c], i) => (
         <g key={i}>
           <Bricks x={x as number} y={860 - (h as number) - 260} w={w as number} h={(h as number) + 260} c={c as string} id={uid + 'b' + i} />
           {R((x as number) - 10, 860 - (h as number) - 290, (w as number) + 20, 34, '#3a2420', 4)}
+          {Array.from({length: Math.floor((w as number) / 30)}).map((_, q) => <rect key={'d' + q} x={(x as number) + 6 + q * 30} y={860 - (h as number) - 256} width={16} height={14} fill="#4a3028" stroke={OL} strokeWidth={2} />)}
+          {R((x as number) - 4, 860 - (h as number) - 242, (w as number) + 8, 10, '#5a3a30', 2)}
+          {R((x as number), 590, w as number, 10, '#3a2420', 2)}
           {Array.from({length: 3}).map((_, r) => Array.from({length: Math.floor((w as number) / 140)}).map((__, k) => {
             const wx = (x as number) + 40 + k * 140, wy = 860 - (h as number) - 220 + r * 150;
             const on = rnd(uid + i + r + k) < lit;
@@ -97,8 +101,24 @@ export const Street: React.FC<{uid: string; time?: 'day' | 'dusk' | 'night'; f?:
       {/* trotoar + jalan batu */}
       {R(-700, 860, 3320, 60, '#6a6260', 4)}
       {R(-700, 920, 3320, 900, time === 'night' ? '#2a2630' : '#4a4448', 0)}
+      {R(-700, 914, 3320, 12, '#8a8280', 2)}
+      <ellipse cx={1500} cy={1010} rx={70} ry={16} fill="#3a3438" stroke={OL} strokeWidth={3} />
+      {time !== 'day' ? <ellipse cx={600} cy={990} rx={180} ry={18} fill="#ffd88a" opacity={0.18} /> : null}
       {Array.from({length: 40}).map((_, i) => Ln(`M${-700 + i * 90} 930 L${-760 + i * 90} 1780`, 'rgba(0,0,0,0.2)', 3))}
       {Array.from({length: 10}).map((_, i) => Ln(`M-700 ${960 + i * 70} L2620 ${960 + i * 70}`, 'rgba(0,0,0,0.15)', 3))}
+      {/* tiang listrik + kabel */}
+      {[-40, 1180, 2380].map((px, i) => <g key={'pole' + i}>{R(px - 9, 120, 18, 760, '#4a3424', 3)}{R(px - 80, 150, 160, 12, '#4a3424', 3)}{R(px - 60, 196, 120, 10, '#4a3424', 3)}{[-70, -30, 30, 70].map((o) => <rect key={o} x={px + o - 4} y={138} width={8} height={12} fill="#d8e0e0" stroke={OL} strokeWidth={1.5} />)}</g>)}
+      {[-70, -30, 30, 70].map((o, k) => <path key={'w' + k} d={`M${-40 + o} 140 Q${570 + o} ${200 + k * 6} ${1180 + o} 140 Q${1780 + o} ${200 + k * 6} ${2380 + o} 140`} fill="none" stroke="#1d1820" strokeWidth={2} />)}
+      {/* papan nama vertikal */}
+      <g transform="translate(1040 300)">{R(-8, -20, 16, 30, '#2a1c1a', 2)}{R(-34, 10, 68, 230, time === 'day' ? '#c8b070' : '#2a1c1a', 4, 6)}{'HOTEL'.split('').map((ch, k) => <text key={k} x={0} y={56 + k * 42} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={36} fill={time === 'day' ? '#5a2a1a' : '#ffb070'}>{ch}</text>)}</g>
+      {time !== 'day' ? <Glow x={1040} y={420} r={160} c="#ffb070" o={0.25} id={uid + 'hg'} /> : null}
+      {/* poster di dinding */}
+      {[[-240, 520, '#e8d8b0', 'BOXING'], [560, 500, '#c8d8c0', 'DANCE'], [1660, 520, '#e8c0a0', 'RAFFLE']].map(([px, py, c, t], i) => <g key={'po' + i} transform={`rotate(${i % 2 ? 2 : -2} ${px} ${py})`}>{R(px as number, py as number, 84, 70, c as string, 3)}<text x={(px as number) + 42} y={(py as number) + 30} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={17} fill="#5a2a1a">{t}</text>{R((px as number) + 12, (py as number) + 40, 60, 6, '#8a6a5a', 0)}{R((px as number) + 12, (py as number) + 52, 44, 6, '#8a6a5a', 0)}</g>)}
+      {/* trotoar: hidran, tong sampah, kios koran, peti */}
+      <g transform="translate(640 872)">{P('M-16 0 L-16 -44 C-16 -62 16 -62 16 -44 L16 0 Z', '#b83a2a')}{R(-26, -40, 52, 12, '#9a2a1e', 3, 4)}{R(-22, -4, 44, 10, '#9a2a1e', 3)}<circle cx={0} cy={-60} r={6} fill="#9a2a1e" stroke={OL} strokeWidth={2.5} /></g>
+      <g transform="translate(1300 872)">{P('M-30 0 L-34 -78 L34 -78 L30 0 Z', '#6a6a66')}{R(-38, -88, 76, 12, '#5a5a56', 3, 4)}{[-18, 0, 18].map((o) => Ln(`M${o} -70 L${o} -8`, 'rgba(0,0,0,0.3)', 3))}{P('M-20 -90 L-6 -108 L12 -96 L20 -88 Z', '#e8e0c8', 2)}</g>
+      <g transform="translate(1840 872)">{R(-90, -150, 180, 150, '#3a5a3a', 4)}{P('M-104 -150 L104 -150 L90 -186 L-90 -186 Z', '#2a4a2a')}<text x={0} y={-160} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={20} fill="#f6e6c0">NEWS</text>{[-60, -20, 20, 60].map((o, k) => <g key={k}>{R(o - 18, -130, 36, 46, '#efe6cf', 2)}{R(o - 14, -124, 28, 6, '#2a2024', 0)}{R(o - 14, -112, 20, 4, '#8a8070', 0)}</g>)}{R(-80, -70, 160, 50, '#2a3a2a', 3)}</g>
+      <g transform="translate(-260 872)">{R(-70, -64, 90, 64, '#a07a4a', 3)}{R(-10, -110, 80, 46, '#b08a5a', 3)}{Ln('M-70 -32 L20 -32 M-10 -88 L70 -88', '#6a4a2a', 2)}</g>
       <StreetLamp x={250} y={880} id={uid + 'l1'} on={time !== 'day'} />
       <StreetLamp x={1550} y={880} id={uid + 'l2'} on={time !== 'day'} />
       {snow ? <g>{R(-700, 852, 3320, 20, '#f0f0f6', 0)}{Array.from({length: 80}).map((_, i) => <circle key={i} cx={(rnd(uid + 's' + i) * 3320 - 700 + f * 0.6) % 2620} cy={(rnd(uid + 'y' + i) * 1100 - 100 + f * (2 + rnd(uid + 'v' + i) * 2)) % 1100} r={3 + rnd(uid + 'r' + i) * 4} fill="#fff" opacity={0.85} />)}</g> : null}
@@ -205,15 +225,41 @@ export const Mansion: React.FC<{uid: string; f?: number; sunset?: boolean}> = ({
     {sunset ? <circle cx={1500} cy={520} r={140} fill="#fff0c0" opacity={0.85} /> : null}
     {R(-700, 600, 3320, 400, sunset ? '#e07a6a' : '#4a9ab8', 0)}
     {Array.from({length: 10}).map((_, i) => Ln(`M${-600 + i * 360 + (f % 40)} ${640 + (i % 3) * 30} l120 0`, 'rgba(255,255,255,0.4)', 4))}
-    {R(-700, 760, 3320, 1000, '#e8d8b0', 0)}
-    {/* rumah */}
-    {R(380, 360, 1160, 420, '#f4ead8', 5)}
-    {P('M340 370 L960 200 L1580 370 Z', '#c86a4a')}
-    {Array.from({length: 6}).map((_, i) => <g key={i}>{R(450 + i * 180, 440, 110, 140, '#3a5a6a', 4, 50)}{R(450 + i * 180, 640, 110, 120, '#3a5a6a', 4)}</g>)}
-    {R(890, 620, 140, 160, '#6a3a2a', 4, 70)}
-    {R(380, 600, 1160, 16, '#d8c8b0', 3)}
-    <Palm x={200} y={800} s={1.3} f={f} /><Palm x={1720} y={800} s={1.4} f={f + 30} /><Palm x={1900} y={820} s={1.0} f={f + 60} />
-    {R(-700, 800, 3320, 40, '#c8b890', 0)}
+    {/* dermaga + perahu di teluk */}
+    {R(-560, 690, 520, 18, '#8a6a4a', 3)}{[-540, -420, -300, -180, -60].map((x) => R(x, 700, 12, 60, '#6a4a30', 2))}
+    <g transform={`translate(-300 ${684 + Math.sin(f / 12) * 3})`}>{P('M-120 0 L120 0 L96 30 L-100 30 Z', '#f4f0e8')}{R(-50, -34, 80, 34, '#d8d0c0', 3, 6)}{Ln('M-120 14 L120 14', '#3a6a8a', 4)}</g>
+    {/* halaman */}
+    {R(-700, 760, 3320, 1000, '#7aa65a', 0)}
+    {Array.from({length: 30}).map((_, i) => Ln(`M${-700 + i * 120} ${900 + (i % 3) * 30} l20 -14`, 'rgba(40,80,30,0.35)', 3))}
+    {/* rumah utama gaya Mediterania: dua lantai, atap genteng, loggia berlengkung */}
+    {R(1500, 470, 300, 310, '#efe2cc', 5)}
+    {P('M1480 476 L1650 410 L1820 476 Z', '#c86a4a')}
+    {[1540, 1680].map((x) => <g key={x}>{R(x, 540, 80, 110, '#3a5a6a', 4, 40)}{R(x - 26, 540, 24, 110, '#4a7a5a', 3)}{R(x + 82, 540, 24, 110, '#4a7a5a', 3)}</g>)}
+    {R(380, 330, 1120, 450, '#f4ead8', 5)}
+    {R(380, 330, 60, 450, '#e4d6be', 0)}{R(1440, 330, 60, 450, '#e4d6be', 0)}
+    {R(1180, 170, 70, 130, '#e8dcc4', 4)}{R(1170, 160, 90, 20, '#c86a4a', 3)}
+    {P('M330 340 L540 250 L1380 250 L1550 340 Z', '#c86a4a')}
+    {[0, 1, 2, 3].map((r) => <path key={r} d={Array.from({length: 40}).map((_, k) => { const y = 268 + r * 20; const x0 = 520 - r * 50 + k * ((880 + r * 100) / 40); return `M${x0} ${y} q${(880 + r * 100) / 80} 12 ${(880 + r * 100) / 40} 0`; }).join(' ')} fill="none" stroke="#9a4a32" strokeWidth={2.5} />)}
+    {R(370, 336, 1140, 14, '#d8c8b0', 3)}
+    {/* lantai atas: jendela lengkung + daun jendela hijau */}
+    {[470, 640, 1180, 1350].map((x) => <g key={x}>{R(x, 390, 90, 130, '#3a5a6a', 4, 45)}{Ln(`M${x + 45} 395 L${x + 45} 520 M${x} 455 L${x + 90} 455`, '#e8e0d0', 4)}{R(x - 28, 400, 26, 120, '#4a7a5a', 3)}{R(x + 92, 400, 26, 120, '#4a7a5a', 3)}{R(x - 10, 520, 110, 14, '#d8c8b0', 3)}</g>)}
+    {/* balkon tengah */}
+    {R(820, 400, 280, 120, '#3a5a6a', 4, 60)}{Ln('M960 405 L960 520', '#e8e0d0', 4)}
+    {R(790, 520, 340, 16, '#d8c8b0', 3)}{Array.from({length: 12}).map((_, k) => R(800 + k * 28, 536, 10, 46, '#d8c8b0', 2, 4))}{R(790, 580, 340, 12, '#d8c8b0', 3)}
+    {R(380, 592, 1120, 12, '#d8c8b0', 3)}
+    {/* lantai bawah: jendela kiri/kanan, loggia 3 lengkung di tengah */}
+    {[470, 640, 1180, 1350].map((x) => <g key={'d' + x}>{R(x, 630, 90, 120, '#3a5a6a', 4)}{Ln(`M${x + 45} 630 L${x + 45} 750 M${x} 690 L${x + 90} 690`, '#e8e0d0', 4)}{R(x - 28, 630, 26, 120, '#4a7a5a', 3)}{R(x + 92, 630, 26, 120, '#4a7a5a', 3)}</g>)}
+    {[820, 920, 1020].map((x) => <g key={'a' + x}>{R(x, 620, 80, 160, '#5a4434', 4, 40)}</g>)}
+    {R(940, 680, 40, 100, '#8a5a3a', 3)}<circle cx={972} cy={730} r={4} fill="#d8b860" />
+    {[812, 904, 1004, 1104].map((x) => R(x - 6, 610, 18, 170, '#efe2cc', 3))}
+    {/* bugenvil + semak */}
+    {[[400, 770, 70], [560, 780, 60], [1360, 780, 60], [1500, 775, 80], [1740, 780, 70]].map(([x, y, r], i) => <g key={'h' + i}><circle cx={x} cy={y - r * 0.5} r={r} fill="#3a6a3a" stroke={OL} strokeWidth={4} />{Array.from({length: 7}).map((_, k) => <circle key={k} cx={x + Math.cos(k * 1.7) * r * 0.6} cy={y - r * 0.5 + Math.sin(k * 1.7) * r * 0.5} r={9} fill="#d84a8a" stroke={OL} strokeWidth={2} />)}</g>)}
+    {/* tembok depan + gerbang besi */}
+    {R(-700, 850, 1460, 60, '#f0e4cc', 4)}{R(1160, 850, 1460, 60, '#f0e4cc', 4)}{R(-700, 842, 1460, 12, '#c86a4a', 3)}{R(1160, 842, 1460, 12, '#c86a4a', 3)}
+    {R(740, 790, 50, 120, '#efe2cc', 4)}{R(1130, 790, 50, 120, '#efe2cc', 4)}{R(732, 780, 66, 16, '#c86a4a', 3)}{R(1122, 780, 66, 16, '#c86a4a', 3)}
+    {Array.from({length: 13}).map((_, k) => Ln(`M${800 + k * 26} 820 L${800 + k * 26} 910`, '#1d1820', 4))}{Ln('M790 830 Q960 790 1130 830 M790 900 L1130 900', '#1d1820', 5)}
+    {R(870, 910, 180, 900, '#e8d8b0', 0)}
+    <Palm x={140} y={860} s={1.35} f={f} /><Palm x={1820} y={860} s={1.45} f={f + 30} /><Palm x={2000} y={880} s={1.0} f={f + 60} />
   </g>
 );
 // ruang tenang di dalam rumah Florida
@@ -221,16 +267,26 @@ export const QuietRoom: React.FC<{uid: string; f?: number; dim?: number}> = ({ui
   <g>
     <defs><LG id={uid + 'w'} c={['#e8d8c0', '#b8a088']} /></defs>
     {BIG(`url(#${uid}w)`)}
+    {Array.from({length: 46}).map((_, i) => <g key={'wp' + i}>{Ln(`M${-700 + i * 72} -20 L${-700 + i * 72} 560`, 'rgba(120,90,60,0.18)', 10)}{[0, 1, 2, 3].map((k) => <circle key={k} cx={-664 + i * 72} cy={60 + k * 130 + (i % 2) * 65} r={7} fill="rgba(140,100,70,0.28)" />)}</g>)}
+    {R(-700, -700, 3320, 700, '#e8dcc8', 0)}{R(-700, -10, 3320, 26, '#f6eee0', 4)}{R(-700, 16, 3320, 10, '#d8c8b0', 2)}
+    {R(-700, 560, 3320, 220, '#7a5a3e', 4)}{Array.from({length: 22}).map((_, i) => R(-660 + i * 160, 590, 120, 160, '#86664a', 3, 4))}{R(-700, 552, 3320, 14, '#5a3e2a', 3)}
     {R(-700, 820, 3320, 1000, '#8a6a4a', 0)}
     {Array.from({length: 24}).map((_, i) => Ln(`M${-700 + i * 140} 820 L${-900 + i * 160} 1780`, 'rgba(0,0,0,0.12)', 3))}
     {R(-700, 780, 3320, 40, '#f0e4d0', 3)}
+    <ellipse cx={560} cy={980} rx={620} ry={110} fill="#7a2a2a" stroke={OL} strokeWidth={4} /><ellipse cx={560} cy={980} rx={540} ry={86} fill="none" stroke="#c8a060" strokeWidth={6} />
+    <Frame x={180} y={170} w={220} h={170} c="#8a6a3a"><rect x={190} y={180} width={200} height={150} fill="#c8b890" /><path d="M190 300 L260 230 L320 280 L360 250 L390 290 L390 330 L190 330 Z" fill="#7a8a5a" /></Frame>
+    <Frame x={480} y={230} w={130} h={170} c="#8a6a3a"><rect x={490} y={240} width={110} height={150} fill="#d8c8a8" /><circle cx={545} cy={300} r={30} fill="#8a6a5a" /><rect x={515} y={330} width={60} height={60} fill="#5a4a4a" /></Frame>
+    {/* meja samping + lampu + radio */}
+    {R(800, 640, 200, 20, '#5a3a24', 4)}{R(820, 660, 16, 150, '#5a3a24', 3)}{R(964, 660, 16, 150, '#5a3a24', 3)}
+    {R(886, 560, 28, 80, '#c8a050', 3)}{P('M840 560 L960 560 L930 480 L870 480 Z', '#f0dca0')}<Glow x={900} y={540} r={150} c="#ffe0a0" o={0.3} id={uid + 'lg'} />
+    {R(-40, 520, 200, 280, '#6a4026', 4, 30)}{R(-10, 560, 140, 120, '#c8a070', 3, 60)}{Array.from({length: 5}).map((_, k) => Ln(`M${0 + k * 30} 570 L${0 + k * 30} 670`, '#6a4026', 3))}<circle cx={30} cy={730} r={14} fill="#c8a050" stroke={OL} strokeWidth={3} /><circle cx={90} cy={730} r={14} fill="#c8a050" stroke={OL} strokeWidth={3} />
     {R(1100, 160, 560, 520, '#ffd8a0', 8)}
     <svg x={1100} y={160} width={560} height={520} viewBox="1100 160 560 520"><rect x={1100} y={160} width={560} height={520} fill="#ffb880" /><circle cx={1420} cy={560} r={90} fill="#fff0c0" /><rect x={1100} y={560} width={560} height={140} fill="#e08a6a" /><Palm x={1220} y={700} s={0.9} f={f} sil c="#5a2a2a" /></svg>
     {Ln('M1380 160 L1380 680 M1100 420 L1660 420', '#f0e4d0', 14)}
     {P('M1060 120 C1090 300 1080 560 1110 720 L1170 720 C1140 540 1150 300 1130 120 Z', '#f6eee0')}{P('M1700 120 C1670 300 1680 560 1650 720 L1590 720 C1620 540 1610 300 1630 120 Z', '#f6eee0')}
     <Shaft id={uid + 'sh'} x={1380} y={680} w={520} len={500} ang={50} c="#ffd8a0" o={0.35} />
     {/* kipas langit-langit */}
-    <g transform={`translate(700 60)`}>{Ln('M0 -80 L0 0', OL, 5)}<g transform={`rotate(${(f * 9) % 360}) scale(1 0.25)`}>{[0, 90, 180, 270].map((r) => <path key={r} d="M0 0 L200 -20 L210 20 Z" fill="#6a4a30" stroke={OL} strokeWidth={4} transform={`rotate(${r})`} />)}</g><circle r={18} fill="#c8a050" stroke={OL} strokeWidth={3} /></g>
+    <g transform={`translate(700 90)`}>{R(-30, -76, 60, 12, '#c8a050', 3, 4)}{Ln('M0 -66 L0 0', OL, 5)}<g transform={`scale(1 0.25) rotate(${(f * 9) % 360})`}>{[0, 90, 180, 270].map((r) => <path key={r} d="M0 0 L200 -20 L210 20 Z" fill="#6a4a30" stroke={OL} strokeWidth={4} transform={`rotate(${r})`} />)}</g><circle r={18} fill="#c8a050" stroke={OL} strokeWidth={3} /></g>
     {dim ? R(-700, -700, 3320, 2480, '#0c0810', 0, 0, {opacity: dim}) : null}
   </g>
 );

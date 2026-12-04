@@ -3,6 +3,7 @@ import React from 'react';
 import {OL, rnd} from '../cap/kit';
 import {P, R, Ln, Bricks, Window, Skyline, BarberPole, Bottle, StreetLamp} from '../cap/world';
 import {LG, Shaft, Pool, HangLamp, Frame, Shelf} from './loc';
+import {Glow} from '../cap/world';
 
 const BIG = (fill: string) => R(-700, -700, 3320, 2480, fill, 0);
 const wallpaper = (uid: string, c: string, c2: string) => (
@@ -32,6 +33,15 @@ export const Flat: React.FC<{uid: string; night?: boolean; f?: number}> = ({uid,
     <Frame x={760} y={240} w={150} h={190} c="#6a4a2a"><rect x={790} y={270} width={90} height={130} fill="#a89878" /></Frame>
     {Ln('M1020 230 L1020 330 M985 262 L1055 262', '#6a4a2a', 10)}
     <HangLamp x={600} y={60} id={uid + 'hl'} c="#5a4a3a" on={!!night} />
+    {/* pintu, gantungan topi, kalender, lemari es, baskom */}
+    {R(1640, 260, 230, 580, '#5a3a24', 5)}{R(1664, 290, 182, 240, '#6a4630', 3)}{R(1664, 560, 182, 250, '#6a4630', 3)}<circle cx={1830} cy={560} r={10} fill="#c8a050" stroke={OL} strokeWidth={3} />
+    {R(1560, 300, 60, 14, '#5a3a22', 3)}{[1570, 1600].map((x) => <circle key={x} cx={x} cy={322} r={6} fill="#3a2418" />)}<path d="M1556 330 C1556 300 1610 300 1610 330 L1620 336 L1546 336 Z" fill="#4a4a52" stroke={OL} strokeWidth={3} />
+    {R(1080, 420, 110, 140, '#efe6cf', 3)}{R(1080, 420, 110, 30, '#a8483a', 3)}{Array.from({length: 12}).map((_, k) => R(1090 + (k % 4) * 25, 460 + Math.floor(k / 4) * 30, 16, 20, k === 6 ? '#e8b0a0' : '#e8e0cc', 1))}
+    {R(-60, 520, 200, 320, '#c8b890', 4, 8)}{R(-48, 540, 176, 120, '#d8cca8', 3, 6)}{R(-48, 676, 176, 150, '#d8cca8', 3, 6)}{R(100, 590, 14, 40, '#8a8070', 2)}{R(100, 730, 14, 40, '#8a8070', 2)}
+    {R(560, 700, 220, 20, '#6a4026', 3)}{R(576, 720, 14, 120, '#6a4026', 3)}{R(750, 720, 14, 120, '#6a4026', 3)}<ellipse cx={670} cy={690} rx={90} ry={22} fill="#c8c8d0" stroke={OL} strokeWidth={3} /><ellipse cx={670} cy={686} rx={70} ry={12} fill="#9ab0c8" />
+    {/* plester retak */}
+    {Ln('M1180 60 l30 40 l-14 30 l36 50', 'rgba(60,40,30,0.45)', 3)}{Ln('M420 640 l24 30 l-10 26', 'rgba(60,40,30,0.45)', 3)}
+    {R(260, 960, 900, 220, '#8a4a3a', 0, 20)}{Array.from({length: 6}).map((_, k) => Ln(`M${290 + k * 150} 980 L${290 + k * 150} 1160`, 'rgba(240,220,180,0.35)', 8))}
     {/* tali jemuran dalam */}
     {Ln('M-700 120 Q300 200 1180 130', '#2a2024', 3)}
     {[0, 1, 2, 3].map((k) => R(-500 + k * 300, 150 + k * 6, 90, 120, ['#e8e0d0', '#9ab0c8', '#d8c8a8', '#c8a8a8'][k], 3))}
@@ -53,6 +63,19 @@ export const Barbershop: React.FC<{uid: string; f?: number}> = ({uid, f = 0}) =>
     {Ln('M-100 200 L0 500 M400 200 L500 500', 'rgba(255,255,255,0.4)', 18)}
     {R(-300, 540, 1200, 40, '#6a4026', 4)}
     {[-120, 140, 400, 660].map((x, i) => <g key={i}><Bottle x={x} y={540} s={0.55} c={['#3a7a5a', '#a8483a', '#c8a050', '#4a6a9a'][i]} /></g>)}
+    {/* wastafel, toples sisir biru, pisau cukur, sabun busa */}
+    {[60, 560].map((x) => <g key={x}><path d={`M${x - 80} 580 L${x + 80} 580 L${x + 60} 640 L${x - 60} 640 Z`} fill="#f4f2ee" stroke={OL} strokeWidth={4} />{R(x - 6, 640, 12, 120, '#c8c0b0', 3)}{R(x - 16, 556, 32, 24, '#c8c0b0', 3, 4)}</g>)}
+    <g transform="translate(260 540)">{R(-34, -90, 68, 90, '#4aa0c8', 3, 8)}{R(-38, -100, 76, 16, '#2a2a30', 3, 4)}{[-18, -4, 10, 22].map((o, k) => R(o - 3, -140 + k * 6, 6, 56, '#2a2024', 0))}</g>
+    <g transform="translate(-40 540) rotate(-8)">{R(-60, -8, 90, 10, '#e8e8ec', 2, 3)}{R(30, -10, 40, 14, '#3a2418', 2, 4)}</g>
+    <g transform="translate(470 540)">{R(-26, -50, 52, 50, '#f4f2ee', 3, 6)}<ellipse cx={0} cy={-56} rx={30} ry={14} fill="#ffffff" stroke={OL} strokeWidth={3} />{R(-4, -110, 8, 50, '#a07a4a', 2)}<ellipse cx={0} cy={-114} rx={12} ry={18} fill="#e8e0d0" stroke={OL} strokeWidth={2.5} /></g>
+    {R(920, 220, 16, 260, '#5a3a22', 3)}{P('M928 240 L944 240 L940 460 L924 460 Z', '#8a5a3a', 2)}
+    {/* kursi tunggu + koran + gantungan mantel */}
+    {[1640, 1840].map((x) => <g key={x}>{R(x - 80, 700, 160, 24, '#6a4026', 4)}{R(x - 80, 560, 160, 140, '#7a4a2e', 4, 10)}{R(x - 70, 724, 12, 120, '#3a2418', 2)}{R(x + 58, 724, 12, 120, '#3a2418', 2)}</g>)}
+    <g transform="translate(1660 690) rotate(-6)">{R(-60, -10, 120, 16, '#efe6cf', 2)}{R(-50, -6, 50, 4, '#2a2024', 0)}</g>
+    {R(1980, 260, 14, 600, '#5a3a22', 3)}{Ln('M1950 300 L2024 300', '#5a3a22', 6)}<path d="M1940 330 C1940 300 1990 300 1990 330 L2000 336 L1930 336 Z" fill="#6a5a4a" stroke={OL} strokeWidth={3} />
+    {/* jam dinding + daftar harga */}
+    <g transform="translate(1080 120)"><circle r={58} fill="#f4f0e4" stroke="#6a4026" strokeWidth={10} />{Ln(`M0 0 L0 -40 M0 0 L${Math.sin(f / 60) * 30} ${-Math.cos(f / 60) * 30}`, OL, 4)}</g>
+    {R(1560, 300, 220, 190, '#2a2024', 4, 6)}{['HAIRCUT 15¢', 'SHAVE 5¢', 'TONIC 5¢'].map((t, k) => <text key={k} x={1670} y={350 + k * 52} textAnchor="middle" fontFamily="Caveat" fontSize={36} fill="#f0ece0">{t}</text>)}
     <BarberPole x={1500} y={600} f={f} />
     {R(1200, 140, 300, 120, '#2a2024', 4, 6)}<text x={1350} y={218} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={44} fill="#f0d890">SHAVE 5¢</text>
     <Pool id={uid + 'p'} x={500} y={300} rx={900} ry={500} o={0.2} />
@@ -147,6 +170,14 @@ export const Church: React.FC<{uid: string}> = ({uid}) => (
       {Array.from({length: 12}).map((_, k) => <path key={k} d={`M${x - 100 + (k % 4) * 50} ${240 + Math.floor(k / 4) * 100} l50 0 l-25 90 z`} fill={['#c8303a', '#e8b040', '#3a8a5a', '#8a3a9a'][(k + i) % 4]} opacity={0.85} />)}
       <Shaft id={uid + 's' + i} x={x} y={560} w={220} len={500} ang={14} c="#ffe8c0" o={0.25} />
     </g>)}
-    {Array.from({length: 4}).map((_, r) => <g key={r}>{R(-700, 880 + r * 120, 1500, 40, '#5a3420', 4)}{R(1120, 880 + r * 120, 1500, 40, '#5a3420', 4)}</g>)}
+    {/* pilar + lengkung */}
+    {[-80, 640, 1280, 2000].map((x) => <g key={x}>{R(x - 50, 40, 100, 820, '#e8dcc4', 4)}{R(x - 64, 30, 128, 30, '#d8c8a8', 4)}{R(x - 64, 830, 128, 30, '#d8c8a8', 4)}{Ln(`M${x - 30} 70 L${x - 30} 820 M${x + 20} 70 L${x + 20} 820`, 'rgba(120,100,70,0.25)', 4)}</g>)}
+    {/* altar + salib + lilin + bunga */}
+    {R(760, 640, 400, 30, '#f6f2ea', 4)}{R(780, 670, 360, 190, '#e8dcc4', 4)}{R(780, 670, 360, 40, '#f6f2ea', 3)}{R(930, 720, 60, 100, '#c8a050', 3)}
+    {R(948, 400, 24, 220, '#c8a050', 4)}{R(900, 450, 120, 22, '#c8a050', 4)}
+    {[800, 860, 1060, 1120].map((x, k) => <g key={x}>{R(x - 8, 560, 16, 80, '#f6f2ea', 3)}<path d={`M${x} 548 C${x - 6} 540 ${x} 528 ${x} 524 C${x + 2} 532 ${x + 6} 540 ${x} 548 Z`} fill="#ffc850" stroke={OL} strokeWidth={2} /><Glow x={x} y={540} r={40} c="#ffd880" o={0.35} id={uid + 'c' + k} /></g>)}
+    {[700, 1220].map((x) => <g key={x}>{R(x - 20, 560, 40, 80, '#c8a050', 3)}{[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={x + Math.cos(k * 1.3) * 34} cy={530 + Math.sin(k * 1.3) * 26} r={16} fill={k % 2 ? '#f6f2ea' : '#f0c8d0'} stroke={OL} strokeWidth={2.5} />)}</g>)}
+    {/* bangku gereja */}
+    {Array.from({length: 4}).map((_, r) => <g key={r}>{R(-700, 860 + r * 120, 1460, 70, '#6a3e26', 4)}{R(-700, 900 + r * 120, 1460, 40, '#5a3420', 4)}{R(1160, 860 + r * 120, 1460, 70, '#6a3e26', 4)}{R(1160, 900 + r * 120, 1460, 40, '#5a3420', 4)}</g>)}
   </g>
 );

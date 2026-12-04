@@ -6,6 +6,7 @@ import {Knife, Clock, Ledger, Crib, Photo, Silhouette, Mirror, Bottle, Envelope}
 import {Newspaper} from '../cap/kit';
 import {up} from '../cap/shots1';
 import {toBody, reach, inHand, Watch, Pen, Baby, Receiver, sitHands, ChairBack} from './hands';
+import {Extra} from './extras';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, CREAM, RED, OL, FONT} from './core';
 import {Street, Office, BigDesk, Pool, HangLamp, Seat, CityNight} from './loc';
 import {Bar, CafeTable, Church, Flat} from './loc2';
@@ -266,7 +267,13 @@ const H16: React.FC<SP> = ({f, d, a}) => (
 const C4: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="IV" title="Sonny" />;
 const M01: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 520)} bg={<Church uid="m1c" />}
-    mid={<><Capone f={f} uid="m1a" era="groom" x={860} y={1060} h={760} back pose={{armR: 14, elbR: -20}} /><Mae f={f} uid="m1m" x={1060} y={1060} h={700} back outfit={OUT.bride} /></>}>
+    mid={<>
+      <Extra i={500} kind="man" f={f} uid="m1p" x={960} y={880} h={560} mouth="talk" face={{hat: 'none', glasses: true}} outfit={{c1: '#1d1820', c1s: '#100c12', tie: null, shirt: '#1d1820', shirtS: '#100c12', collar: 'none', square: false, flower: false}} pose={{armL: 30, elbL: -90, armR: 30, elbR: -90, handL: 'open', handR: 'open'}} />
+      {R(930, 700, 60, 12, '#f6f2ea', 2)}
+      <Capone f={f} uid="m1a" era="groom" x={860} y={1060} h={760} back pose={{armR: 14, elbR: -20}} /><Mae f={f} uid="m1m" x={1060} y={1060} h={700} back outfit={OUT.bride} />
+      {[0, 1, 2, 3, 4, 5].map((i) => <Extra key={i} i={i + 510} kind={i % 2 ? 'woman' : 'man'} f={f} uid={'m1g' + i} x={[-40, 200, 440, 1480, 1720, 1960][i]} y={1200} h={720} back face={{hat: 'none'}} pose={{sit: true}} />)}
+      {R(-700, 1120, 1460, 70, '#6a3e26', 4)}{R(1160, 1120, 1460, 70, '#6a3e26', 4)}
+    </>}>
     <LocTag f={f} text="ST. MARY STAR OF THE SEA" sub="BROOKLYN · 1918" at={6} />
   </Sc>
 );

@@ -313,7 +313,8 @@ export const Face: React.FC<FaceP> = (p) => {
 
 function shade(hex: string, k = 0.8) {
   const n = parseInt(hex.slice(1), 16);
-  const r = Math.round(((n >> 16) & 255) * k), g = Math.round(((n >> 8) & 255) * k), b = Math.round((n & 255) * k);
+  const cl = (v: number) => Math.min(255, Math.round(v * k));
+  const r = cl((n >> 16) & 255), g = cl((n >> 8) & 255), b = cl(n & 255);
   return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
 }
 export {shade};
