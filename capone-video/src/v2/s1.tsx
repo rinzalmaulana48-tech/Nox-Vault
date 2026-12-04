@@ -8,8 +8,10 @@ import {up} from '../cap/shots1';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, CREAM, RED, OL, FONT} from './core';
 import {CityNight, Street, Office, BigDesk, Garage, Cell, Treasury, Mansion, QuietRoom, Armchair, HangLamp, Seat, Pool} from './loc';
 import {Flat, Barbershop, Classroom, SchoolDesk, GarageExt} from './loc2';
-import {toBody, reach, inHand, Scissors, Comb, Fabric, Singer, Pen, Receiver, EnvelopeH, PressCam, FlashGun} from './hands';
-import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, R, P, Ln, pr, eo, lerp, clamp} from './tpl';
+import {phoneEar, Scissors, Comb, Fabric, Singer, Pen, Receiver, EnvelopeH, PressCam, FlashGun} from './hands';
+import {EnvPass} from './tpl';
+import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
+import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const T = (s: number) => Math.round(s * 30);
 
@@ -29,27 +31,21 @@ const O02: React.FC<SP> = ({f, d}) => (
 );
 const O03: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.05, 960, 520)} bg={<Office uid="o3o" wall="#3a4a44" night={false} />} blur={5}
-    mid={<><Mayor f={f} uid="o3m" {...MED(820, 1.05)} mouth="talk" seed={3} pose={{armR: 22, elbR: -122, handR: 'hold', foreFrontR: true, propR: up('R', 22, -122, <Phone x={0} y={60} s={0.75} />)}} /><BigDesk uid="o3d" x={900} y={880} w={1500} /></>}>
+    mid={<><Mayor f={f} uid="o3m" {...MED(820, 1.05)} mouth="talk" seed={3} pose={phoneEar('R', {bw: 1.08})} /><BigDesk uid="o3d" x={900} y={880} w={1500} /></>}>
     <Bubble f={f} at={10} text="Yes, Mr. Capone." x={1250} y={300} w={420} tail="l" />
   </Sc>
 );
-const O04: React.FC<SP> = ({f, d}) => {
-  const t = pr(f, 4, 30, eo);
-  return (
-    <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#3a2418" bg={<Table uid="o4t" />}
-      mid={<>
-        {ARM.cop({uid: 'o4b', x: lerp(260, 520, t), y: 640, ang: -100, s: 1.9, hand: t > 0.9 ? 'hold' : 'open'})}
-        {ARM.capone({uid: 'o4a', x: lerp(1700, 1180, t), y: 520, ang: 96, s: 1.9, hand: 'hold', prop: <Envelope x={-40} y={60} s={1.8} r={-90} />})}
-      </>} />
-  );
-};
+const O04: React.FC<SP> = ({f, d}) => (
+  <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#3a2418" bg={<Table uid="o4t" />}
+    mid={<EnvPass t={pr(f, 2, d - 8, io)} giver="capone" taker="cop" uid="o4" />} />
+);
 const O05: React.FC<SP> = ({f, d}) => {
   const fl = [8, 30, 52];
   const v = Math.max(0, ...fl.map((a) => (f >= a && f < a + 6 ? 1 - (f - a) / 6 : 0)));
   return (
     <Sc cam={push(f, d, 1.0, 1.05)} bg={<Street uid="o5s" time="night" f={f} shops={['CITY HALL', 'COURT', 'BANK']} laundry={false} />} blur={6}
       mid={<Capone f={f} uid="o5c" era="boss" {...MED(1100, 1.0)} mouth="grin" pose={{armL: 40, elbL: -30, handL: 'open', armR: 6}} />}
-      fg={<><Reporter f={f} uid="o5r1" {...MCU(300, 1.3)} back /><g><Reporter f={f} uid="o5r2" {...MCU(1780, 1.2)} back /><PressCamera x={1700} y={330} s={1.6} flash={v} /></g></>} fgBlur={3}>
+      fg={<><Reporter f={f} uid="o5r1" {...MCU(300, 1.3)} back pose={reporterPose(v, f)} /><g><Reporter f={f} uid="o5r2" {...MCU(1780, 1.2)} back pose={reporterPose(v, f)} /></g></>} fgBlur={3}>
       <FlashW f={f} at={fl} d={6} o={0.55} />
     </Sc>
   );
@@ -227,11 +223,11 @@ const B08: React.FC<SP> = ({f, d, a}) => {
   });
   if (f < 42) {
     // ayah berdiri di belakang kursi, gunting & sisir benar-benar di rambut pelanggan
-    const fa = {x: 1070, y: 1480, h: 1400};
+    const fa = {x: 1150, y: 1480, h: 1400};
     const head = (X: number, Y: number) => toBody(fa, X, Y);
     const [sx, sy] = head(740 + Math.sin(f / 4) * 14, 470);
     const [cx, cy] = head(930, 540 + Math.sin(f / 3) * 16);
-    const pose = {...reach('L', sx, sy, {bw: 0.92, bend: 'in', prop: <Scissors o={snip} s={0.9} />, r: -150}), ...reach('R', cx, cy, {bw: 0.92, prop: <Comb s={0.9} />, r: 90})};
+    const pose = {...reach('L', sx, sy, {bw: 0.92, prop: <Scissors o={snip} s={0.9} />, r: -150}), ...reach('R', cx, cy, {bw: 0.92, prop: <Comb s={0.9} />, r: 90})};
     return (
       <Sc cam={push(f, d, 1.0, 1.06, 900, 560)} bg={<Barbershop uid="b8b" f={f} />} blur={4}
         mid={<>

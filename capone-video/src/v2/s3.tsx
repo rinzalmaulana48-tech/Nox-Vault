@@ -5,15 +5,14 @@ import {Capone, Torrio, OBanion, Cop, Judge, Mayor, Gangster, Worker, Waiter, Ar
 import {Envelope, Money, Barrel, Bottle, Car, Train, Phone, Keys, Wreath, Flowers, Ledger, Skyline} from '../cap/world';
 import {Newspaper, Counter as NumCounter} from '../cap/kit';
 import {up} from '../cap/shots1';
+import {phoneEar, toBody, reach, inHand, held, Stem, Newspaper2, Handshake, KeyRing, EnvelopeH} from './hands';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, Split, CREAM, RED, GOLD, OL, FONT} from './core';
 import {CityNight, Street, Office, BigDesk, Pool, HangLamp, Seat, Shaft} from './loc';
 import {Bar, CafeTable, Flat} from './loc2';
 import {Brewery, Alley, FlowerShop, Counter, Hospital, BedFront, Harbor, ChiMap} from './loc3';
-import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, R, P, Ln, pr, eo, lerp, clamp} from './tpl';
+import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, EnvPass, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
-const phoneUp = (side: 'L' | 'R') => side === 'R'
-  ? {armR: 22, elbR: -122, handR: 'hold' as const, foreFrontR: true, propR: up('R', 22, -122, <Phone x={0} y={60} s={0.75} />)}
-  : {armL: 22, elbL: -122, handL: 'hold' as const, foreFrontL: true, propL: up('L', 22, -122, <Phone x={0} y={60} s={0.75} />)};
+const phoneUp = (side: 'L' | 'R', capone = false) => phoneEar(side, {capone, bw: capone ? 1 : 0.86});
 const envHand = (side: 'L' | 'R') => side === 'R'
   ? {armR: 30, elbR: -90, handR: 'hold' as const, foreFrontR: true, propR: up('R', 30, -90, <Envelope x={0} y={40} s={0.9} />)}
   : {armL: 30, elbL: -90, handL: 'hold' as const, foreFrontL: true, propL: up('L', 30, -90, <Envelope x={0} y={40} s={0.9} />)};
@@ -24,7 +23,7 @@ const V01: React.FC<SP> = ({f, d}) => (
   <AbsoluteFill>
     <Split f={f}
       left={<Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Office uid="v1o" wall="#3a3a4a" />} blur={4} mid={<Torrio f={f} uid="v1t" {...MED(470, 1.0)} mouth="talk" pose={phoneUp('R')} />} />}
-      right={<Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Flat uid="v1f" night />} blur={4} mid={<Capone f={f} uid="v1c" era="young" {...MED(1450, 1.0)} mouth="neutral" brow="up" pose={phoneUp('L')} />} />} />
+      right={<Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Flat uid="v1f" night />} blur={4} mid={<Capone f={f} uid="v1c" era="young" {...MED(1450, 1.0)} mouth="neutral" brow="up" pose={phoneUp('L', true)} />} />} />
     <Bubble f={f} at={12} text="Come to Chicago." x={760} y={230} w={360} tail="r" />
   </AbsoluteFill>
 );
@@ -42,12 +41,18 @@ const V03: React.FC<SP> = ({f, d}) => (
 );
 const V04: React.FC<SP> = ({f, d}) => {
   const tilt = pr(f, 0, 12, eo);
+  const ang = 80, sc = 1.8, ax = 1330, ay = 380;
+  const R0 = lerp(-10, -125, tilt);
+  // titik genggam & mulut botol (dunia)
+  const gx = ax - 48 * sc * Math.sin(ang * Math.PI / 180), gy = ay + 48 * sc * Math.cos(ang * Math.PI / 180);
+  const rr = R0 * Math.PI / 180, mx = gx + sc * 130 * Math.sin(rr), my = gy - sc * 130 * Math.cos(rr);
   return (
     <Sc cam={push(f, d, 1.0, 1.06, 960, 560)} base="#2a2a30"
       bg={<>{R(-700, -700, 3320, 2480, '#4a4a52', 0)}{R(-700, 820, 3320, 900, '#3a3a40', 0)}<ellipse cx={980} cy={900} rx={160} ry={30} fill="#1a1a20" stroke={OL} strokeWidth={4} />{Array.from({length: 6}).map((_, i) => Ln(`M${900 + i * 30} 890 l0 20`, OL, 4))}</>}
       mid={<>
-        {tilt > 0.6 ? <path d={`M${900} 520 C 960 640 980 780 980 890`} stroke="#d8a040" strokeWidth={34} fill="none" opacity={0.85} strokeLinecap="round" /> : null}
-        {ARM.cop({uid: 'v4a', x: 1360, y: 400, ang: 80, s: 1.8, hand: 'hold', prop: <g transform={`rotate(${lerp(-90, 30, tilt)})`}><Bottle x={0} y={120} s={1.6} c="#3a7a5a" /></g>})}
+        {tilt > 0.55 ? <path d={`M${mx} ${my} C ${mx - 60} ${my + 40} ${980} ${(my + 890) / 2} 980 892`} stroke="#d8a040" strokeWidth={26} fill="none" opacity={0.9} strokeLinecap="round" /> : null}
+        {tilt > 0.55 ? <ellipse cx={980} cy={892} rx={70 + Math.sin(f) * 6} ry={14} fill="#f0d8a0" opacity={0.7} /> : null}
+        {ARM.cop({uid: 'v4a', x: ax, y: ay, ang, s: sc, hand: 'hold', prop: inHand(ang, <g transform={`rotate(${R0})`}><Bottle x={0} y={110} s={1.2} c="#3a7a5a" /></g>)})}
       </>}>
       <Word f={f} at={10} t="ILLEGAL" x={420} y={200} s={100} c={RED} sh={OL} />
     </Sc>
@@ -76,7 +81,13 @@ const V08: React.FC<SP> = ({f, d}) => (
 );
 const V09: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 900, y: 520, z: 1.1}, {x: 1020, y: 540, z: 1.0})} bg={<Brewery uid="v9b" f={f} />}
-    mid={<>{[0, 1].map((i) => <Worker key={i} f={f + i * 9} uid={'v9w' + i} x={560 + i * 800} y={1000} h={640} pose={{armL: 60, elbL: -60, armR: 60, elbR: -60, handL: 'hold', handR: 'hold'}} />)}<Barrel x={560} y={760} s={1.1} label="XXX" /></>}>
+    mid={<>{[0, 1].map((i) => {
+      const w = Math.sin((f + i * 9) / 4);
+      // tong dipeluk di depan dada, kedua tangan di sisi tong
+      const under = <Barrel x={507} y={1010 + w * 4} s={2.5} label="XXX" />;
+      return <Worker key={i} f={f + i * 9} uid={'v9w' + i} x={560 + i * 800 + (i ? -1 : 1) * f * 1.2} y={1000} h={640} face={{hat: i ? 'newsboy' : 'cap'}} mouth={i ? 'frown' : 'neutral'}
+        pose={{under, ...reach('L', 300, 780 + w * 4, {bw: 0.92, hand: 'relax'}), ...reach('R', 714, 780 + w * 4, {bw: 0.92, hand: 'relax'}), legL: w * 10, legR: -w * 10, bob: Math.abs(w) * 8}} />;
+    })}</>}>
     <Word f={f} at={4} t="BREWERIES" x={420} y={170} s={70} />
   </Sc>
 );
@@ -92,19 +103,15 @@ const V11: React.FC<SP> = ({f, d}) => (
     <Word f={f} at={2} t="SPEAKEASIES" x={460} y={170} s={70} />
   </Sc>
 );
-const V12: React.FC<SP> = ({f, d}) => {
-  const t = pr(f, 4, 26, eo);
-  return (
-    <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#3a2418" bg={<Table uid="v12t" c="#3a3028" dark="#2e2620" />}
-      mid={<>
-        {Array.from({length: 4}).map((_, i) => <Envelope key={i} x={420 + i * 40} y={700 - i * 18} s={1.6} r={-10 + i * 6} />)}
-        {ARM.capone({uid: 'v12a', x: lerp(1500, 1200, t), y: 500, ang: 95, s: 1.9, hand: 'hold', prop: <Envelope x={-40} y={60} s={1.8} r={-90} />})}
-        {ARM.dark({uid: 'v12b', x: lerp(400, 760, t), y: 520, ang: -95, s: 1.9, hand: t > 0.9 ? 'hold' : 'open'})}
-      </>}>
-      <Word f={f} at={2} t="PAYOFFS" x={420} y={170} s={70} />
-    </Sc>
-  );
-};
+const V12: React.FC<SP> = ({f, d}) => (
+  <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#3a2418" bg={<Table uid="v12t" c="#3a3028" dark="#2e2620" />}
+    mid={<>
+      {Array.from({length: 4}).map((_, i) => <Envelope key={i} x={420 + i * 40} y={860 - i * 18} s={1.6} r={-10 + i * 6} />)}
+      <EnvPass t={pr(f, 2, d - 6, io)} giver="capone" taker="dark" uid="v12" />
+    </>}>
+    <Word f={f} at={2} t="PAYOFFS" x={420} y={170} s={70} />
+  </Sc>
+);
 const V13: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Street uid="v13s" time="night" f={f} laundry={false} />} blur={8}
     mid={<Cop f={f} uid="v13c" {...MCU(980)} mouth="grin" seed={4} pose={envHand('R')} />}>
@@ -151,12 +158,20 @@ const F01: React.FC<SP> = ({f, d}) => (
 const F02: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 900, 540)} bg={<ChiMap uid="f2m" />} />
 );
-const F03: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.05, 960, 560)} bg={<FlowerShop uid="f3s" f={f} />} blur={2}
-    mid={<><OBanion f={f} uid="f3o" {...MED(960, 0.95)} mouth="smile" eyes="half" pose={{armL: 40, elbL: -80, handL: 'hold', armR: 40, elbR: -80, handR: 'hold'}} /><Counter x={960} y={830} w={1600} /><Flowers x={960} y={830} s={1.4} f={f} /></>}>
-    <LocTag f={f} text="SCHOFIELD'S FLOWERS" sub="NORTH SIDE · CHICAGO" at={6} />
-  </Sc>
-);
+const F03: React.FC<SP> = ({f, d}) => {
+  const ob = {...MED(960, 0.95)};
+  const t = pr(f, 4, d - 10, io);
+  // satu tangan menancapkan tangkai bunga ke vas, tangan lain menahan bibir vas
+  const [sx, sy] = toBody(ob, lerp(1090, 1010, t), lerp(500, 640, t));
+  const [vx, vy] = toBody(ob, 870, 690);
+  const pose = {...reach('R', sx, sy, {bw: 0.95, prop: <Stem c="#f0f0e6" r={-10} />}), ...reach('L', vx, vy, {bw: 0.95, hand: 'relax'})};
+  return (
+    <Sc cam={push(f, d, 1.0, 1.05, 960, 560)} bg={<FlowerShop uid="f3s" f={f} />} blur={2}
+      mid={<><OBanion f={f} uid="f3o" {...ob} mouth="smile" eyes="half" look={0.4} pose={pose} only="body" /><Counter x={960} y={830} w={1600} /><Flowers x={960} y={830} s={1.4} f={f} /><OBanion f={f} uid="f3o" {...ob} pose={pose} only="arms" /></>}>
+      <LocTag f={f} text="SCHOFIELD'S FLOWERS" sub="NORTH SIDE · CHICAGO" at={6} />
+    </Sc>
+  );
+};
 const F04: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#4a3a2a" bg={<Table uid="f4t" c="#6a5a40" dark="#54462e" />}
     mid={<>
@@ -175,11 +190,17 @@ const F05: React.FC<SP> = ({f, d}) => (
     <Word f={f} at={8} t="HIJACKED!" x={1460} y={180} s={90} c={RED} sh={OL} />
   </Sc>
 );
-const F06: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<FlowerShop uid="f6s" f={f} />} blur={6}
-    mid={<OBanion f={f} uid="f6o" {...MED(900, 1.0)} mouth={f % 12 < 6 ? 'grin' : 'open'} pose={{armL: 50, elbL: -100, handL: 'hold', armR: 50, elbR: -100, handR: 'hold', bob: Math.abs(Math.sin(f / 3)) * 10}} />}
-    fg={<g transform="translate(900 920)">{R(-380, -160, 760, 400, '#efe6cf', 5)}<text x={0} y={-80} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={64} fill={OL}>BEER TRUCK</text><text x={0} y={0} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={64} fill={OL}>HIJACKED!</text></g>} />
-);
+const F06: React.FC<SP> = ({f, d}) => {
+  const bob = Math.abs(Math.sin(f / 3)) * 10;
+  const under = <g transform={`translate(507 ${880 + bob * 0.5}) rotate(-3)`}><Newspaper2 w={520} h={400} head="CHICAGO DAILY" h1="BEER TRUCK" h2="HIJACKED!" /></g>;
+  // tertawa lepas sambil memegang koran
+  return (
+    <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<FlowerShop uid="f6s" f={f} />} blur={6}
+      mid={<OBanion f={f} uid="f6o" {...MED(900, 1.0)} mouth="open" eyes="closed" brow="up" tilt={-2} pose={{under, ...reach('L', 262, 880 + bob * 0.5, {bw: 0.95, hand: 'fist'}), ...reach('R', 752, 870 + bob * 0.5, {bw: 0.95, hand: 'fist'}), head: -6, bob}} />}>
+      <Word f={f} at={4} t="HA HA HA" x={1450} y={240} s={70} rot={8} />
+    </Sc>
+  );
+};
 const F07: React.FC<SP> = ({f, d}) => {
   const w = Math.sin(f / 5);
   return (
@@ -198,11 +219,7 @@ const F09: React.FC<SP> = ({f, d}) => {
   const sq = pr(f, 20, 34);
   return (
     <Sc cam={push(f, d, 1.04, 1.16, 960, 540)} base="#4a3a2a" bg={<FlowerShop uid="f9s" f={f} />} blur={14} shake={sq > 0 && sq < 1 ? 4 : 0}
-      mid={<>
-        {ARM.green({uid: 'f9a', x: 1000, y: 560, ang: 95, s: 2.2, hand: 'fist'})}
-        {ARM.dark({uid: 'f9b', x: 900, y: 580, ang: -85, s: 2.2, hand: 'fist'})}
-        <ellipse cx={950} cy={580} rx={lerp(120, 100, sq)} ry={60} fill="none" stroke={RED} strokeWidth={6} opacity={sq} />
-      </>} />
+      mid={<g transform={`translate(960 ${560 + Math.sin(f / 2) * (f < 20 ? 10 : 2)}) scale(1.5)`}><Handshake sq={sq} sR="#5a4a3a" sRs="#40342a" sL="#3a3a44" sLs="#28282f" /></g>} />
   );
 };
 const F10: React.FC<SP> = ({f, d}) => (
@@ -269,12 +286,14 @@ const F18: React.FC<SP> = ({f, d}) => (
 );
 const F19: React.FC<SP> = ({f, d}) => {
   const t = pr(f, 6, 26, eo);
+  const drop = t > 0.5;
+  // Torrio menjatuhkan gantungan kunci ke telapak Capone
   return (
     <Sc cam={push(f, d, 1.04, 1.12, 960, 560)} base="#2a2420" bg={<Table uid="f19t" c="#e8ecec" dark="#d8dcdc" cloth="#e8ecec" />}
       mid={<>
-        {ARM.capone({uid: 'f19c', x: 960, y: 980, ang: 180, s: 2.1, hand: 'open'})}
-        <Keys x={960} y={lerp(380, 700, t)} s={1.8} r={lerp(-30, 10, t)} />
-        {ARM.torrio({uid: 'f19t', x: 980, y: lerp(160, 240, t), ang: 0, s: 2.0, hand: t > 0.4 ? 'open' : 'hold'})}
+        {ARM.capone({uid: 'f19c', x: 960, y: 1060, ang: 180, s: 2.1, hand: 'open'})}
+        {drop ? <g transform={`translate(${960} ${lerp(470, 780, Math.min(1, (t - 0.5) * 3))})`}><KeyRing f={f} s={1.5} /></g> : null}
+        {ARM.torrio({uid: 'f19t', x: 980, y: lerp(140, drop ? 140 : 260, t), ang: 0, s: 2.0, hand: drop ? 'open' : 'hold', prop: drop ? undefined : inHand(0, <g transform="translate(0 -20)"><KeyRing f={f} s={0.75} /></g>)})}
       </>}>
       <Word f={f} at={26} t="THE KEYS" x={1500} y={180} s={84} />
     </Sc>

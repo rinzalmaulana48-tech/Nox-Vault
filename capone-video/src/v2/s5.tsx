@@ -10,7 +10,8 @@ import {Street, Office, BigDesk, Pool, Seat, Garage, Treasury, Mansion, HangLamp
 import {GarageExt} from './loc2';
 import {Brewery} from './loc3';
 import {Courtroom} from './loc4';
-import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, lerp, clamp} from './tpl';
+import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
+import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const Columns: React.FC<{uid: string; sign: string; f?: number; snow?: boolean}> = ({uid, sign}) => (
   <g>
@@ -143,7 +144,7 @@ const Q18: React.FC<SP> = ({f, d}) => {
   const v = Math.max(0, ...fl.map((x) => (f >= x && f < x + 6 ? 1 - (f - x) / 6 : 0)));
   return (
     <Sc cam={push(f, d, 1.0, 1.05, 960, 520)} bg={<GarageExt uid="q18g" f={f} />} blur={4}
-      mid={<>{[0, 1, 2, 3].map((i) => <Reporter key={i} f={f + i * 5} uid={'q18r' + i} x={360 + i * 400} y={1140} h={1000} back />)}<PressCamera x={1180} y={560} s={1.4} flash={v} /></>}>
+      mid={<>{[0, 1, 2, 3].map((i) => <Reporter key={i} f={f + i * 5} uid={'q18r' + i} x={360 + i * 400} y={1140} h={1000} back pose={i % 2 ? reporterPose(i === 1 ? v : 0, f + i * 9) : {armL: 8, armR: 30, elbR: -110, handR: 'hold'}} />)}</>}>
       <FlashW f={f} at={fl} d={6} o={0.45} />
     </Sc>
   );
@@ -203,11 +204,23 @@ const A06: React.FC<SP> = ({f, d}) => (
     mid={<><Adder x={900} y={620} s={1.6} f={f} />{ARM.wilson({uid: 'a6a', x: 1160, y: lerp(360, 400, Math.abs(Math.sin(f / 3))), ang: 30, s: 1.5, hand: 'point'})}</>} />
 );
 const A07: React.FC<SP> = ({f, d}) => {
-  const sw = Math.sin(f / 4);
+  // Ness mengayunkan kapak ke tong; bir menyembur saat kena
+  const cyc = (f % 34) / 34;
+  const raise = cyc < 0.55 ? eo(cyc / 0.55) : 1 - Math.min(1, (cyc - 0.55) / 0.1);
+  const r = lerp(118, -10, raise);
+  const gx = lerp(780, 560, raise), gy = lerp(700, 130, raise);
+  const rr = (r * Math.PI) / 180, ux = -Math.sin(rr), uy = Math.cos(rr);
+  const hitF = f % 34 >= 22 && f % 34 < 30;
+  const pose = {...reach('R', gx, gy, {prop: <Axe len={560} />, r, behind: true}), ...reach('L', gx + ux * 150, gy + uy * 150, {hand: 'fist'})};
   return (
-    <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Brewery uid="a7b" f={f} />} blur={2} shake={sw > 0.95 ? 6 : 0}
-      mid={<><Ness f={f} uid="a7n" {...MED(900, 1.0)} mouth="grin" brow="angry" pose={{armL: lerp(150, 60, (sw + 1) / 2), elbL: -30, handL: 'fist', armR: lerp(150, 60, (sw + 1) / 2), elbR: -30, handR: 'fist'}} /><Barrel x={1300} y={1000} s={1.8} label="XXX" /></>}>
-      <Arrow f={f} at={T(1.0)} name="ELIOT NESS" x={1560} y={170} tx={1150} ty={330} />
+    <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Brewery uid="a7b" f={f} />} blur={2} shake={hitF && f % 34 < 25 ? 8 : 0}
+      mid={<>
+        <Ness f={f} uid="a7n" {...MED(760, 1.0)} mouth={hitF ? 'grin' : 'frown'} brow="angry" pose={pose} />
+        <Barrel x={1340} y={1060} s={2.0} label="XXX" />
+        {hitF ? Array.from({length: 14}).map((_, i) => { const t = (f % 34 - 22) / 8; const a = -160 + i * 11; return <circle key={i} cx={1300 + Math.cos(a * Math.PI / 180) * 260 * t} cy={780 + Math.sin(a * Math.PI / 180) * 220 * t + 200 * t * t} r={16 - i % 3 * 3} fill="#e0b040" stroke={OL} strokeWidth={3} opacity={1 - t * 0.6} />; }) : null}
+        {hitF ? <path d="M1260 800 L1300 760 L1330 810 L1370 770" fill="none" stroke={OL} strokeWidth={6} /> : null}
+      </>}>
+      <Arrow f={f} at={T(1.0)} name="ELIOT NESS" x={1560} y={170} tx={980} ty={330} />
     </Sc>
   );
 };
@@ -217,7 +230,7 @@ const A08: React.FC<SP> = ({f, d}) => {
   return (
     <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Brewery uid="a8b" f={f} />} blur={4}
       mid={<><Ness f={f} uid="a8n" {...MED(960, 1.0)} mouth="grin" pose={{armL: 120, elbL: -20, handL: 'fist'}} />{[0, 1, 2].map((i) => <ellipse key={i} cx={500 + i * 500} cy={1000} rx={200} ry={30} fill="#d8a040" opacity={0.6} />)}</>}
-      fg={<><Reporter f={f} uid="a8r1" {...MCU(260, 1.3)} back /><Reporter f={f} uid="a8r2" {...MCU(1700, 1.3)} back /><PressCamera x={1620} y={380} s={1.6} flash={v} /></>} fgBlur={3}>
+      fg={<><Reporter f={f} uid="a8r1" {...MCU(260, 1.3)} back pose={reporterPose(v, f)} /><Reporter f={f} uid="a8r2" {...MCU(1700, 1.3)} back pose={reporterPose(v, f)} /></>} fgBlur={3}>
       <FlashW f={f} at={fl} d={6} o={0.45} />
       <Word f={f} at={20} t="THE UNTOUCHABLES" x={960} y={150} s={80} />
     </Sc>
@@ -229,12 +242,25 @@ const A09: React.FC<SP> = ({f, d}) => (
     <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 50%, transparent 30%, rgba(0,0,0,0.6) 80%)'}} />
   </Sc>
 );
-const A10: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.04, 1.12, 960, 470)} bg={<Treasury uid="a10t" night />} blur={12}
-    mid={<Wilson f={f} uid="a10w" {...CU(960)} mouth="neutral" look={Math.sin(f / 6) * 0.6} eyes="half" />}>
-    <Word f={f} at={6} t="READING." x={960} y={930} s={110} />
-  </Sc>
-);
+const A10: React.FC<SP> = ({f, d}) => {
+  // Wilson duduk di meja, membaca buku besar; mata menyapu baris demi baris
+  const scan = ((f % 20) / 20) * 1.2 - 0.6;
+  const wl = {x: 960, y: 1240, h: 1300};
+  const [lx, ly] = toBody(wl, 760, 830, true);
+  const [rx, ry] = toBody(wl, 1160, 836, true);
+  const pose = {sit: true, head: 7, ...reach('L', lx, ly, {bw: 0.85, hand: 'relax'}), ...reach('R', rx, ry, {bw: 0.85, hand: 'relax'})};
+  return (
+    <Sc cam={push(f, d, 1.04, 1.12, 960, 520)} bg={<Treasury uid="a10t" night />} blur={10}
+      mid={<>
+        <Wilson f={f} uid="a10w" {...wl} mouth="neutral" look={scan} eyes="half" pose={pose} only="body" />
+        {R(200, 820, 1520, 44, '#5a3a24', 4)}{R(220, 864, 1480, 400, '#40281a', 4)}
+        <g transform="translate(960 812) scale(1 0.42)"><Book w={300} h={300} c="#3a4a2a" /></g>
+        <Wilson f={f} uid="a10w" {...wl} pose={pose} only="arms" />
+      </>}>
+      <Word f={f} at={6} t="READING." x={960} y={150} s={100} />
+    </Sc>
+  );
+};
 const A11: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#2a2420" bg={<Table uid="a11t" c="#4a3a28" dark="#3a2c1e" />}
     mid={<><Ledger x={940} y={580} s={3.0} open />{ARM.wilson({uid: 'a11a', x: lerp(1500, 1300, Math.abs(Math.sin(f / 10))), y: 420, ang: 60, s: 1.6, hand: 'point'})}</>}>
@@ -321,9 +347,19 @@ const A21: React.FC<SP> = ({f, d}) => (
 );
 const A22: React.FC<SP> = ({f, d}) => {
   const hit = 8;
+  const raise = f < hit ? 1 - eo(pr(f, 0, hit)) : Math.max(0, Math.sin((f - hit) / 6) * 0.15);
+  const ang = 40, sc = 1.8, ax = 1260, ay = 330;
+  const r = lerp(-128, -30, raise);
+  const gx = ax - 48 * sc * Math.sin(ang * Math.PI / 180), gy = ay + 48 * sc * Math.cos(ang * Math.PI / 180);
+  const bx = gx + sc * 265 * Math.sin(-128 * Math.PI / 180), by = gy - sc * 265 * Math.cos(-128 * Math.PI / 180);
   return (
     <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#2a1a14" bg={<Table uid="a22t" c="#5a3422" dark="#4a2a1a" />} shake={f >= hit && f < hit + 5 ? 10 : 0}
-      mid={<Gavel x={960} y={lerp(380, 600, pr(f, 0, hit, eo))} s={2.6} r={lerp(-40, 0, pr(f, 0, hit))} />}>
+      mid={<>
+        <ellipse cx={bx} cy={by + 62} rx={150} ry={40} fill="#3a1e10" stroke={OL} strokeWidth={5} />
+        <path d={`M${bx - 150} ${by + 62} L${bx - 150} ${by + 90} C${bx - 100} ${by + 130} ${bx + 100} ${by + 130} ${bx + 150} ${by + 90} L${bx + 150} ${by + 62}`} fill="#4a2a1a" stroke={OL} strokeWidth={5} />
+        <ArmIn uid="a22a" x={ax} y={ay} ang={ang} s={sc} hand="hold" sleeve="#1e1a22" sleeveS="#120e14" cuff="#f0ece0" prop={inHand(ang, <g transform={`rotate(${r})`}><GavelH /></g>)} />
+        {f >= hit && f < hit + 6 ? <circle cx={bx} cy={by + 50} r={60 + (f - hit) * 30} fill="none" stroke="#fff" strokeWidth={6} opacity={1 - (f - hit) / 6} /> : null}
+      </>}>
       <Word f={f} at={hit} t="11 YEARS" x={960} y={180} s={140} c={CREAM} sh={RED} />
     </Sc>
   );
@@ -338,7 +374,7 @@ const A24: React.FC<SP> = ({f, d}) => {
   return (
     <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Columns uid="a24c" sign="FEDERAL COURTHOUSE" />} blur={5}
       mid={<Capone f={f} uid="a24c" era="boss" {...MED(960, 1.0)} mouth="grin" pose={{armR: 150 + Math.sin(f / 5) * 12, elbR: -20, handR: 'open', armL: 6}} />}
-      fg={<><Reporter f={f} uid="a24r1" {...MCU(260, 1.3)} back /><Reporter f={f} uid="a24r2" {...MCU(1700, 1.3)} back /><PressCamera x={1620} y={380} s={1.6} flash={v} /></>} fgBlur={3}>
+      fg={<><Reporter f={f} uid="a24r1" {...MCU(260, 1.3)} back pose={reporterPose(v, f)} /><Reporter f={f} uid="a24r2" {...MCU(1700, 1.3)} back pose={reporterPose(v, f)} /></>} fgBlur={3}>
       <FlashW f={f} at={fl} d={6} o={0.4} />
       <Word f={f} at={60} t="ONE LAST SHOW" x={960} y={150} s={80} />
     </Sc>

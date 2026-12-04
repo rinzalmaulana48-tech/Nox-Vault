@@ -8,7 +8,8 @@ import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, Fla
 import {Street, Office, Pool, Seat, Cell, Mansion, QuietRoom, Armchair, Shaft, LG, HangLamp} from './loc';
 import {Bar} from './loc2';
 import {Harbor} from './loc3';
-import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, WallShadow, typeOn, R, P, Ln, pr, eo, lerp, clamp} from './tpl';
+import {toBody, reach, inHand, Board, broomPose, KeyRing} from './hands';
+import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const BIG = (fill: string) => R(-700, -700, 3320, 2480, fill, 0);
 const T = (s: number) => Math.round(s * 30);
@@ -98,22 +99,33 @@ const SuitFold: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1}) =
   </g>
 );
 const P02: React.FC<SP> = ({f, d}) => {
-  const t = pr(f, 8, 40, eo);
+  // tangan petugas mengambil jas terlipat dari kedua tangan Capone
+  const g = pr(f, 4, 14, eo), t = pr(f, 16, 44, eo);
+  const sx = lerp(960, 1760, t);
   return (
     <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#3a3a3a" bg={<Table uid="p2t" c="#6a6a6a" dark="#5a5a5a" />}
-      mid={<><SuitFold x={lerp(900, 1700, t)} y={560} s={1.6} />{ARM.guard({uid: 'p2a', x: lerp(1080, 1880, t), y: 380, ang: 60, s: 1.8, hand: 'hold'})}<g transform="translate(560 700) rotate(-8)">{R(-160, -50, 320, 100, '#f0e8d4', 4)}<text x={0} y={18} textAnchor="middle" fontFamily="Caveat" fontWeight={700} fontSize={56} fill="#2a2024" opacity={1 - t}>A. Capone</text></g></>}>
-      <Cross f={f} at={30} x={560} y={700} s={240} />
+      mid={<>
+        {ARM.capone({uid: 'p2l', x: 760, y: 1020 + t * 60, ang: 168, s: 1.8, hand: t > 0.1 ? 'open' : 'relax'})}
+        {ARM.capone({uid: 'p2r', x: 1160, y: 1030 + t * 60, ang: -168, s: 1.8, hand: t > 0.1 ? 'open' : 'relax', flip: true})}
+        <SuitFold x={sx} y={600} s={1.6} />
+        {ARM.guard({uid: 'p2a', x: lerp(1500, sx + 160, g), y: lerp(260, 420, g), ang: 60, s: 1.8, hand: g > 0.9 ? 'hold' : 'open'})}
+        <g transform="translate(520 900) rotate(-8)">{R(-160, -50, 320, 100, '#f0e8d4', 4)}<text x={0} y={18} textAnchor="middle" fontFamily="Caveat" fontWeight={700} fontSize={56} fill="#2a2024">A. Capone</text></g>
+      </>}>
+      <Cross f={f} at={30} x={520} y={900} s={200} />
     </Sc>
   );
 };
-const P03: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06, 960, 500)} base="#d8d0c0"
-    bg={<>{BIG('#cfc6b4')}{Array.from({length: 9}).map((_, i) => <g key={i}>{Ln(`M-700 ${80 + i * 100} L2620 ${80 + i * 100}`, '#a89e8a', 4)}<text x={300} y={70 + i * 100} fontFamily="Fredoka" fontWeight={700} fontSize={30} fill="#8a806c">{`${7 - Math.floor(i / 2)}'${(i % 2) * 6}"`}</text></g>)}</>}
-    mid={<><Capone f={f} uid="p3c" era="prisonAtl" {...MED(960, 1.05)} mouth="frown" eyes="open" pose={{armL: 40, elbL: -90, armR: 40, elbR: -90, handL: 'hold', handR: 'hold'}} /><g transform="translate(960 900)">{R(-260, -90, 520, 180, '#1d1820', 5)}<text x={0} y={34} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={110} fill="#f6f0e0">40886</text></g></>}>
-    <Tint c="#808080" o={1} mode="saturation" />
-    <FlashW f={f} at={[6]} d={6} o={0.6} />
-  </Sc>
-);
+const P03: React.FC<SP> = ({f, d}) => {
+  const under = <g transform="translate(507 830)"><Board t="40886" sub="U.S.P. ATLANTA" w={400} /></g>;
+  return (
+    <Sc cam={push(f, d, 1.0, 1.06, 960, 500)} base="#d8d0c0"
+      bg={<>{BIG('#cfc6b4')}{Array.from({length: 9}).map((_, i) => <g key={i}>{Ln(`M-700 ${80 + i * 100} L2620 ${80 + i * 100}`, '#a89e8a', 4)}<text x={300} y={70 + i * 100} fontFamily="Fredoka" fontWeight={700} fontSize={30} fill="#8a806c">{`${7 - Math.floor(i / 2)}'${(i % 2) * 6}"`}</text></g>)}</>}
+      mid={<Capone f={f} uid="p3c" era="prisonAtl" {...MED(960, 1.05)} mouth="frown" eyes="open" pose={{under, ...reach('L', 320, 870, {hand: 'fist'}), ...reach('R', 694, 870, {hand: 'fist'})}} />}>
+      <Tint c="#808080" o={1} mode="saturation" />
+      <FlashW f={f} at={[6]} d={6} o={0.6} />
+    </Sc>
+  );
+};
 const P04: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.04, 1.12, 960, 700)} base="#d8d0c0" bg={<>{BIG('#cfc6b4')}</>}
     mid={<g transform="translate(960 700) scale(2)">{R(-260, -90, 520, 180, '#1d1820', 5)}<text x={0} y={34} textAnchor="middle" fontFamily="Fredoka" fontWeight={700} fontSize={110} fill="#f6f0e0">40886</text></g>}>
@@ -202,15 +214,12 @@ const P16: React.FC<SP> = ({f, d}) => (
     <Cross f={f} at={10} x={960} y={540} s={460} />
   </Sc>
 );
-const P17: React.FC<SP> = ({f, d}) => {
-  const sw = Math.sin(f / 5);
-  return (
-    <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<CellBlock uid="p17b" />} blur={2}
-      mid={<><Capone f={f} uid="p17c" era="prisonAlc" {...MED(960, 0.95)} mouth="neutral" eyes="half" pose={{armL: 30 + sw * 10, elbL: -60, armR: 30 - sw * 10, elbR: -60, handL: 'hold', handR: 'hold'}} /><Broom x={960 + sw * 60} y={1100} s={1.6} r={sw * 10} /></>}>
-      <Word f={f} at={10} t="A BROOM" x={460} y={170} s={80} />
-    </Sc>
-  );
-};
+const P17: React.FC<SP> = ({f, d}) => (
+  <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<CellBlock uid="p17b" />} blur={2}
+    mid={<Capone f={f} uid="p17c" era="prisonAlc" {...MED(960, 0.95)} mouth="neutral" eyes="half" look={0.5} pose={{...broomPose(f / 5), head: 8}} />}>
+    <Word f={f} at={10} t="A BROOM" x={460} y={170} s={80} />
+  </Sc>
+);
 const P18: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.12, 960, 540)} bg={<Cell uid="p18c" light={0.4} />}
     mid={<><Capone f={f} uid="p18x" era="prisonAlc" x={960} y={1060} h={820} back pose={{armL: 120, elbL: -20, armR: 120, elbR: -20, handL: 'fist', handR: 'fist'}} /><Bars x={500} y={100} w={920} h={1000} n={9} /></>}>
@@ -271,16 +280,13 @@ const P24: React.FC<SP> = ({f, d}) => (
     <Word f={f} at={8} t="MIND" x={1500} y={170} s={90} c={CREAM} sh="#5a2a7a" />
   </Sc>
 );
-const P25: React.FC<SP> = ({f, d}) => {
-  const sw = Math.sin(f / 5);
-  return (
-    <Sc cam={push(f, d, 1.0, 1.05, 1000, 540)} bg={<CellBlock uid="p25b" />} blur={3}
-      mid={<><Capone f={f} uid="p25c" era="prisonAlc" x={1150} y={1000} h={700} mouth="neutral" eyes="half" pose={{armL: 30 + sw * 10, elbL: -60, armR: 30 - sw * 10, elbR: -60, handL: 'hold', handR: 'hold'}} /><Broom x={1150 + sw * 40} y={1030} s={1.1} r={sw * 10} /></>}
-      fg={<><Guard f={f} uid="p25g1" {...MCU(260, 1.3)} back /><Guard f={f} uid="p25g2" {...MCU(1760, 1.25)} back /></>} fgBlur={3}>
-      <Word f={f} at={20} t="THE SAME CORRIDOR. TWICE." x={960} y={150} s={64} />
-    </Sc>
-  );
-};
+const P25: React.FC<SP> = ({f, d}) => (
+  <Sc cam={push(f, d, 1.0, 1.05, 1000, 540)} bg={<CellBlock uid="p25b" />} blur={3}
+    mid={<Capone f={f} uid="p25c" era="prisonAlc" x={1150} y={1000} h={700} mouth="neutral" eyes="half" pose={broomPose(f / 5)} />}
+    fg={<><Guard f={f} uid="p25g1" {...MCU(260, 1.3)} back /><Guard f={f} uid="p25g2" {...MCU(1760, 1.25)} back /></>} fgBlur={3}>
+    <Word f={f} at={20} t="THE SAME CORRIDOR. TWICE." x={960} y={150} s={64} />
+  </Sc>
+);
 const P26: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<CellBlock uid="p26b" />} blur={3}
     mid={<><Silhouette x={1360} y={980} s={1.2} c="#b8a0d8" o={0.25 + 0.1 * Math.sin(f / 6)} /><Capone f={f} uid="p26c" era="prisonAlc" {...MED(760, 0.95)} mouth="talk" brow="up" pose={{armR: 60, elbR: -40, handR: 'open'}} /></>}>
@@ -415,11 +421,16 @@ const L16: React.FC<SP> = ({f, d}) => (
 );
 const L17: React.FC<SP> = ({f, d}) => {
   const t = pr(f, 6, 28, eo);
+  const drop = t > 0.5;
   return (
     <AbsoluteFill>
       <Memory>
         <Sc cam={push(f, d, 1.04, 1.12, 960, 560)} base="#2a2420" bg={<Table uid="l17t" c="#e8ecec" dark="#d8dcdc" cloth="#e8ecec" />}
-          mid={<>{ARM.capone({uid: 'l17c', x: 960, y: 980, ang: 180, s: 2.1, hand: 'open'})}<Keys x={960} y={lerp(380, 700, t)} s={1.8} r={lerp(-30, 10, t)} />{ARM.torrio({uid: 'l17t', x: 980, y: lerp(160, 240, t), ang: 0, s: 2.0, hand: t > 0.4 ? 'open' : 'hold'})}</>} />
+          mid={<>
+            {ARM.capone({uid: 'l17c', x: 960, y: 1060, ang: 180, s: 2.1, hand: 'open'})}
+            {drop ? <g transform={`translate(960 ${lerp(470, 780, Math.min(1, (t - 0.5) * 3))})`}><KeyRing f={f} s={1.5} /></g> : null}
+            {ARM.torrio({uid: 'l17t', x: 980, y: lerp(140, drop ? 140 : 260, t), ang: 0, s: 2.0, hand: drop ? 'open' : 'hold', prop: drop ? undefined : inHand(0, <g transform="translate(0 -20)"><KeyRing f={f} s={0.75} /></g>)})}
+          </>} />
       </Memory>
     </AbsoluteFill>
   );

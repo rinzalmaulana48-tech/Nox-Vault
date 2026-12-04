@@ -117,3 +117,17 @@ export const Word: React.FC<{f: number; at: number; t: string; x?: number; y?: n
 };
 
 export {Ln, R, P, io, eo, pr, lerp, clamp};
+
+// serah-terima amplop: pemberi dari kanan, penerima (telapak terbuka) dari kiri; t 0..1
+import {inHand, EnvelopeH} from './hands';
+export const EnvPass: React.FC<{t: number; giver: keyof typeof ARM; taker: keyof typeof ARM; uid: string; y?: number}> = ({t, giver, taker, uid, y = 560}) => {
+  const got = t > 0.82;
+  const gx = got ? lerp(1180, 1500, (t - 0.82) / 0.18) : lerp(1700, 1180, t / 0.82);
+  const tx = got ? lerp(560, 400, (t - 0.82) / 0.18) : lerp(300, 560, Math.min(1, t / 0.6));
+  return (
+    <>
+      {ARM[taker]({uid: uid + 'r', x: tx, y: y + 40, ang: -96, s: 1.9, hand: got ? 'hold' : 'open', prop: got ? inHand(-96, <g transform="translate(110 -30)"><EnvelopeH s={1.4} /></g>) : undefined})}
+      {ARM[giver]({uid: uid + 'g', x: gx, y, ang: 96, s: 1.9, hand: got ? 'open' : 'hold', prop: got ? undefined : inHand(96, <g transform="translate(-110 -30)"><EnvelopeH s={1.4} /></g>)})}
+    </>
+  );
+};

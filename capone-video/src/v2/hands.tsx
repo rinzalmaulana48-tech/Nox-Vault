@@ -26,9 +26,11 @@ export const ik = (side: 'L' | 'R', tx: number, ty: number, bw = 1, bend: 'out' 
   const phi = Math.atan2(-vx, vy);
   const al = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
   const be = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2))));
-  const a = bend === 'out' ? phi + al : phi - al;
-  const e = bend === 'out' ? -(Math.PI - be) : Math.PI - be;
-  return {a: a * D, e: e * D};
+  // dua solusi; 'out' = siku ke luar badan (komponen x lokal lengan atas paling negatif)
+  const a1 = phi + al, a2 = phi - al;
+  const outIs1 = Math.sin(a1) >= Math.sin(a2);
+  const use1 = bend === 'out' ? outIs1 : !outIs1;
+  return use1 ? {a: a1 * D, e: -(Math.PI - be) * D} : {a: a2 * D, e: (Math.PI - be) * D};
 };
 
 // properti tegak dunia di kepalan (membatalkan rotasi lengan); r = rotasi dunia properti
@@ -145,7 +147,16 @@ export const Book: React.FC<{w?: number; h?: number; c?: string; open?: boolean}
     {Array.from({length: 7}).map((_, i) => <g key={i}>{ln(`M${-w + 40} ${-h / 2 + 46 + i * 24} L${-30} ${-h / 2 + 52 + i * 24}`, '#8a8070', 3)}{ln(`M30 ${-h / 2 + 52 + i * 24} L${w - 40 - (i % 3) * 30} ${-h / 2 + 46 + i * 24}`, '#8a8070', 3)}</g>)}
   </g>
 ) : sk(`M${-w / 2} ${-h / 2} L${w / 2} ${-h / 2} L${w / 2} ${h / 2} L${-w / 2} ${h / 2} Z`, c, 4);
-export const Newspaper2: React.FC<{w?: number; h?: number; head?: string}> = ({w = 520, h = 380, head = 'TRIBUNE'}) => (
+export const Newspaper2: React.FC<{w?: number; h?: number; head?: string; h1?: string; h2?: string}> = ({w = 520, h = 380, head = 'TRIBUNE', h1, h2}) => h1 ? (
+  <g>
+    {sk(`M${-w / 2} ${-h / 2} L${w / 2} ${-h / 2} L${w / 2} ${h / 2} L${-w / 2} ${h / 2} Z`, '#ece4d0', 4)}
+    <text x={0} y={-h / 2 + 40} textAnchor="middle" fontFamily="Georgia, serif" fontWeight={700} fontSize={30} fill={OL}>{head}</text>
+    {ln(`M${-w / 2 + 20} ${-h / 2 + 54} L${w / 2 - 20} ${-h / 2 + 54}`, OL, 3)}
+    <text x={0} y={-h / 2 + 118} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={62} fill={OL}>{h1}</text>
+    {h2 ? <text x={0} y={-h / 2 + 184} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={62} fill={OL}>{h2}</text> : null}
+    {Array.from({length: 4}).map((_, i) => <React.Fragment key={i}>{ln(`M${-w / 2 + 24} ${-h / 2 + 220 + i * 30} L${-16} ${-h / 2 + 220 + i * 30}`, '#8a8070', 6, 0.7)}{ln(`M16 ${-h / 2 + 220 + i * 30} L${w / 2 - 24} ${-h / 2 + 220 + i * 30}`, '#8a8070', 6, 0.7)}</React.Fragment>)}
+  </g>
+) : (
   <g>
     {sk(`M${-w / 2} ${-h / 2} L${w / 2} ${-h / 2} L${w / 2} ${h / 2} L${-w / 2} ${h / 2} Z`, '#ece4d0', 4)}
     {ln(`M0 ${-h / 2} L0 ${h / 2}`, '#b8ac94', 3)}
@@ -271,3 +282,56 @@ export const Baby: React.FC<{f?: number; s?: number; awake?: boolean}> = ({f = 0
     <circle cx={-160} cy={-14} r={12} fill="#f0a8a0" opacity={0.6} /><circle cx={-82} cy={-14} r={12} fill="#f0a8a0" opacity={0.6} />
   </g>
 );
+
+// telepon tempel di telinga (gagang) + tangan lain memegang tiang telepon di dada
+export const phoneEar = (side: 'L' | 'R', o: {bw?: number; capone?: boolean; stand?: boolean} = {}): Pose => {
+  const bw = o.bw ?? 1;
+  const ear = side === 'R' ? [o.capone ? 640 : 640, 250] : [o.capone ? 380 : 372, 250];
+  const p1 = reach(side, ear[0] + (side === 'R' ? 30 : -30), ear[1] + 20, {bw, bend: 'out', front: false, prop: <g transform="translate(0 -10)"><Receiver s={0.9} /></g>, r: side === 'R' ? -40 : 40});
+  if (o.stand === false) return p1;
+  const other = side === 'R' ? 'L' : 'R';
+  const p2 = reach(other, other === 'L' ? 360 : 654, 700, {bw, bend: 'out', prop: <g transform="translate(0 90) scale(0.7)">{STAND}</g>});
+  return {...p1, ...p2};
+};
+const STAND = (
+  <g>
+    {sk('M-70 0 C-70 -30 70 -30 70 0 Z', '#1d1820', 4)}
+    {sk('M-10 -200 L10 -200 L10 -20 L-10 -20 Z', '#1d1820', 3)}
+    {sk('M-34 -200 C-34 -250 34 -250 34 -200 Z', '#2a2428', 4)}
+  </g>
+);
+
+// jabat tangan close-up (origin = pusat genggaman)
+export const Handshake: React.FC<{sq?: number; sL?: string; sLs?: string; sR?: string; sRs?: string; skin?: string; skinS?: string}> = ({sq = 0, sL = '#3a3a44', sLs = '#28282f', sR = '#5a4a3a', sRs = '#40342a', skin = '#e8b996', skinS = '#c9957a'}) => (
+  <g transform={`scale(${1 - sq * 0.03})`}>
+    {sk('M-900 -70 L-150 -64 L-150 64 L-900 70 Z', sL, 5)}{sk('M-900 30 L-150 30 L-150 64 L-900 70 Z', sLs, 0)}
+    {sk('M-170 -60 L-120 -58 L-120 58 L-170 60 Z', '#f0ece0', 4)}
+    {sk('M900 -74 L170 -66 L170 66 L900 74 Z', sR, 5)}{sk('M900 34 L170 34 L170 66 L900 74 Z', sRs, 0)}
+    {sk('M190 -62 L130 -60 L130 60 L190 62 Z', '#f0ece0', 4)}
+    {/* tangan kiri (bawah): telapak menyamping */}
+    {sk('M-122 -50 C-60 -60 40 -56 90 -30 C120 -14 118 20 90 34 C40 54 -60 56 -122 48 Z', skin, 5)}
+    {/* tangan kanan membungkus dari atas: jari-jari melingkar di sisi depan */}
+    {sk('M132 -56 C60 -76 -20 -72 -70 -50 C-96 -36 -92 -10 -70 -4 L-60 40 C-40 64 60 64 132 54 Z', skin, 5)}
+    {[-66, -36, -6, 24].map((x, i) => <path key={i} d={`M${x} -30 C${x - 6} 0 ${x - 4} 30 ${x + 10} 54`} fill="none" stroke={OL} strokeWidth={4} strokeLinecap="round" />)}
+    {sk('M-40 -58 C-10 -96 50 -92 80 -64 C60 -60 20 -62 -10 -44 Z', skinS, 4)}
+    {ln('M-70 -4 C-60 10 -40 16 -20 14', skinS, 5, 0.7 + sq * 0.3)}
+  </g>
+);
+
+// wartawan dari belakang: kamera di depan wajah (tangan kiri), lampu kilat diangkat tangan kanan
+export const reporterPose = (v: number, f = 0): Pose => ({
+  ...reach('L', 300, 250 + Math.sin(f / 7) * 4, {bend: 'in', prop: <g transform="translate(-10 -10) scale(-2.1 2.1)"><PressCam /></g>}),
+  ...reach('R', 640, 60, {bend: 'in', prop: <g transform="translate(0 -20) scale(1.3)"><FlashGun flash={v} /></g>}),
+});
+// sapu dipegang dua tangan; ph = fase sapuan
+export const broomPose = (ph: number): Pose => {
+  const sw = Math.sin(ph);
+  const r = 18 + sw * 10;
+  const gx = 600 + sw * 40, gy = 700;
+  const rr = (r * Math.PI) / 180, ux = -Math.sin(rr), uy = Math.cos(rr);
+  const len = (1736 - 200 - gy) / uy;
+  return {
+    ...reach('R', gx, gy, {prop: <BroomH len={len} r={r} />, behind: true}),
+    ...reach('L', gx + ux * 320, gy + uy * 320, {hand: 'fist'}),
+  };
+};

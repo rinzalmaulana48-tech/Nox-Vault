@@ -8,7 +8,8 @@ import {up} from '../cap/shots1';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, Split, CREAM, RED, GOLD, OL, FONT} from './core';
 import {Street, Office, BigDesk, Pool, Seat, Garage} from './loc';
 import {Ballpark, SoupKitchen, Lexington, Hallway, Nightclub} from './loc4';
-import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, lerp, clamp} from './tpl';
+import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
+import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const C7: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="VII" title="The Boss" />;
 const K01: React.FC<SP> = ({f, d}) => (
@@ -85,7 +86,7 @@ const K09: React.FC<SP> = ({f, d, a}) => {
   return (
     <Sc cam={push(f, d, 1.0, 1.05, 960, 520)} bg={<Street uid="k9s" time="night" f={f} laundry={false} />} blur={6}
       mid={<Capone f={f} uid="k9c" era="silk" {...MED(960, 1.0)} mouth="talk" pose={{armL: 40, elbL: -40, handL: 'open', armR: 30, elbR: -60, handR: 'cigar'}} />}
-      fg={<><Reporter f={f} uid="k9r1" {...MCU(260, 1.3)} back /><Reporter f={f} uid="k9r2" {...MCU(1700, 1.25)} back /><PressCamera x={1600} y={360} s={1.6} flash={v} /></>} fgBlur={3}>
+      fg={<><Reporter f={f} uid="k9r1" {...MCU(260, 1.3)} back pose={reporterPose(v, f)} /><Reporter f={f} uid="k9r2" {...MCU(1700, 1.25)} back pose={reporterPose(v, f)} /></>} fgBlur={3}>
       <FlashW f={f} at={fl} d={6} o={0.45} />
       <Bubble f={f} at={a(291.3)} text="I'm just a businessman." x={1300} y={200} w={420} tail="l" />
     </Sc>
@@ -116,12 +117,30 @@ const K12: React.FC<SP> = ({f, d}) => {
     </Sc>
   );
 };
-const K13: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<SoupKitchen uid="k13k" f={f} />} blur={5}
-    mid={<><Capone f={f} uid="k13c" era="boss" {...MED(1250, 1.0)} mouth="smile" pose={{armL: 60, elbL: -70, handL: 'open'}} /><Worker f={f} uid="k13w" {...MED(560, 1.0)} mouth="smile" brow="up" face={{hat: 'newsboy'}} pose={{armR: 60, elbR: -70, handR: 'open'}} /><g transform="translate(900 820)">{P('M-110 -30 L110 -30 C100 40 -100 40 -110 -30 Z', '#e8e0d0')}<ellipse cx={0} cy={-30} rx={110} ry={24} fill="#c88a4a" stroke={OL} strokeWidth={4} /></g></>}>
-    <Word f={f} at={10} t="NO CHARGE" x={960} y={160} s={80} />
-  </Sc>
-);
+const K13: React.FC<SP> = ({f, d}) => {
+  // Capone menyerahkan mangkuk sup; dua tangan pria menerimanya
+  const t = pr(f, 4, d - 14, io);
+  const bx = lerp(990, 920, t), by = 720;
+  const cp = {...MED(1230, 1.0)}, wk = {...MED(640, 1.0)};
+  const [c1x, c1y] = toBody(cp, bx + 92, by + 10);
+  const [w1x, w1y] = toBody(wk, bx - 92, by + 10);
+  const [w2x, w2y] = toBody(wk, bx - 10, by + 44);
+  const cpose = reach('L', c1x, c1y, {hand: 'relax', bend: 'in'});
+  const wpose = {...reach('R', w1x, w1y, {bw: 0.92, hand: 'relax', bend: 'in'}), armL: 6, elbL: -10};
+  void w2x; void w2y;
+  return (
+    <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<SoupKitchen uid="k13k" f={f} />} blur={5}
+      mid={<>
+        <Capone f={f} uid="k13c" era="boss" {...cp} mouth="smile" look={-0.5} pose={cpose} only="body" />
+        <Worker f={f} uid="k13w" {...wk} mouth="smile" brow="up" face={{hat: 'newsboy'}} pose={wpose} only="body" />
+        <g transform={`translate(${bx} ${by}) scale(1.1)`}><Bowl steam={1} /></g>
+        <Capone f={f} uid="k13c" era="boss" {...cp} pose={cpose} only="arms" />
+        <Worker f={f} uid="k13w" {...wk} pose={wpose} only="arms" />
+      </>}>
+      <Word f={f} at={10} t="NO CHARGE" x={960} y={160} s={80} />
+    </Sc>
+  );
+};
 const K14: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08)} base="#2a2018" bg={<Table uid="k14t" c="#3a3028" dark="#2e2620" />}>
     <Newspaper f={f} at={0} head="CAPONE FEEDS THOUSANDS" sub="'A public benefactor,' say grateful Chicagoans" x={960} y={540} rot={3} w={1100} date="CHICAGO, 1930" />
@@ -208,18 +227,40 @@ const K24: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 function T(s: number) { return Math.round(s * 30); }
-const K25: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Office uid="k25o" wall="#4a3a5a" />} blur={4}
-    mid={<><Capone f={f} uid="k25c" era="silk" {...MED(960, 1.0)} mouth="smile" hat={false} pose={{armL: 70, elbL: -10, armR: 70, elbR: -10, handL: 'open', handR: 'open'}} /><Waiter f={f} uid="k25w" x={1480} y={1100} h={900} mouth="neutral" face={{glasses: true}} pose={{armL: 60, elbL: -60, handL: 'hold'}} />{Ln(`M700 520 C800 ${560 + Math.sin(f / 6) * 10} 1100 ${560 + Math.sin(f / 6) * 10} 1240 520`, '#e8c860', 10)}</>}>
-    <Word f={f} at={6} t="SILK SUITS" x={420} y={180} s={80} />
-  </Sc>
-);
-const K26: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.06, 1.2, 960, 540)} base="#1a1010" bg={<Table uid="k26t" c="#2a1a24" dark="#20141c" />}
-    mid={<>{ARM.silk({uid: 'k26a', x: 960, y: 700, ang: 180, s: 2.8, hand: 'fist', ring: true})}<g transform="translate(940 640)"><path d="M0 -50 L40 -10 L0 40 L-40 -10 Z" fill="#e8f6ff" stroke={OL} strokeWidth={4} /><path d="M-40 -10 L40 -10 M0 -50 L-14 -10 L0 40 L14 -10 Z" stroke="#9ac8e0" strokeWidth={3} fill="none" /><circle cx={0} cy={-10} r={90 + Math.sin(f / 3) * 10} fill="#fff" opacity={0.18} /></g></>}>
-    <Word f={f} at={10} t="11.5 CARATS" x={1480} y={180} s={80} c={GOLD} />
-  </Sc>
-);
+const K25: React.FC<SP> = ({f, d}) => {
+  // penjahit melingkarkan pita ukur di dada Capone
+  const cp = {...MED(900, 1.0)}, tl = {x: 1530, y: 180 + 1400, h: 1400, flip: true};
+  const ty = 600 + Math.sin(f / 6) * 6;
+  const [hx, hy] = toBody(tl, 1110, ty);
+  const tpose = {...reach('R', hx, hy, {bw: 0.86, hand: 'fist', bend: 'in'}), armL: 10, elbL: -40};
+  return (
+    <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Office uid="k25o" wall="#4a3a5a" />} blur={4}
+      mid={<>
+        <Capone f={f} uid="k25c" era="silk" {...cp} mouth="smile" hat={false} pose={{armL: 70, elbL: -10, armR: 70, elbR: -10, handL: 'open', handR: 'open'}} />
+        <path d={`M690 ${ty - 10} C800 ${ty + 26} 1000 ${ty + 26} 1110 ${ty}`} fill="none" stroke="#f0d860" strokeWidth={22} />
+        <path d={`M690 ${ty - 10} C800 ${ty + 26} 1000 ${ty + 26} 1110 ${ty}`} fill="none" stroke={OL} strokeWidth={2} strokeDasharray="2 18" />
+        <Waiter f={f} uid="k25w" {...tl} mouth="neutral" brow="up" face={{glasses: true}} pose={tpose} />
+      </>}>
+      <Word f={f} at={6} t="SILK SUITS" x={420} y={180} s={80} />
+    </Sc>
+  );
+};
+const K26: React.FC<SP> = ({f, d}) => {
+  // cincin berlian di jari manis
+  const tw = 0.6 + 0.4 * Math.sin(f / 3);
+  return (
+    <Sc cam={push(f, d, 1.06, 1.2, 960, 540)} base="#1a1010" bg={<Table uid="k26t" c="#2a1a24" dark="#20141c" />}
+      mid={<>
+        {ARM.silk({uid: 'k26a', x: 960, y: 260, ang: 0, s: 3.2, hand: 'relax', ring: true})}
+        <g transform="translate(861 462)" opacity={tw}>
+          <path d="M0 -90 L12 -12 L90 0 L12 12 L0 90 L-12 12 L-90 0 L-12 -12 Z" fill="#fff" />
+          <circle r={40} fill="#fff" opacity={0.35} />
+        </g>
+      </>}>
+      <Word f={f} at={10} t="11.5 CARATS" x={1480} y={180} s={80} c={GOLD} />
+    </Sc>
+  );
+};
 const K27: React.FC<SP> = ({f, d}) => {
   const t = pr(f, 0, 30, eo);
   return (
