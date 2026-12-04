@@ -112,7 +112,7 @@ const Q15: React.FC<SP> = ({f, d}) => {
   const i = Math.min(days.length - 1, Math.floor(f / 8));
   return (
     <Sc cam={push(f, d, 1.0, 1.12)} base="#2a2020" bg={<Table uid="q15t" c="#3a2a2a" dark="#2e2020" />}
-      mid={<Calendar x={960} y={560} s={2.4} month={i < 10 ? 'FEBRUARY' : 'MARCH'} day={days[i]} year="1929" r={-3 + (f % 8 < 2 ? 2 : 0)} />}>
+      mid={<Calendar x={960} y={560} s={2.4} month={i < 10 ? 'FEBRUARY' : 'MARCH'} day={days[i]} year="" r={-3 + (f % 8 < 2 ? 2 : 0)} />}>
       <Word f={f} at={10} t="COUNTDOWN" x={960} y={990} s={90} c={RED} sh={OL} />
     </Sc>
   );
