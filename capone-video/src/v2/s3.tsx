@@ -31,7 +31,7 @@ const V01: React.FC<SP> = ({f, d}) => (
 const V02: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 900, y: 520, z: 1.05}, {x: 1040, y: 540, z: 1.0})} base="#c8b8a0"
     bg={<><rect x={-700} y={-700} width={3320} height={2480} fill="#d8c8b0" /><Skyline far y={720} c="#8a7a80" seed="v2a" lit={0} /><Skyline y={800} c="#6a5a64" seed="v2b" lit={0} />{R(-700, 800, 3320, 1000, '#6a5a50', 0)}</>} pbg={0.4}
-    mid={<><Train x={lerp(2400, 900, pr(f, 0, d, eo))} y={880} s={1.1} f={f} cars={3} />{R(-700, 900, 3320, 30, '#4a4040', 3)}</>}>
+    mid={<><Train x={lerp(1700, 700, pr(f, 0, d, eo))} y={880} s={1.1} f={f} cars={3} flip />{R(-700, 900, 3320, 30, '#4a4040', 3)}</>}>
     <LocTag f={f} text="CHICAGO" sub="1919" at={6} />
   </Sc>
 );
@@ -86,7 +86,7 @@ const V09: React.FC<SP> = ({f, d}) => (
       const w = Math.sin((f + i * 9) / 4);
       // tong dipeluk di depan dada, kedua tangan di sisi tong
       const under = <Barrel x={507} y={1010 + w * 4} s={2.5} label="XXX" />;
-      return <Worker key={i} f={f + i * 9} uid={'v9w' + i} x={560 + i * 800 + (i ? -1 : 1) * f * 1.2} y={1000} h={640} face={{hat: i ? 'newsboy' : 'cap'}} mouth={i ? 'frown' : 'neutral'}
+      return <Extra key={i} i={i + 120} kind="worker" bw={0.92} f={f + i * 9} uid={'v9w' + i} x={560 + i * 800 + (i ? -1 : 1) * f * 1.2} y={1000} h={640} mouth={i ? 'frown' : 'neutral'}
         pose={{under, ...reach('L', 300, 780 + w * 4, {bw: 0.92, hand: 'relax'}), ...reach('R', 714, 780 + w * 4, {bw: 0.92, hand: 'relax'}), legL: w * 10, legR: -w * 10, bob: Math.abs(w) * 8}} />;
     })}</>}>
     <Word f={f} at={4} t="BREWERIES" x={420} y={170} s={70} />

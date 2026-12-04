@@ -403,24 +403,61 @@ export const Ship: React.FC<{x: number; y: number; s?: number; f?: number}> = ({
     {[0, 1, 2].map((i) => <circle key={i} cx={-40 + i * 30 + ((f * 2 + i * 40) % 120)} cy={-360 - ((f * 2 + i * 40) % 120)} r={30 + ((f * 2 + i * 40) % 120) / 4} fill="#d8d2c8" opacity={0.6 - ((f * 2 + i * 40) % 120) / 240} />)}
   </g>
 );
-export const Train: React.FC<{x: number; y: number; s?: number; f?: number; cars?: number}> = ({x, y, s = 1, f = 0, cars = 4}) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    {Array.from({length: cars}).map((_, i) => (
-      <g key={i} transform={`translate(${-560 - i * 560} 0)`}>
-        <CelBox x={-260} y={-260} w={520} h={220} c="#5a2a2a" />
-        {Array.from({length: 5}).map((_, j) => R(-230 + j * 96, -230, 66, 70, '#ffd27a', 3, 6))}
-        {[-150, 150].map((xx) => <circle key={xx} cx={xx} cy={-30} r={34} fill="#1d1820" stroke={OL} strokeWidth={3} />)}
-      </g>
-    ))}
-    <CelBox x={-260} y={-300} w={340} h={260} c="#1d1d26" />
-    {P('M80 -240 C200 -240 260 -200 260 -120 L260 -40 L80 -40 Z', '#2a2a34')}
-    {R(120, -360, 70, 120, '#1d1d26', 3)}
-    {R(-230, -270, 120, 90, '#ffd27a', 3, 6)}
-    <circle cx={250} cy={-150} r={30} fill="#ffe6a0" stroke={OL} strokeWidth={3} />
-    {[-180, -40, 120].map((xx) => <circle key={xx} cx={xx} cy={-36} r={48} fill="#1d1820" stroke={OL} strokeWidth={3} transform={`rotate(${f * 20} ${xx} -36)`} />)}
-    {[0, 1, 2, 3].map((i) => { const t = ((f * 3 + i * 30) % 120) / 120; return <circle key={i} cx={155 - t * 380} cy={-380 - t * 160} r={40 + t * 60} fill="#d8d2c8" opacity={0.7 * (1 - t)} />; })}
-  </g>
-);
+export const Train: React.FC<{x: number; y: number; s?: number; f?: number; cars?: number; flip?: boolean}> = ({x, y, s = 1, f = 0, cars = 4, flip}) => {
+  const ang = f * 20;
+  const wh = (cx: number, r: number, cy = -r) => (
+    <g key={cx + '-' + r}>
+      <circle cx={cx} cy={cy} r={r} fill="#2a2228" stroke={OL} strokeWidth={4} />
+      <circle cx={cx} cy={cy} r={r * 0.78} fill="#b8283a" stroke={OL} strokeWidth={2.5} />
+      {[0, 45, 90, 135].map((a) => <path key={a} d={`M${cx - r * 0.74} ${cy} L${cx + r * 0.74} ${cy}`} transform={`rotate(${a + ang} ${cx} ${cy})`} stroke="#2a2228" strokeWidth={4} />)}
+      <circle cx={cx} cy={cy} r={r * 0.2} fill="#d8d0c0" stroke={OL} strokeWidth={2} />
+    </g>
+  );
+  const ox = Math.cos((ang * Math.PI) / 180) * 18, oy = Math.sin((ang * Math.PI) / 180) * 18;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      {/* rel */}
+      {R(-3400, 0, 4000, 14, '#5a5048', 3)}
+      {Array.from({length: cars}).map((_, i) => (
+        <g key={i} transform={`translate(${-880 - i * 570} 0)`}>
+          {R(-262, -50, 524, 20, '#2a2228', 3)}
+          {P('M-270 -300 C-200 -330 200 -330 270 -300 L270 -280 L-270 -280 Z', '#3a2a2a')}
+          {R(-150, -338, 300, 22, '#4a3434', 3, 6)}
+          {R(-260, -280, 520, 230, '#5a2a2a', 5)}
+          {R(-260, -120, 520, 14, '#c8a050', 2)}
+          {R(-250, -258, 50, 200, '#4a2222', 3)}{R(200, -258, 50, 200, '#4a2222', 3)}
+          {Array.from({length: 6}).map((_, j) => R(-180 + j * 62, -250, 44, 70, '#ffd27a', 3, 6))}
+          <text x={0} y={-140} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={22} fill="#c8a050" transform={flip ? 'scale(-1 1)' : undefined}>PULLMAN</text>
+          {[-180, -100, 100, 180].map((xx) => wh(xx, 34))}
+          {R(-270, -40, 20, 30, '#2a2228', 2)}
+        </g>
+      ))}
+      {/* tender */}
+      {R(-580, -250, 290, 200, '#1d1d26', 5)}{P('M-570 -250 C-540 -290 -490 -280 -470 -296 C-440 -280 -400 -300 -360 -282 C-330 -290 -310 -268 -300 -250 Z', '#0e0c10')}
+      {R(-580, -150, 290, 10, '#c8a050', 0)}
+      {[-540, -460, -400, -330].map((xx) => wh(xx, 30))}
+      {/* kabin */}
+      {R(-300, -340, 240, 30, '#2a2a34', 4, 6)}{R(-290, -320, 220, 270, '#1d1d26', 5)}{R(-260, -290, 90, 80, '#ffd27a', 3, 6)}{R(-150, -290, 60, 80, '#ffd27a', 3, 6)}
+      {/* ketel + cerobong + kubah */}
+      {R(-80, -250, 320, 150, '#26262e', 5, 20)}
+      {[0, 80, 160].map((xx) => Ln(`M${xx} -250 L${xx} -100`, '#3a3a44', 4))}
+      <ellipse cx={240} cy={-175} rx={30} ry={75} fill="#3a3a44" stroke={OL} strokeWidth={4} />
+      {P('M170 -250 L176 -330 L160 -350 L226 -350 L210 -330 L216 -250 Z', '#1d1d26')}
+      {P('M40 -250 C40 -290 100 -290 100 -250 Z', '#c8a050')}
+      {R(-80, -100, 330, 14, '#3a3a44', 3)}
+      {/* lampu depan */}
+      {R(226, -290, 44, 40, '#2a2a34', 3, 6)}<circle cx={268} cy={-270} r={14} fill="#ffe6a0" stroke={OL} strokeWidth={3} />
+      {/* bajak sapi */}
+      {P('M250 -86 L330 0 L250 0 Z', '#5a5a62')}{Ln('M262 -70 L262 0 M282 -50 L282 0 M302 -28 L302 0', '#3a3a42', 3)}
+      {/* roda penggerak + batang penghubung */}
+      {[-30, 70, 170].map((xx) => wh(xx, 50))}
+      {Ln(`M${-30 + ox} ${-50 + oy} L${170 + ox} ${-50 + oy}`, '#d8d0c0', 8)}
+      {Ln(`M${170 + ox} ${-50 + oy} L250 -110`, '#a8a098', 6)}
+      {/* uap */}
+      {[0, 1, 2, 3, 4].map((i) => { const t = ((f * 3 + i * 24) % 120) / 120; return <circle key={i} cx={193 - t * 420} cy={-370 - t * 180} r={40 + t * 70} fill="#e8e2d8" stroke={OL} strokeWidth={2} opacity={0.75 * (1 - t)} />; })}
+    </g>
+  );
+};
 export const Gavel: React.FC<{x: number; y: number; s?: number; r?: number}> = ({x, y, s = 1, r = 0}) => (
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
     {R(-12, -20, 24, 260, '#7a4a24', 3, 8)}

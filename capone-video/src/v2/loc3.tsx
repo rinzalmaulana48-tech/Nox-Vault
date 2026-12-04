@@ -10,11 +10,31 @@ export const Brewery: React.FC<{uid: string; f?: number}> = ({uid, f = 0}) => (
   <g>
     {BIG('#4a3428')}
     <Bricks x={-700} y={-400} w={3320} h={1300} c="#5a3a2c" id={uid + 'b'} />
-    {[200, 900, 1600].map((x, i) => <g key={i}>{R(x - 220, 100, 440, 700, '#b87a3a', 6, 30)}{R(x - 220, 180, 440, 30, '#8a5a2a', 4)}{R(x - 220, 680, 440, 30, '#8a5a2a', 4)}<ellipse cx={x} cy={110} rx={220} ry={40} fill="#c88a4a" stroke={OL} strokeWidth={6} />{Ln(`M${x} 60 L${x} -200`, '#6a6a70', 20)}<path d={`M${x - 160} 300 L${x - 160} 600`} stroke="rgba(255,255,255,0.2)" strokeWidth={30} /></g>)}
-    {Array.from({length: 5}).map((_, i) => Ln(`M${100 + i * 80} ${-100 + (f * 3 + i * 40) % 200} q20 -30 0 -60`, 'rgba(255,255,255,0.25)', 10))}
+    {/* pipa atas */}
+    {Ln('M-700 40 L2620 40', '#8a6a4a', 26)}{Ln('M-700 40 L2620 40', '#b88a5a', 10)}
+    {[200, 900, 1600].map((x, i) => <g key={i}>
+      {/* tangki tembaga silinder dengan kubah, paku keling, katup, pengukur */}
+      {Ln(`M${x - 180} 800 L${x - 200} 860 M${x + 180} 800 L${x + 200} 860`, '#3a3a40', 14)}
+      {R(x - 220, 160, 440, 640, '#b8743a', 6)}
+      {R(x - 220, 160, 90, 640, '#d0904e', 0)}{R(x + 130, 160, 90, 640, '#9a5e2e', 0)}
+      {R(x - 220, 160, 440, 640, 'none', 6)}
+      <path d={`M${x - 220} 162 C${x - 220} 40 ${x + 220} 40 ${x + 220} 162 Z`} fill="#c88446" stroke={OL} strokeWidth={6} />
+      {Ln(`M${x} 70 L${x} 40`, '#8a6a4a', 22)}
+      {[240, 460, 680].map((yy) => <g key={yy}>{R(x - 224, yy - 10, 448, 20, '#8a5428', 4)}{Array.from({length: 9}).map((_, k) => <circle key={k} cx={x - 200 + k * 50} cy={yy} r={4} fill="#e8b070" />)}</g>)}
+      {R(x - 50, 330, 100, 90, '#2a2024', 4, 50)}<circle cx={x} cy={375} r={34} fill="#3a3038" stroke="#c8a050" strokeWidth={6} />
+      <g transform={`translate(${x + 140} 560)`}><circle r={30} fill="#f4f0e4" stroke={OL} strokeWidth={4} />{Ln(`M0 0 L${Math.cos(f / 10 + i) * 20} ${-12 - Math.abs(Math.sin(f / 10 + i)) * 10}`, '#b8283a', 3)}</g>
+      {Ln(`M${x + 220} 720 L${x + 300} 720 L${x + 300} 860`, '#8a6a4a', 20)}
+      <g transform={`translate(${x + 300} 760) rotate(${f * 2})`}><circle r={26} fill="none" stroke="#b8283a" strokeWidth={8} />{Ln('M-26 0 L26 0 M0 -26 L0 26', '#b8283a', 5)}</g>
+      <text x={x} y={620} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={40} fill="#5a3014">{['MASH', 'BREW', 'AGE'][i]}</text>
+    </g>)}
+    {/* lorong pejalan (catwalk) */}
+    {R(-700, 120, 3320, 16, '#3a3a40', 3)}{Array.from({length: 60}).map((_, k) => Ln(`M${-700 + k * 56} 120 L${-700 + k * 56} 70`, '#3a3a40', 4))}{Ln('M-700 70 L2620 70', '#3a3a40', 6)}
+    {/* uap */}
+    {[200, 900, 1600].map((x, i) => [0, 1, 2].map((k) => { const t = ((f * 2 + k * 40 + i * 13) % 120) / 120; return <circle key={i + '-' + k} cx={x + Math.sin(t * 6 + k) * 30} cy={40 - t * 260} r={30 + t * 60} fill="#f0ece4" opacity={0.45 * (1 - t)} />; }))}
     {R(-700, 860, 3320, 900, '#3a2a22', 0)}
-    {[-300, -60, 1980, 2220].map((x, i) => <Barrel key={i} x={x} y={900} s={1.4} />)}
-    {[-180, 2100].map((x, i) => <Barrel key={'u' + i} x={x} y={700} s={1.4} />)}
+    {[-420, -200, 20, 1900, 2120, 2340].map((x, i) => <Barrel key={i} x={x} y={900} s={1.3} label={i % 2 ? 'XXX' : undefined} />)}
+    {[-310, -90, 2010, 2230].map((x, i) => <Barrel key={'u' + i} x={x} y={720} s={1.3} />)}
+    {[-200, 2120].map((x, i) => <Barrel key={'t' + i} x={x} y={540} s={1.3} />)}
     <HangLamp x={550} y={40} id={uid + 'l1'} c="#3a3a40" /><HangLamp x={1250} y={40} id={uid + 'l2'} c="#3a3a40" />
   </g>
 );
@@ -113,11 +133,33 @@ export const ChiMap: React.FC<{uid: string; north?: string; south?: string; fill
     {P('M-700 -700 L1450 -700 C1380 0 1420 330 1395 430 L-700 430 Z', north, 4, {opacity: 0.55})}
     {P('M-700 470 L1392 470 C1370 800 1340 1100 1360 1780 L-700 1780 Z', south, 4, {opacity: 0.55 + fill * 0.3})}
     {fill > 0 ? P('M-700 -700 L1450 -700 C1380 0 1420 330 1395 430 L-700 430 Z', south, 0, {opacity: fill * 0.7}) : null}
+    {/* blok-blok kota + jalan utama */}
+    <defs><clipPath id={uid + 'land'}><path d="M-700 -700 L1450 -700 C1380 0 1420 500 1360 1100 C1340 1400 1400 1600 1420 1780 L-700 1780 Z" /></clipPath></defs>
+    <g clipPath={`url(#${uid}land)`}>
+      {Array.from({length: 20}).map((_, i) => Array.from({length: 23}).map((__, k) => <rect key={i + '-' + k} x={-690 + i * 110} y={-690 + k * 110} width={88} height={88} rx={6} fill="rgba(255,248,230,0.28)" stroke="rgba(60,40,30,0.25)" strokeWidth={2} />))}
+      {Ln('M-700 1500 L1100 480', 'rgba(250,240,220,0.9)', 16)}{Ln('M-700 -300 L1100 420', 'rgba(250,240,220,0.9)', 16)}
+      {Ln('M-700 1500 L1100 480 M-700 -300 L1100 420', 'rgba(60,40,30,0.35)', 3)}
+      {[-370, 290, 950].map((x) => Ln(`M${x} -700 L${x} 1780`, 'rgba(250,240,220,0.9)', 14))}
+      {[-150, 1060].map((y) => Ln(`M-700 ${y} L1500 ${y}`, 'rgba(250,240,220,0.9)', 14))}
+      {/* taman */}
+      {[[-280, -380, 200, 150], [380, 1120, 220, 180], [1180, 760, 150, 260]].map(([x, y, w, h], i) => <rect key={'pk' + i} x={x} y={y} width={w} height={h} rx={10} fill="#7aa65a" stroke={OL} strokeWidth={3} opacity={0.85} />)}
+      {/* bangunan kecil di Loop */}
+      {Array.from({length: 10}).map((_, i) => <rect key={'lb' + i} x={1080 + (i % 5) * 50} y={480 + Math.floor(i / 5) * 70} width={36} height={48} fill="#8a8a94" stroke={OL} strokeWidth={2} />)}
+    </g>
     {Ln('M1395 450 L700 450 L560 200 M700 450 L520 760', '#5a8ab0', 26)}
+    {Array.from({length: 6}).map((_, k) => Ln(`M${520 + k * 150} 440 L${520 + k * 150} 460`, '#4a3a2a', 4))}
+    {/* mawar mata angin */}
+    <g transform="translate(1900 1150)"><circle r={110} fill="#f4ecd8" stroke={OL} strokeWidth={4} />{P('M0 -100 L22 0 L0 100 L-22 0 Z', '#b8283a', 3)}{P('M-100 0 L0 -22 L100 0 L0 22 Z', '#3a3a42', 3)}<text y={-120} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={40} fill={OL}>N</text></g>
+    {/* bingkai kertas tua */}
+    {R(-660, -660, 3240, 2400, 'none', 14)}
     {label ? <>
       <text x={500} y={200} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={90} fill="#f6f0e0" stroke={OL} strokeWidth={6} paintOrder="stroke">NORTH SIDE</text>
       <text x={500} y={900} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={90} fill="#f6f0e0" stroke={OL} strokeWidth={6} paintOrder="stroke">SOUTH SIDE</text>
       <text x={1700} y={500} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={50} fill="#4a6a80">LAKE MICHIGAN</text>
+      <text x={1200} y={640} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={32} fill="#2a2024">THE LOOP</text>
+      <text x={-100} y={1240} textAnchor="middle" fontFamily="Playfair Display" fontStyle="italic" fontSize={34} fill="#3a2a24">Cicero</text>
+      <text x={500} y={-60} textAnchor="middle" fontFamily="Playfair Display" fontStyle="italic" fontSize={34} fill="#3a2a24">Little Sicily</text>
+      <text x={1060} y={380} textAnchor="middle" fontFamily="Playfair Display" fontStyle="italic" fontSize={30} fill="#3a2a24">Chicago River</text>
     </> : null}
   </g>
 );

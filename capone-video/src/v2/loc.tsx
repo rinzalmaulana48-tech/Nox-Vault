@@ -198,7 +198,17 @@ export const Cell: React.FC<{uid: string; alc?: boolean; tally?: number; light?:
     {/* jendela kecil berjeruji tinggi */}
     {R(1300, 120, 220, 160, '#cfe0e8', 6)}{Array.from({length: 5}).map((_, i) => Ln(`M${1300 + 44 * (i + 0.5)} 120 L${1300 + 44 * (i + 0.5)} 280`, '#2a2a30', 8))}
     <Shaft id={uid + 'sh'} x={1410} y={280} w={240} len={760} ang={28} o={light * 0.5} />
+    {/* bayangan jeruji jendela di lantai */}
+    {Array.from({length: 5}).map((_, i) => <path key={'bs' + i} d={`M${1520 + i * 60} 900 L${1560 + i * 60} 900 L${1960 + i * 80} 1400 L${1910 + i * 80} 1400 Z`} fill="#000" opacity={0.14 + light * 0.1} />)}
+    {/* rak dinding: buku, cangkir, foto */}
+    {R(700, 420, 300, 16, '#6a6a70', 3)}{[0, 1, 2].map((k) => R(720 + k * 34, 350, 28, 70, ['#7a3a2a', '#3a5a6a', '#6a6a3a'][k], 2, 3))}{R(850, 386, 34, 34, '#e8e8e4', 3, 6)}
+    <g transform="rotate(4 960 340)">{R(910, 290, 70, 90, '#f0ece0', 2)}{R(918, 298, 54, 60, '#a89878', 0)}<circle cx={945} cy={320} r={12} fill="#6a5a4a" /></g>
+    {/* tulisan & goresan */}
+    <text x={300} y={640} fontFamily="Caveat" fontSize={40} fill="rgba(30,30,40,0.5)" transform="rotate(-4 300 640)">J.R. 1931</text>
+    {Ln('M1100 520 l60 40 M1120 500 l40 70', 'rgba(30,30,40,0.35)', 3)}
     <Cot x={460} y={850} w={560} />
+    {/* wastafel + toilet */}
+    {R(1200, 560, 160, 70, '#e8e8e4', 4, 12)}{R(1270, 630, 20, 160, '#c8c8c4', 3)}{R(1266, 530, 28, 30, '#a8a8a4', 3, 4)}
     {R(1460, 760, 140, 140, '#d8d8d4', 4, 20)}{R(1475, 740, 110, 30, '#e8e8e4', 3, 10)}
     {Array.from({length: Math.floor(tally / 5)}).map((_, g) => <g key={g}>{[0, 1, 2, 3].map((k) => Ln(`M${180 + g * 90 + k * 14} ${400 + Math.floor(g / 8) * 80} l0 56`, '#2a2a30', 4))}{Ln(`M${174 + g * 90} ${436 + Math.floor(g / 8) * 80} l64 -22`, '#2a2a30', 4)}</g>)}
   </g>

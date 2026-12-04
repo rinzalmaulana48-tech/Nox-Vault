@@ -2,7 +2,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {Capone, Torrio, Cop, Gangster, Worker, Reporter, Wilson, Ness, Judge, ArmIn} from '../cap/chars';
-import {Envelope, Money, Car, Train, Calendar, Clock, TommyGun, Ledger, Receipt, Barrel, PressCamera, Gavel, Photo, PaperStack} from '../cap/world';
+import {Envelope, Money, Car, Train, Calendar, Clock, TommyGun, Ledger, Receipt, Barrel, PressCamera, Gavel, Photo, PaperStack, Skyline, StreetLamp} from '../cap/world';
 import {Newspaper, Cross} from '../cap/kit';
 import {up} from '../cap/shots1';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, Split, CREAM, RED, GOLD, OL, FONT} from './core';
@@ -14,18 +14,44 @@ import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, Gav
 import {Extra} from './extras';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
-const Columns: React.FC<{uid: string; sign: string; f?: number; snow?: boolean}> = ({uid, sign}) => (
-  <g>
-    <defs><linearGradient id={uid + 's'} x1={0} y1={0} x2={0} y2={1}><stop offset="0" stopColor="#9ab4c8" /><stop offset="1" stopColor="#e8e4d8" /></linearGradient></defs>
-    {R(-700, -700, 3320, 2480, `url(#${uid}s)`, 0)}
-    {P('M160 260 L960 40 L1760 260 Z', '#d8d0c0', 6)}
-    <text x={960} y={220} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={54} fill="#5a5040">{sign}</text>
-    {R(160, 260, 1600, 60, '#cfc6b4', 5)}
-    {Array.from({length: 8}).map((_, i) => <g key={i}>{R(230 + i * 200, 320, 90, 480, '#e8e0d0', 5)}{Ln(`M${255 + i * 200} 330 L${255 + i * 200} 790 M${295 + i * 200} 330 L${295 + i * 200} 790`, '#c8c0b0', 4)}</g>)}
-    {R(120, 800, 1680, 40, '#cfc6b4', 5)}{R(60, 840, 1800, 40, '#c8bea8', 5)}{R(0, 880, 1920, 40, '#bfb59e', 5)}
-    {R(-700, 920, 3320, 900, '#8a8478', 0)}
-  </g>
-);
+const Columns: React.FC<{uid: string; sign: string; f?: number; snow?: boolean}> = ({uid, sign, f = 0}) => {
+  const court = sign.includes('COURT');
+  const stone = court ? '#c8bca8' : '#e8e0d0', stone2 = court ? '#b0a48e' : '#cfc6b4';
+  return (
+    <g>
+      <defs><linearGradient id={uid + 's'} x1={0} y1={0} x2={0} y2={1}><stop offset="0" stopColor={court ? '#7a8ea4' : '#9ab4c8'} /><stop offset="1" stopColor="#e8e4d8" /></linearGradient></defs>
+      {R(-700, -700, 3320, 2480, `url(#${uid}s)`, 0)}
+      <Skyline far y={520} c={court ? '#8a94a0' : '#a8b4c0'} seed={uid + 'k'} lit={0} />
+      <g transform={court ? 'translate(960 920) scale(0.68) translate(-960 -920)' : undefined}>
+      {/* sayap kiri/kanan berjendela */}
+      {[[-700, 900], [1760, 900]].map(([x, w], i) => <g key={i}>{R(x, 180, w, 700, stone2, 5)}{R(x, 170, w, 30, stone, 4)}{Array.from({length: 3}).map((_, r) => Array.from({length: 6}).map((__, c) => <g key={r + '-' + c}>{R(x + 50 + c * 150, 240 + r * 190, 70, 120, '#3a4a5a', 3, court ? 0 : 4)}{R(x + 40 + c * 150, 360 + r * 190, 90, 12, stone, 2)}{court ? null : R(x + 40 + c * 150, 224 + r * 190, 90, 14, stone, 2)}</g>))}</g>)}
+      {court ? <g>
+        {R(560, -120, 800, 160, stone2, 5)}
+        <path d="M640 -120 C640 -380 1280 -380 1280 -120 Z" fill="#6a8a7a" stroke={OL} strokeWidth={6} />
+        {Array.from({length: 7}).map((_, k) => Ln(`M${700 + k * 86} -130 C${740 + k * 70} -260 ${880 + k * 30} -330 960 -335`, 'rgba(0,0,0,0.18)', 4))}
+        {R(940, -420, 40, 90, '#6a8a7a', 4)}<circle cx={960} cy={-430} r={18} fill="#c8a050" stroke={OL} strokeWidth={4} />
+        <g transform="translate(960 -40)"><circle r={56} fill="#f4f0e4" stroke={OL} strokeWidth={6} />{Ln('M0 0 L0 -40 M0 0 L28 10', OL, 5)}</g>
+      </g> : null}
+      {P('M160 260 L960 40 L1760 260 Z', stone, 6)}
+      {P('M300 236 L960 74 L1620 236 Z', stone2, 3)}
+      <text x={960} y={220} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={54} fill="#5a5040">{sign}</text>
+      {R(160, 260, 1600, 60, stone2, 5)}
+      {Array.from({length: 26}).map((_, k) => R(170 + k * 61, 300, 30, 14, stone, 2))}
+      {R(160, 320, 1600, 480, court ? '#8a7e6a' : '#a89e88', 0)}
+      {[0, 1, 2].map((k) => <g key={k}>{R(700 + k * 200, 560, 120, 240, '#3a2a20', 4, 6)}{R(712 + k * 200, 572, 96, 228, '#5a3a24', 2, 4)}</g>)}
+      {Array.from({length: 8}).map((_, i) => <g key={i}>{R(230 + i * 200, 320, 90, 480, stone, 5)}{Ln(`M${255 + i * 200} 330 L${255 + i * 200} 790 M${295 + i * 200} 330 L${295 + i * 200} 790`, stone2, 4)}{R(218 + i * 200, 316, 114, 22, stone2, 3)}{R(218 + i * 200, 780, 114, 22, stone2, 3)}</g>)}
+      {R(120, 800, 1680, 40, stone2, 5)}{R(60, 840, 1800, 40, '#c8bea8', 5)}{R(0, 880, 1920, 40, '#bfb59e', 5)}
+      </g>
+      {R(-700, 920, 3320, 900, '#8a8478', 0)}
+      {R(-700, 920, 3320, 14, '#a8a294', 2)}
+      {/* tiang bendera + lampu + pohon */}
+      {R(-120, 200, 14, 720, '#c8c0b0', 3)}<circle cx={-113} cy={196} r={12} fill="#c8a050" stroke={OL} strokeWidth={3} />
+      <g transform={`translate(-106 220) skewY(${Math.sin(f / 8) * 4})`}>{Array.from({length: 7}).map((_, k) => R(0, k * 18, 220, 18, k % 2 ? '#f4f0e8' : '#b8283a', 0))}{R(0, 0, 96, 72, '#2a3a6a', 0)}{R(0, 0, 220, 126, 'none', 3)}</g>
+      {[100, 1820].map((x, i) => <StreetLamp key={i} x={x} y={920} id={uid + 'sl' + i} on={false} />)}
+      {[-420, 2240].map((x, i) => <g key={'t' + i}>{R(x - 14, 640, 28, 280, '#5a3a24', 3)}<circle cx={x} cy={600} r={140} fill="#4a6a3a" stroke={OL} strokeWidth={5} /><circle cx={x - 60} cy={560} r={70} fill="#5a7a46" /></g>)}
+    </g>
+  );
+};
 const Typewriter = () => null;
 
 // ---------- BAB VIII ----------
@@ -167,7 +193,7 @@ const A01: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 const A02: React.FC<SP> = ({f, d}) => (
-  <Sc cam={drift(f, d, {x: 960, y: 480, z: 1.08}, {x: 960, y: 540, z: 1.0})} bg={<Columns uid="a2c" sign="TREASURY DEPARTMENT" />}
+  <Sc cam={drift(f, d, {x: 960, y: 480, z: 1.08}, {x: 960, y: 540, z: 1.0})} bg={<Columns uid="a2c" sign="TREASURY DEPARTMENT" f={f} />}
     mid={<>{[0, 1].map((i) => <Extra i={i + 383} kind="worker" key={i} f={f + i * 9} uid={'a2w' + i} x={500 + i * 900} y={1000} h={420} outfit={undefined} />)}</>}>
     <LocTag f={f} text="U.S. TREASURY" sub="WASHINGTON, D.C." at={6} />
   </Sc>
@@ -321,7 +347,7 @@ const A17: React.FC<SP> = ({f, d}) => {
   );
 };
 const A18: React.FC<SP> = ({f, d}) => (
-  <Sc cam={drift(f, d, {x: 960, y: 480, z: 1.08}, {x: 960, y: 540, z: 1.0})} bg={<Columns uid="a18c" sign="FEDERAL COURTHOUSE" />}>
+  <Sc cam={drift(f, d, {x: 960, y: 480, z: 1.08}, {x: 960, y: 540, z: 1.0})} bg={<Columns uid="a18c" sign="FEDERAL COURTHOUSE" f={f} />}>
     <LocTag f={f} text="FEDERAL COURT, CHICAGO" sub="OCTOBER 1931" at={6} />
   </Sc>
 );
@@ -373,7 +399,7 @@ const A24: React.FC<SP> = ({f, d}) => {
   const fl = [12, 50, 88];
   const v = Math.max(0, ...fl.map((x) => (f >= x && f < x + 6 ? 1 - (f - x) / 6 : 0)));
   return (
-    <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Columns uid="a24c" sign="FEDERAL COURTHOUSE" />} blur={5}
+    <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Columns uid="a24c" sign="FEDERAL COURTHOUSE" f={f} />} blur={5}
       mid={<Capone f={f} uid="a24c" era="boss" {...MED(960, 1.0)} mouth="grin" pose={{armR: 150 + Math.sin(f / 5) * 12, elbR: -20, handR: 'open', armL: 6}} />}
       fg={<><Reporter f={f} uid="a24r1" {...MCU(260, 1.3)} back pose={reporterPose(v, f)} /><Reporter f={f} uid="a24r2" {...MCU(1700, 1.3)} back pose={reporterPose(v, f)} /></>} fgBlur={3}>
       <FlashW f={f} at={fl} d={6} o={0.4} />

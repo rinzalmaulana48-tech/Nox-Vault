@@ -16,35 +16,67 @@ const BIG = (fill: string) => R(-700, -700, 3320, 2480, fill, 0);
 const T = (s: number) => Math.round(s * 30);
 
 // ---------- lokasi khusus ----------
-const PrisonExt: React.FC<{uid: string; name: string}> = ({uid, name}) => (
+const PrisonExt: React.FC<{uid: string; name: string; f?: number}> = ({uid, name, f = 0}) => (
   <g>
     <defs><LG id={uid + 's'} c={['#8a96a4', '#d8d4c8']} /></defs>
     {BIG(`url(#${uid}s)`)}
+    {/* gedung sel di balik tembok: deretan jendela berjeruji + kubah tengah */}
+    {R(-400, 60, 2720, 300, '#a89a84', 5)}
+    {Array.from({length: 26}).map((_, c) => <g key={c}>{R(-360 + c * 104, 100, 40, 70, '#3a3a42', 2)}{Ln(`M${-347 + c * 104} 100 l0 70 M${-334 + c * 104} 100 l0 70`, '#8a8478', 2)}{R(-360 + c * 104, 210, 40, 70, '#3a3a42', 2)}</g>)}
+    {R(800, -100, 320, 170, '#b8ac96', 5)}<path d="M820 -100 C820 -260 1100 -260 1100 -100 Z" fill="#8a9aa0" stroke={OL} strokeWidth={5} />{R(945, -290, 30, 60, '#8a9aa0', 3)}
     {R(-700, 300, 3320, 600, '#b8ae9a', 0)}
     {Array.from({length: 30}).map((_, i) => Ln(`M${-700 + i * 120} 300 L${-700 + i * 120} 900`, 'rgba(0,0,0,0.12)', 4))}
     {Array.from({length: 6}).map((_, i) => Ln(`M-700 ${340 + i * 100} L2620 ${340 + i * 100}`, 'rgba(0,0,0,0.1)', 3))}
     {R(-700, 270, 3320, 40, '#9a907c', 4)}
-    {[100, 1820].map((x, i) => <g key={i}>{R(x - 90, -40, 180, 340, '#a89e88', 5)}{P(`M${x - 130} -40 L${x} -140 L${x + 130} -40 Z`, '#5a4a3a')}{R(x - 60, 20, 120, 70, '#2a2a30', 3)}</g>)}
-    {R(660, 420, 600, 480, '#5a5048', 6)}{Array.from({length: 9}).map((_, i) => Ln(`M${700 + i * 62} 440 L${700 + i * 62} 900`, '#2a2a30', 10))}
-    {R(560, 330, 800, 80, '#e8e0d0', 4)}<text x={960} y={386} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={44} fill="#2a2024">{name}</text>
+    {/* kawat berduri */}
+    {Array.from({length: 60}).map((_, i) => <circle key={'bw' + i} cx={-680 + i * 56} cy={252} r={20} fill="none" stroke="#3a3a42" strokeWidth={2.5} />)}
+    {Array.from({length: 112}).map((_, i) => Ln(`M${-690 + i * 30} 236 l8 -10`, '#3a3a42', 2))}
+    {/* menara jaga + lampu sorot + penjaga */}
+    {[100, 1820].map((x, i) => <g key={i}>
+      {R(x - 70, -40, 140, 340, '#a89e88', 5)}{R(x - 110, -150, 220, 110, '#c8beaa', 5)}{R(x - 90, -130, 180, 70, '#2a2a30', 3)}
+      {P(`M${x - 140} -150 L${x} -230 L${x + 140} -150 Z`, '#5a4a3a')}
+      <g transform={`translate(${x + (i ? -60 : 60)} -100)`}><circle r={16} fill="#e8b996" stroke={OL} strokeWidth={3} /><path d="M-22 -10 C-22 -30 22 -30 22 -10 Z" fill="#4a5058" stroke={OL} strokeWidth={3} />{R(-18, 14, 36, 30, '#4a5058', 3)}</g>
+      <path d={`M${x} -100 L${x + (i ? -1 : 1) * (700 + 200 * Math.sin(f / 40 + i * 2))} 900 L${x + (i ? -1 : 1) * (380 + 200 * Math.sin(f / 40 + i * 2))} 900 Z`} fill="#fff8d8" opacity={0.18} />
+      <circle cx={x} cy={-100} r={18} fill="#fff8d0" stroke={OL} strokeWidth={3} />
+    </g>)}
+    {/* gerbang utama */}
+    {R(620, 380, 680, 520, '#8a8070', 6)}{R(660, 420, 600, 480, '#5a5048', 6)}{Array.from({length: 9}).map((_, i) => Ln(`M${700 + i * 62} 440 L${700 + i * 62} 900`, '#2a2a30', 10))}{Ln('M660 560 L1260 560 M660 720 L1260 720', '#2a2a30', 8)}
+    {R(560, 310, 800, 80, '#e8e0d0', 4)}<text x={960} y={366} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={44} fill="#2a2024">{name}</text>
+    {/* tiang bendera */}
+    {R(1500, -60, 12, 360, '#c8c0b0', 3)}<g transform={`translate(1512 -50) skewY(${Math.sin(f / 8) * 4})`}>{Array.from({length: 7}).map((_, k) => R(0, k * 14, 170, 14, k % 2 ? '#f4f0e8' : '#b8283a', 0))}{R(0, 0, 74, 56, '#2a3a6a', 0)}</g>
     {R(-700, 900, 3320, 900, '#6a645a', 0)}
-    {Array.from({length: 60}).map((_, i) => Ln(`M${-700 + i * 56} 270 l20 -30`, '#4a4a52', 3))}
+    {P('M700 900 L1220 900 L1700 1800 L220 1800 Z', '#7a746a', 0)}{Ln('M960 920 L960 1800', 'rgba(255,255,255,0.25)', 8)}
+    {[[-300, 900], [2200, 900]].map(([x, y], i) => <g key={'tr' + i}>{Ln(`M${x} ${y} L${x} ${y - 300} M${x} ${y - 200} L${x - 80} ${y - 300} M${x} ${y - 160} L${x + 90} ${y - 280} M${x - 40} ${y - 260} L${x - 90} ${y - 330}`, '#3a2a24', 10)}</g>)}
   </g>
 );
 const Alcatraz: React.FC<{uid: string; f?: number; near?: boolean}> = ({uid, f = 0, near}) => (
   <g>
     <defs><LG id={uid + 's'} c={['#6a7a8a', '#c8ccd0']} /></defs>
     {BIG(`url(#${uid}s)`)}
-    {!near ? <Skyline far y={600} c="#8a96a4" seed={uid + 'k'} lit={0} /> : null}
+    {!near ? <g opacity={0.28}><Skyline far y={600} c="#8a96a4" seed={uid + 'k'} lit={0} /></g> : null}
+    {!near ? P('M-700 600 C-300 480 100 520 400 600 Z', '#7a8890', 0) : null}
     {R(-700, 600, 3320, 1300, '#3a5a6a', 0)}
     {Array.from({length: 16}).map((_, i) => Ln(`M${-600 + i * 240 + (f * 1.5) % 240} ${660 + (i % 4) * 70} l90 0`, 'rgba(255,255,255,0.3)', 5))}
     <g transform={near ? 'translate(960 760) scale(1.8)' : 'translate(1100 640) scale(0.9)'}>
-      {P('M-520 0 C-460 -120 -300 -170 -100 -180 C140 -190 380 -140 520 0 Z', '#6a6050')}
-      {R(-300, -330, 600, 160, '#d8d0c0', 4)}{Array.from({length: 4}).map((_, r) => Array.from({length: 12}).map((__, c) => R(-280 + c * 48, -315 + r * 36, 20, 20, '#5a5a62', 0)))}
-      {R(260, -460, 50, 280, '#e8e0d0', 4)}{R(245, -490, 80, 40, '#c8c0b0', 4)}
-      {R(-420, -200, 160, 60, '#c8c0b0', 3)}
+      {/* tebing batu */}
+      {P('M-560 0 C-520 -60 -480 -110 -420 -130 L-380 -170 C-300 -190 -200 -200 -100 -205 C100 -210 300 -190 400 -150 L460 -100 C500 -70 540 -30 560 0 Z', '#7a6e5a')}
+      {P('M-420 -130 L-380 -60 L-300 -90 L-240 -30 L-160 -80 L-80 -20 L0 -70 L100 -10 L200 -60 L300 -20 L400 -80 L460 -100 L560 0 L-560 0 Z', '#5e5444', 0)}
+      {Ln('M-380 -60 L-360 0 M-160 -80 L-150 0 M100 -10 L110 0 M300 -20 L320 0', '#4a4236', 3)}
+      {/* gedung sel panjang */}
+      {R(-320, -330, 640, 140, '#e0d8c8', 4)}{R(-330, -342, 660, 16, '#c8c0b0', 3)}
+      {Array.from({length: 3}).map((_, r) => Array.from({length: 14}).map((__, c) => R(-300 + c * 44, -318 + r * 40, 18, 26, '#4a4a52', 0)))}
+      {R(-260, -390, 200, 60, '#d8d0c0', 4)}{R(60, -380, 160, 50, '#d8d0c0', 4)}
+      {/* menara air berkaki */}
+      {Ln('M-470 -200 L-450 -330 M-390 -200 L-410 -330 M-470 -260 L-390 -260', '#8a8478', 5)}{R(-480, -400, 100, 70, '#c8c0b0', 4, 6)}{P('M-486 -400 L-430 -430 L-374 -400 Z', '#a8a090')}
+      {/* mercusuar */}
+      {P('M250 -200 L262 -480 L302 -480 L314 -200 Z', '#f0ece4')}{R(250, -500, 64, 24, '#5a5a62', 3)}{R(258, -548, 48, 48, '#fff4c0', 3)}{P('M252 -548 L282 -580 L312 -548 Z', '#5a5a62')}
+      <path d={`M282 -526 L${282 + 900 * Math.cos(f / 20)} ${-526 - 80} L${282 + 900 * Math.cos(f / 20)} ${-526 + 80} Z`} fill="#fff4c0" opacity={0.16} />
+      {/* dermaga + gedung dermaga */}
+      {R(-520, -90, 260, 70, '#c8c0b0', 4)}<text x={-390} y={-46} textAnchor="middle" fontFamily="Playfair Display" fontWeight={700} fontSize={22} fill="#3a3a42">U.S. PENITENTIARY</text>
+      {R(-640, -20, 240, 14, '#6a5a44', 3)}
     </g>
-    {Array.from({length: 5}).map((_, i) => <ellipse key={i} cx={(-400 + i * 700 + f * 2) % 3000 - 500} cy={560 + i * 40} rx={600} ry={60} fill="#e8ecf0" opacity={0.3} />)}
+    {Array.from({length: 5}).map((_, i) => <ellipse key={i} cx={(-400 + i * 700 + f * 2) % 3000 - 500} cy={560 + i * 40} rx={600} ry={60} fill="#e8ecf0" opacity={0.35} />)}
+    {[[300, 700], [1700, 760]].map(([x, y], i) => <g key={'gl' + i} transform={`translate(${x + Math.sin(f / 30 + i) * 40} ${y})`}><path d="M-30 0 Q-15 -14 0 0 Q15 -14 30 0" fill="none" stroke="#f4f4f4" strokeWidth={4} /></g>)}
   </g>
 );
 const CellBlock: React.FC<{uid: string}> = ({uid}) => (
@@ -88,7 +120,7 @@ const Theater: React.FC<{uid: string; f?: number}> = ({uid, f = 0}) => (
 // ---------- BAB X ----------
 const C10: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="X" title="Number 85" />;
 const P01: React.FC<SP> = ({f, d}) => (
-  <Sc cam={drift(f, d, {x: 960, y: 480, z: 1.08}, {x: 960, y: 540, z: 1.0})} bg={<PrisonExt uid="p1p" name="U.S. PENITENTIARY" />}>
+  <Sc cam={drift(f, d, {x: 960, y: 480, z: 1.08}, {x: 960, y: 540, z: 1.0})} bg={<PrisonExt uid="p1p" name="U.S. PENITENTIARY" f={f} />}>
     <LocTag f={f} text="ATLANTA" sub="1932" at={6} />
   </Sc>
 );
@@ -295,7 +327,7 @@ const P26: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 const P27: React.FC<SP> = ({f, d}) => (
-  <Sc cam={drift(f, d, {x: 960, y: 520, z: 1.06}, {x: 960, y: 540, z: 1.0})} bg={<PrisonExt uid="p27p" name="RELEASE · NOV 16, 1939" />}>
+  <Sc cam={drift(f, d, {x: 960, y: 520, z: 1.06}, {x: 960, y: 540, z: 1.0})} bg={<PrisonExt uid="p27p" name="RELEASE · NOV 16, 1939" f={f} />}>
     <LocTag f={f} text="NOVEMBER 1939" sub="RELEASED" at={6} />
   </Sc>
 );
