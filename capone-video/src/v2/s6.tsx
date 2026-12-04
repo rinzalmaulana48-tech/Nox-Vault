@@ -167,8 +167,8 @@ const P10: React.FC<SP> = ({f, d}) => {
 const P11: React.FC<SP> = ({f, d}) => {
   const t = pr(f, 4, 12, (x) => x * x);
   return (
-    <Sc cam={push(f, d, 1.06, 1.1, 960, 540)} base="#3a3e44" bg={<Cell uid="p11c" />} blur={4} shake={f >= 12 && f < 18 ? 12 : 0}
-      mid={<g transform={`translate(${lerp(-1500, 0, t)} 0)`}><Bars x={-700} y={-200} w={3320} h={1600} n={26} /></g>} />
+    <Sc cam={{...push(f, d, 1.06, 1.1, 960, 540), y: 540 + (f >= 12 ? 16 * Math.exp(-(f - 12) / 3) * Math.sin((f - 12) * 0.8) : 0)}} base="#3a3e44" bg={<Cell uid="p11c" />} blur={4}
+      mid={<g transform={`translate(${lerp(-1500, 0, t)} 0)`} style={{filter: `blur(${Math.min(36, 1500 * (t - pr(f - 1, 4, 12, (x) => x * x)) / 7)}px)`}}><Bars x={-700} y={-200} w={3320} h={1600} n={26} /></g>} />
   );
 };
 const P12: React.FC<SP> = ({f, d}) => (
