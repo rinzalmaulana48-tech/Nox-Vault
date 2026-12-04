@@ -2,7 +2,8 @@
 import numpy as np, sys
 from scipy.io import wavfile
 from scipy import signal
-sr, vo = wavfile.read('audio/vo_only.wav'); _, bed = wavfile.read('audio/bed.wav')
+D = (sys.argv[1] if len(sys.argv) > 1 else 'audio').rstrip('/') + '/'
+sr, vo = wavfile.read(D + 'vo_only.wav'); _, bed = wavfile.read(D + 'bed.wav')
 vo = vo.astype(float) / 32768; bed = bed.astype(float) / 32768
 sos = signal.butter(4, [300, 4000], 'bandpass', fs=sr, output='sos')
 v = signal.sosfilt(sos, vo); b = signal.sosfilt(sos, bed)
