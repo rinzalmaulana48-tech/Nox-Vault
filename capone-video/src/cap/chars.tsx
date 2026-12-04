@@ -367,7 +367,8 @@ const HatG: React.FC<{hat: Hat; c: string; cs: string; band: string; cx: number;
 // ================= BADAN (rig) =================
 export type Hand = 'relax' | 'fist' | 'point' | 'open' | 'cigar' | 'hold' | 'none';
 export type Pose = {armL?: number; armR?: number; elbL?: number; elbR?: number; handL?: Hand; handR?: Hand; foreFrontL?: boolean; foreFrontR?: boolean;
-  legL?: number; legR?: number; head?: number; bob?: number; propL?: React.ReactNode; propR?: React.ReactNode; sit?: boolean};
+  legL?: number; legR?: number; head?: number; bob?: number; propL?: React.ReactNode; propR?: React.ReactNode; sit?: boolean;
+  pbL?: boolean; pbR?: boolean; under?: React.ReactNode; over?: React.ReactNode; breathe?: number};
 export type Outfit = {
   top: 'suit' | 'vest' | 'shirt' | 'robe' | 'dress' | 'uniform' | 'judge' | 'sweater';
   c1: string; c1s: string; stripe?: string | null; shirt?: string; shirtS?: string; tie?: string | null; tieS?: string; pants?: string; pantsS?: string; pstripe?: string | null;
@@ -430,16 +431,18 @@ const Cel: React.FC<{id: string; d: string; c: string; s: string; dx?: number; d
 const stripes = (x0: number, x1: number, y0: number, y1: number, c: string, step = 24, slope = 0) =>
   Array.from({length: Math.ceil((x1 - x0) / step)}).map((_, i) => <path key={i} d={`M${x0 + i * step} ${y0} L${x0 + i * step + slope} ${y1}`} stroke={c} strokeWidth={2.2} opacity={0.85} />);
 
-const HandG: React.FC<{t: Hand; uid: string; flip: boolean; skin: string; skinS: string; ring?: boolean; prop?: React.ReactNode}> = ({t, uid, flip, skin, skinS, ring, prop}) => {
+const HandG: React.FC<{t: Hand; uid: string; flip: boolean; skin: string; skinS: string; ring?: boolean; prop?: React.ReactNode; behind?: boolean}> = ({t, uid, flip, skin, skinS, ring, prop, behind}) => {
   const dx = flip ? 10 : -10;
   if (t === 'none') return null;
   if (t === 'point' || t === 'fist' || t === 'hold') return (
     <g>
+      {t === 'hold' && prop && behind ? prop : null}
       {t === 'point' ? <Cel id={uid + 'ix'} d={ARM.index} c={skin} s={skinS} dx={dx * 0.6} dy={0} w={FINE * 1.3} /> : null}
       <Cel id={uid + 'fs'} d={ARM.fist} c={skin} s={skinS} dx={dx} dy={-4} w={FINE * 1.3} />
       {ln('M-24 58 C-8 64 10 64 26 58', OL, FINE * 0.8)}
       <Cel id={uid + 'th'} d={ARM.thumb} c={skin} s={skinS} dx={dx * 0.5} dy={-2} w={FINE * 1.3} />
-      {t === 'hold' && prop ? prop : null}
+      {t === 'hold' && prop && !behind ? prop : null}
+      {t === 'hold' && ring ? <g><rect x={-38} y={52} width={14} height={9} rx={3} fill="#e0b04a" stroke={OL} strokeWidth={2} /><path d="M-31 40 L-25 48 L-31 56 L-37 48 Z" fill="#f4fbff" stroke={OL} strokeWidth={1.8} /></g> : null}
     </g>
   );
   if (t === 'open') return (
@@ -466,7 +469,7 @@ const HandG: React.FC<{t: Hand; uid: string; flip: boolean; skin: string; skinS:
   );
 };
 
-const ArmG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; e: number; hand: Hand; front?: boolean; uid: string; skin: string; skinS: string; prop?: React.ReactNode}> = ({side, o, a, e, hand, front, uid, skin, skinS, prop}) => {
+const ArmG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; e: number; hand: Hand; front?: boolean; uid: string; skin: string; skinS: string; prop?: React.ReactNode; behind?: boolean}> = ({side, o, a, e, hand, front, uid, skin, skinS, prop, behind}) => {
   const flip = side === 'R';
   const [px, py] = SHP[side];
   const c = o.sleeve || o.c1, cs = o.sleeveS || o.c1s;
@@ -478,7 +481,7 @@ const ArmG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; e: number; hand: Ha
         {o.stripe ? stripes(-60, 60, -30, 240, o.stripe) : null}
       </Cel>
       {cuffC ? <Cel id={uid + 'cf'} d={ARM.cuff} c={cuffC} s={o.shirtS || '#cfc8ba'} dx={flip ? 8 : -8} dy={0} w={FINE} /> : null}
-      <g transform="translate(0 244)"><HandG t={hand} uid={uid} flip={flip} skin={skin} skinS={skinS} ring={o.ring && side === 'R'} prop={prop} /></g>
+      <g transform="translate(0 244)"><HandG t={hand} uid={uid} flip={flip} skin={skin} skinS={skinS} ring={o.ring && side === 'R'} prop={prop} behind={behind} /></g>
     </g>
   );
   return (
@@ -700,9 +703,10 @@ const Apron: React.FC<{c: string; uid: string; y0?: number}> = ({c, uid, y0 = 56
 export type FigP = {
   f?: number; uid: string; x: number; y: number; h: number; outfit: Outfit; pose?: Pose; head: React.ReactNode; hs?: number; bw?: number; flip?: boolean;
   skin?: string; skinS?: string; neckSkin?: string; shadow?: boolean; opacity?: number; tilt?: number; neckW?: number; neckX?: number; back?: boolean;
+  only?: 'arms' | 'body';
 };
 // (x,y) = titik tengah kaki di lantai; h = tinggi badan di layar (kepala sampai kaki)
-export const Figure: React.FC<FigP> = ({f = 0, uid, x, y, h, outfit: o, pose = {}, head, hs = 1, bw = 1, flip = false, skin = S.skin, skinS = S.skin_sh, shadow = true, opacity = 1, tilt = 0, neckW = 1, neckX = 337, back = false}) => {
+export const Figure: React.FC<FigP> = ({f = 0, uid, x, y, h, outfit: o, pose = {}, head, hs = 1, bw = 1, flip = false, skin = S.skin, skinS = S.skin_sh, shadow = true, opacity = 1, tilt = 0, neckW = 1, neckX = 337, back = false, only}) => {
   const k = h / 1736;
   const {armL = 4, armR = 4, elbL = -6, elbR = -6, handL = 'relax', handR = 'relax', legL = 0, legR = 0, head: ht = 0, bob = 0} = pose;
   const HX = FBN.HX, HY = FBN.HY, HS = FBN.HS * hs;
@@ -717,22 +721,32 @@ export const Figure: React.FC<FigP> = ({f = 0, uid, x, y, h, outfit: o, pose = {
   const sit = !!pose.sit, SD = sit ? 330 : 0;
   const arms = (
     <>
-      <ArmG side="L" o={o} a={armL} e={elbL} hand={handL} front={pose.foreFrontL} uid={uid + 'aL'} skin={skin} skinS={skinS} prop={pose.propL} />
-      <ArmG side="R" o={o} a={armR} e={elbR} hand={handR} front={pose.foreFrontR} uid={uid + 'aR'} skin={skin} skinS={skinS} prop={pose.propR} />
+      <ArmG side="L" o={o} a={armL} e={elbL} hand={handL} front={pose.foreFrontL} uid={uid + 'aL'} skin={skin} skinS={skinS} prop={pose.propL} behind={pose.pbL} />
+      <ArmG side="R" o={o} a={armR} e={elbR} hand={handR} front={pose.foreFrontR} uid={uid + 'aR'} skin={skin} skinS={skinS} prop={pose.propR} behind={pose.pbR} />
     </>
   );
+  // napas: dada naik-turun halus (selalu hidup walau pose diam)
+  const br = (pose.breathe ?? 1) * Math.sin((f + (uid.length * 7) % 40) / 22);
+  const T = `translate(${x} ${y}) scale(${flip ? -k : k} ${k}) translate(-507 ${-1736 + bob}) rotate(${tilt} 507 1736)`;
+  if (only === 'arms') return (
+    <g transform={T} opacity={opacity}>
+      <g transform={`translate(507 0) scale(${bw} 1) translate(-507 0)`}><g transform={`translate(0 ${SD + br * 2})`}>{arms}{pose.over}</g></g>
+    </g>
+  );
   return (
-    <g transform={`translate(${x} ${y}) scale(${flip ? -k : k} ${k}) translate(-507 ${-1736 + bob}) rotate(${tilt} 507 1736)`} opacity={opacity}>
+    <g transform={T} opacity={opacity}>
       {shadow ? <ellipse cx={507} cy={1722 - bob} rx={300} ry={30} fill="#0c0610" opacity={0.35} /> : null}
       <g transform={`translate(507 0) scale(${bw} 1) translate(-507 0)`}>
         {sit ? <SitLegs o={o} uid={uid + 'sl'} back={back} /> : skirt ? <LegsSkirt o={o} uid={uid} a={legL} /> : o.top !== 'judge' ? <><LegG side="L" o={o} a={legL} uid={uid + 'l'} /><LegG side="R" o={o} a={legR} uid={uid + 'r'} /></> : null}
-        <g transform={`translate(0 ${SD})`}>
+        <g transform={`translate(0 ${SD + br * 2})`}>
           {back ? arms : null}
-          <TorsoG o={o} uid={uid + 't'} neck={neck} back={back} />
-          {!back ? arms : null}
+          <g transform={`translate(507 ${1000}) scale(${1 + br * 0.006} ${1 + br * 0.004}) translate(-507 -1000)`}><TorsoG o={o} uid={uid + 't'} neck={neck} back={back} /></g>
+          {pose.under}
+          {!back && only !== 'body' ? arms : null}
+          {only !== 'body' ? pose.over : null}
         </g>
       </g>
-      <g transform={`translate(0 ${SD}) rotate(${ht} 507 340) translate(${hx} ${hy}) scale(${HS})`}>{head}</g>
+      <g transform={`translate(0 ${SD + br * 2.6}) rotate(${ht} 507 340) translate(${hx} ${hy}) scale(${HS})`}>{head}</g>
     </g>
   );
 };
@@ -797,10 +811,10 @@ export {HandG};
 // ---------- pintasan karakter ----------
 export type CapEra = 'kid' | 'teen' | 'young' | 'boss' | 'silk' | 'prisonAtl' | 'prisonAlc' | 'old' | 'brown' | 'groom';
 export const Capone: React.FC<{f: number; x: number; y: number; h: number; era?: CapEra; pose?: Pose; uid?: string; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number;
-  hat?: boolean; cigar?: boolean; scars?: boolean; flip?: boolean; bandage?: boolean; seed?: number; tilt?: number; opacity?: number; shadow?: boolean; back?: boolean; smoke?: boolean}> = (p) => {
+  hat?: boolean; cigar?: boolean; scars?: boolean; flip?: boolean; bandage?: boolean; seed?: number; tilt?: number; opacity?: number; shadow?: boolean; back?: boolean; smoke?: boolean; only?: 'arms' | 'body'}> = (p) => {
   const {f, era = 'boss', uid = 'cap', seed = 1} = p;
   if (era === 'kid') {
-    return <Figure f={f} uid={uid} x={p.x} y={p.y} h={p.h} outfit={OUT.kid} pose={p.pose} hs={1.55} bw={0.86} neckW={0.6} neckX={322} flip={p.flip} tilt={p.tilt} opacity={p.opacity} shadow={p.shadow} back={p.back}
+    return <Figure f={f} uid={uid} x={p.x} y={p.y} h={p.h} outfit={OUT.kid} pose={p.pose} hs={1.55} bw={0.86} neckW={0.6} neckX={322} flip={p.flip} tilt={p.tilt} opacity={p.opacity} shadow={p.shadow} back={p.back} only={p.only}
       head={p.back ? <BackHead uid={uid + 'bh'} hairC={S.hair} w={180} chin={540} hair="curly" /> : <Face f={f} uid={uid + 'f'} seed={seed} mouth={p.mouth} brow={p.brow} eyes={p.eyes} look={p.look} hair="kid" hairC={S.hair} w={180} jaw={136} chin={540} eye="round" nose={0.7} skin={S.skin} skinSh={S.skin_sh} browW={12} hat={p.hat ? 'newsboy' : 'none'} hatC="#5a4a3e" />} />;
   }
   const outfit = era === 'teen' ? OUT.teen : era === 'young' ? OUT.young : era === 'silk' ? OUT.silk : era === 'prisonAtl' ? OUT.prisonAtl : era === 'prisonAlc' ? OUT.prisonAlc : era === 'old' ? OUT.robe : era === 'brown' || era === 'groom' ? OUT.brown : OUT.boss;
@@ -809,7 +823,7 @@ export const Capone: React.FC<{f: number; x: number; y: number; h: number; era?:
   const cigarDefault = era === 'boss' || era === 'silk';
   const scarDefault = !(era === 'teen');
   return (
-    <Figure f={f} uid={uid} x={p.x} y={p.y} h={p.h} outfit={outfit} pose={p.pose} flip={p.flip} tilt={p.tilt} opacity={p.opacity} shadow={p.shadow} back={p.back}
+    <Figure f={f} uid={uid} x={p.x} y={p.y} h={p.h} outfit={outfit} pose={p.pose} flip={p.flip} tilt={p.tilt} opacity={p.opacity} shadow={p.shadow} back={p.back} only={p.only}
       skin={age === 'old' ? '#dfb49a' : undefined} skinS={age === 'old' ? '#bd927a' : undefined} bw={era === 'teen' ? 0.86 : era === 'old' ? 0.92 : 1}
       head={p.back ? <BackHead uid={uid + 'bh'} capone={p.hat ?? hatDefault} hairC={age === 'old' ? '#9d9894' : S.hair} skin={age === 'old' ? '#dfb49a' : S.skin} skinSh={age === 'old' ? '#bd927a' : S.skin_sh} w={186} chin={570} top={52} hatC={era === 'brown' ? '#4a3a30' : S.hat} /> : <CaponeHead smoke={p.smoke} f={f} uid={uid + 'h'} seed={seed} age={age} mouth={p.mouth} brow={p.brow} eyes={p.eyes} look={p.look} bandage={p.bandage}
         hat={p.hat ?? hatDefault} cigar={p.cigar ?? cigarDefault} scars={p.scars ?? scarDefault} hatColor={era === 'brown' ? '#4a3a30' : undefined} hatSh={era === 'brown' ? '#34281f' : undefined} />} />
@@ -817,9 +831,9 @@ export const Capone: React.FC<{f: number; x: number; y: number; h: number; era?:
 };
 
 // pemeran pendukung siap pakai
-type CastP = {f: number; x: number; y: number; h: number; pose?: Pose; uid: string; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number; flip?: boolean; seed?: number; tilt?: number; opacity?: number; outfit?: Outfit; face?: Partial<FaceP>; hs?: number; bw?: number; shadow?: boolean; back?: boolean};
+type CastP = {f: number; x: number; y: number; h: number; pose?: Pose; uid: string; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number; flip?: boolean; seed?: number; tilt?: number; opacity?: number; outfit?: Outfit; face?: Partial<FaceP>; hs?: number; bw?: number; shadow?: boolean; back?: boolean; only?: 'arms' | 'body'};
 const mk = (defOut: Outfit, defFace: Partial<FaceP>, defHs = 1, defBw = 1) => (p: CastP) => (
-  <Figure f={p.f} uid={p.uid} x={p.x} y={p.y} h={p.h} outfit={p.outfit || defOut} pose={p.pose} flip={p.flip} tilt={p.tilt} opacity={p.opacity} hs={p.hs ?? defHs} bw={p.bw ?? defBw} shadow={p.shadow} neckW={0.6} neckX={322} back={p.back}
+  <Figure f={p.f} uid={p.uid} x={p.x} y={p.y} h={p.h} outfit={p.outfit || defOut} pose={p.pose} flip={p.flip} tilt={p.tilt} opacity={p.opacity} hs={p.hs ?? defHs} bw={p.bw ?? defBw} shadow={p.shadow} neckW={0.6} neckX={322} back={p.back} only={p.only}
     skin={(p.face?.skin || defFace.skin) as string | undefined} skinS={(p.face?.skinSh || defFace.skinSh) as string | undefined}
     head={p.back ? (() => { const F = {...defFace, ...p.face}; return <BackHead uid={p.uid + 'bh'} hairC={(F.hairC as string) || '#2e2224'} skin={(F.skin as string) || '#e8b996'} skinSh={(F.skinSh as string) || '#c9957a'} hat={(F.hat as Hat) || 'none'} hatC={(F.hatC as string) || '#5a5560'} band={F.band as string | undefined} w={(F.w as number) || 168} chin={(F.chin as number) || 556} hair={F.hair as FaceP['hair']} />; })() : <Face f={p.f} uid={p.uid + 'f'} seed={p.seed} mouth={p.mouth} brow={p.brow} eyes={p.eyes} look={p.look} {...defFace} {...p.face} />} />
 );

@@ -8,6 +8,7 @@ import {up} from '../cap/shots1';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, CREAM, RED, OL, FONT} from './core';
 import {CityNight, Street, Office, BigDesk, Garage, Cell, Treasury, Mansion, QuietRoom, Armchair, HangLamp, Seat, Pool} from './loc';
 import {Flat, Barbershop, Classroom, SchoolDesk, GarageExt} from './loc2';
+import {toBody, reach, inHand, Scissors, Comb, Fabric, Singer, Pen, Receiver, EnvelopeH, PressCam, FlashGun} from './hands';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, R, P, Ln, pr, eo, lerp, clamp} from './tpl';
 
 const T = (s: number) => Math.round(s * 30);
@@ -219,31 +220,82 @@ const B07: React.FC<SP> = ({f, d, a}) => (
   </Sc>
 );
 const B08: React.FC<SP> = ({f, d, a}) => {
-  const cut = Math.sin(f / 3) * 14;
+  const snip = 0.5 + 0.5 * Math.sin(f * 1.3);
+  const fall = (n: number, x0: number, y0: number, sp: number) => Array.from({length: n}).map((_, i) => {
+    const t = ((f * sp + i * 37) % 120) / 120;
+    return <path key={i} d={`M${x0 + ((i * 53) % 90) - 45 + Math.sin(t * 9 + i) * 14} ${y0 + t * 420} l${6 + (i % 3) * 3} ${4 + (i % 2) * 5}`} stroke="#2e2224" strokeWidth={3} opacity={1 - t} />;
+  });
+  if (f < 42) {
+    // ayah berdiri di belakang kursi, gunting & sisir benar-benar di rambut pelanggan
+    const fa = {x: 1070, y: 1480, h: 1400};
+    const head = (X: number, Y: number) => toBody(fa, X, Y);
+    const [sx, sy] = head(740 + Math.sin(f / 4) * 14, 470);
+    const [cx, cy] = head(930, 540 + Math.sin(f / 3) * 16);
+    const pose = {...reach('L', sx, sy, {bw: 0.92, bend: 'in', prop: <Scissors o={snip} s={0.9} />, r: -150}), ...reach('R', cx, cy, {bw: 0.92, prop: <Comb s={0.9} />, r: 90})};
+    return (
+      <Sc cam={push(f, d, 1.0, 1.06, 900, 560)} bg={<Barbershop uid="b8b" f={f} />} blur={4}
+        mid={<>
+          <Father f={f} uid="b8f" {...fa} mouth="smile" look={-0.6} pose={pose} only="body" />
+          <BarberChair x={810} y={1430} s={2.0} />
+          <Worker f={f} uid="b8w" x={810} y={1520} h={1300} mouth="neutral" eyes="closed" face={{hat: 'none'}} pose={{sit: true, armL: 2, armR: 2}} />
+          <path d="M690 700 C620 780 580 1000 590 1190 L1030 1190 C1040 1000 1000 780 930 700 C880 670 740 670 690 700 Z" fill="#f4f2ee" stroke={OL} strokeWidth={5} />
+          {Ln('M690 680 C680 820 680 960 690 1080 M930 680 C940 820 940 960 930 1080', '#d8d4cc', 4)}
+          {fall(10, 800, 560, 2.2)}
+          <Father f={f} uid="b8f" {...fa} pose={pose} only="arms" />
+        </>}>
+        <Arrow f={f} at={a(63.3)} name="GABRIELE" x={1640} y={170} tx={1220} ty={330} />
+      </Sc>
+    );
+  }
+  // insert: gunting memotong rambut, potongan rambut berjatuhan
+  const g = f - 42;
   return (
-    <Sc cam={push(f, d, 1.0, 1.06, 980, 560)} bg={<Barbershop uid="b8b" f={f} />} blur={4}
+    <Sc cam={push(g, d - 42, 1.04, 1.1, 960, 540)} base="#3a2a22" bg={<Barbershop uid="b8i" f={f} />} blur={9}
       mid={<>
-        <Father f={f} uid="b8f" {...MED(1250, 1.0)} mouth="smile" pose={{armL: 40 + cut, elbL: -60, handL: 'hold', armR: 30, elbR: -50, handR: 'hold'}} />
-        <BarberChair x={760} y={1240} s={1.7} />
-        <Worker f={f} uid="b8w" x={760} y={1300} h={1060} mouth="neutral" eyes="closed" face={{hat: 'none'}} pose={{sit: true}} />
-        {R(560, 820, 400, 400, '#f4f2ee', 4, 40)}
-      </>}>
-      <Arrow f={f} at={a(63.3)} name="GABRIELE" x={1620} y={170} tx={1360} ty={330} />
-    </Sc>
+        <Worker f={f} uid="b8wc" {...CU(900, 1.0)} mouth="neutral" eyes="closed" face={{hat: 'none'}} />
+        {fall(16, 760, 330, 3)}
+        {ARM.father({uid: 'b8ia', x: 430 + Math.sin(g / 5) * 24, y: 300, ang: -110, s: 1.6, hand: 'hold', prop: <g transform="translate(0 48) rotate(110) rotate(160)"><Scissors o={snip} s={1.5} /></g>})}
+        {ARM.father({uid: 'b8ib', x: 1290, y: 210 + Math.sin(g / 4) * 14, ang: 120, s: 1.6, hand: 'hold', prop: <g transform="translate(0 48) rotate(-120) scale(-1 1)"><Comb s={1.5} /></g>})}
+      </>} />
   );
 };
-const B09: React.FC<SP> = ({f, d, a}) => (
-  <Sc cam={push(f, d, 1.0, 1.06, 960, 560)} bg={<Flat uid="b9f" night f={f} />} blur={3}
-    mid={<>
-      <Seat x={900} y={1180} h={1100} w={420} />
-      <Mother f={f} uid="b9m" x={900} y={1180} h={1100} mouth="neutral" eyes="half" pose={{sit: true, armL: 34, elbL: -70, armR: 34, elbR: -70, handL: 'open', handR: 'open'}} />
-      {R(420, 840, 1000, 40, '#6a4026', 4)}{R(440, 880, 960, 400, '#4a2c1a', 4)}
-      <SewingMachine x={1330} y={840} s={1.5} f={f} />
-      {R(640, 800, 300, 50, '#c86a6a', 3, 6)}
-    </>}>
-    <Arrow f={f} at={a(65.8)} name="TERESA" x={420} y={190} tx={830} ty={330} />
-  </Sc>
-);
+const B09: React.FC<SP> = ({f, d, a}) => {
+  // ibu duduk di balik mesin jahit; kedua tangan mendorong kain ke bawah jarum
+  if (f < 62) {
+    const mo = {x: 960, y: 1200, h: 1150};
+    const pu = Math.sin(f / 6) * 8;
+    const [lx, ly] = toBody(mo, 880 + pu, 800, true);
+    const [rx, ry] = toBody(mo, 1046 + pu, 796, true);
+    const pose = {sit: true, ...reach('L', lx, ly, {bw: 0.86, hand: 'relax'}), ...reach('R', rx, ry, {bw: 0.86, hand: 'relax'})};
+    const M = 'translate(960 830) scale(0.82)';
+    return (
+      <Sc cam={push2(f, d)} bg={<Flat uid="b9f" night f={f} />} blur={3}
+        mid={<>
+          <Seat x={960} y={1200} h={1150} w={420} />
+          <Mother f={f} uid="b9m" {...mo} mouth="neutral" eyes="half" look={0.1} pose={pose} only="body" />
+          {R(300, 850, 1320, 44, '#7a4a2c', 4)}{R(320, 894, 1280, 420, '#5a3420', 4)}
+          <g transform={M}><Singer f={f} part="bed"><g transform="translate(0 -18) scale(1 0.32)"><Fabric f={f} w={520} c="#b85a5a" /></g></Singer></g>
+          <Mother f={f} uid="b9m" {...mo} pose={pose} only="arms" />
+          <g transform={M}><Singer f={f} part="top" /></g>
+        </>}>
+        <Arrow f={f} at={a(65.8)} name="TERESA" x={420} y={190} tx={880} ty={300} />
+      </Sc>
+    );
+  }
+  // insert: jarum naik-turun, kain bergerak, kedua tangan menuntun kain
+  const g = f - 62;
+  return (
+    <Sc cam={push(g, d - 62, 1.02, 1.08, 960, 560)} base="#2a1a14"
+      bg={<Flat uid="b9fi" night f={f} />} blur={8}
+      mid={<>
+        <g transform="translate(760 930) scale(1.8)"><Singer f={f * 1.4} part="bed"><g transform="translate(0 -18) scale(1 0.4)"><Fabric f={f * 1.4} w={760} c="#b85a5a" /></g></Singer></g>
+        {ARM.mother({uid: 'b9ia', x: 560 + Math.sin(g / 6) * 12, y: 930, ang: 170, s: 1.25, hand: 'open'})}
+        {ARM.mother({uid: 'b9ib', x: 960 + Math.sin(g / 6) * 12, y: 934, ang: -170, s: 1.25, hand: 'open', flip: true})}
+        <g transform="translate(760 930) scale(1.8)"><Singer f={f * 1.4} part="top" /></g>
+      </>} />
+  );
+};
+const push2 = (f: number, d: number) => push(f, d, 1.0, 1.06, 960, 560);
 const B10: React.FC<SP> = ({f, d}) => {
   const n = Math.min(5, Math.floor(f / 8));
   return (
@@ -302,10 +354,18 @@ const B15: React.FC<SP> = ({f, d}) => (
 );
 const B16: React.FC<SP> = ({f, d, a}) => {
   const hit = a(80.9);
+  // Capone remaja menarik tinju lalu memukul; guru terhuyung kaget
+  const te = {x: 640 - (f > hit ? 60 * pr(f, hit, hit + 8, eo) : 0), y: 180 + 1500, h: 1500};
+  const cp = {x: 1330, y: 180 + 1500, h: 1500, flip: true};
+  const k = f < hit - 3 ? pr(f, 0, hit - 3, eo) : 1;
+  const [fx, fy] = f < hit - 3 ? toBody(cp, lerp(1200, 1150, k), lerp(560, 430, k)) : toBody(cp, lerp(1150, 620, pr(f, hit - 3, hit, eo)), lerp(430, 370, pr(f, hit - 3, hit, eo)));
+  const pose = {...reach('R', fx, fy, {bend: 'in', hand: 'fist'}), armL: 14, elbL: -30};
   return (
-    <Sc cam={push(f, d, 1.0, 1.05, 1080, 540)} bg={<Classroom uid="b16c" />} blur={5} shake={f >= hit && f < hit + 8 ? 18 : 0}
-      mid={<Teacher f={f} uid="b16t" {...MED(1300, 1.0)} mouth={f > hit ? 'open' : 'talk'} brow={f > hit ? 'up' : 'angry'} eyes={f > hit ? 'wide' : 'auto'} tilt={f > hit ? 8 : 0} />}
-      fg={<Capone f={f} uid="b16k" era="teen" {...MCU(420, 1.25)} back pose={{armR: f > hit - 4 ? 90 : 10, elbR: -10, handR: 'fist'}} />} fgBlur={3}>
+    <Sc cam={push(f, d, 1.0, 1.05, 980, 540)} bg={<Classroom uid="b16c" />} blur={5} shake={f >= hit && f < hit + 8 ? 18 : 0}
+      mid={<>
+        <Teacher f={f} uid="b16t" {...te} mouth={f > hit ? 'o' : 'talk'} brow={f > hit ? 'up' : 'angry'} eyes={f > hit ? 'wide' : 'auto'} tilt={f > hit ? -10 * pr(f, hit, hit + 6, eo) : 0} pose={f > hit ? {armL: 40, elbL: -40, handL: 'open', armR: 30, elbR: -30, handR: 'open'} : {armR: 30, elbR: -90, handR: 'point'}} />
+        <Capone f={f} uid="b16k" era="teen" {...cp} mouth={f > hit ? 'frown' : 'neutral'} brow="angry" pose={pose} />
+      </>}>
       <FlashW f={f} at={[hit]} d={5} o={0.7} />
       {f > hit && f < hit + 14 ? <SpeedLines f={f} o={0.3} /> : null}
     </Sc>

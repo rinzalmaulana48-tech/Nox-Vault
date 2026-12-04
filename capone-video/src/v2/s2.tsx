@@ -5,10 +5,11 @@ import {Capone, Torrio, Galluccio, Sister, Mae, Gangster, Worker, SonnyKid, OUT,
 import {Knife, Clock, Ledger, Crib, Photo, Silhouette, Mirror, Bottle, Envelope} from '../cap/world';
 import {Newspaper} from '../cap/kit';
 import {up} from '../cap/shots1';
+import {toBody, reach, inHand, Watch, Pen, Baby, Receiver} from './hands';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, CREAM, RED, OL, FONT} from './core';
 import {Street, Office, BigDesk, Pool, HangLamp, Seat, CityNight} from './loc';
 import {Bar, CafeTable, Church, Flat} from './loc2';
-import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, lerp, clamp} from './tpl';
+import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const Pistol: React.FC<{x: number; y: number; s?: number; r?: number}> = ({x, y, s = 1, r = 0}) => (
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
@@ -35,13 +36,16 @@ const T02: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 const T03: React.FC<SP> = ({f, d}) => {
-  const t = pr(f, 0, d, eo);
+  const t = pr(f, 0, d * 0.6, eo);
+  // jam saku di genggaman Torrio; rantai masuk ke saku rompi
+  const hx = lerp(1180, 1060, t), hy = lerp(760, 600, t);
   return (
-    <Sc cam={push(f, d, 1.05, 1.12, 960, 560)} base="#2a2420" bg={<Table uid="t3t" c="#3a3438" dark="#2e2a2e" />}
+    <Sc cam={push(f, d, 1.04, 1.1, 960, 560)} base="#26222a"
+      bg={<Torrio f={f} uid="t3b" x={900} y={4200} h={4300} mouth="neutral" pose={{armL: 4, armR: 4}} />} blur={2}
       mid={<>
-        <Clock x={960 + 0} y={560} s={1.1} t={f / 30} />
-        {Ln('M960 400 C1000 300 1200 260 1500 240', '#c8a040', 10)}
-        {ARM.torrio({uid: 't3a', x: lerp(1480, 1340, t), y: 260, ang: 70, s: 1.8, hand: 'hold'})}
+        {R(600, 820, 180, 26, '#1e1c20', 4, 4)}
+        <path d={`M690 830 C700 760 ${hx - 200} ${hy + 180} ${hx - 40} ${hy + 40}`} fill="none" stroke="#d8b860" strokeWidth={9} strokeDasharray="14 7" />
+        {ARM.torrio({uid: 't3a', x: hx + 150, y: hy + 210, ang: 140, s: 1.6, hand: 'hold', prop: inHand(140, <g transform="translate(-60 -40)"><Watch f={f * 4} s={1.0} /></g>)})}
       </>} />
   );
 };
@@ -63,13 +67,15 @@ const T06: React.FC<SP> = ({f, d}) => (
   </Sc>
 );
 const T07: React.FC<SP> = ({f, d, a}) => {
-  const p = pr(f, a(102.6), a(103.4), eo);
+  const p1 = pr(f, 0, a(102.6), eo), p2 = pr(f, a(102.6), a(103.6), io);
+  const gx = lerp(900, 1460, p2);
+  // tangan Torrio menutup pistol lalu mendorongnya menjauh dari tangan Capone muda
   return (
     <Sc cam={push(f, d, 1.0, 1.06, 960, 560)} base="#3a2418" bg={<Table uid="t7t" />}
       mid={<>
-        <Pistol x={lerp(900, 1500, p)} y={lerp(560, 480, p)} s={2.2} r={lerp(0, 40, p)} />
-        {ARM.teen({uid: 't7a', x: lerp(700, 640, p), y: 760, ang: -120, s: 1.8, hand: 'open'})}
-        {ARM.torrio({uid: 't7b', x: lerp(1500, 1100, p), y: 380, ang: 60, s: 1.8, hand: 'open'})}
+        {ARM.teen({uid: 't7a', x: lerp(740, 600, p2), y: 640, ang: -100, s: 1.8, hand: 'open'})}
+        <Pistol x={gx} y={600} s={2.2} r={lerp(0, 14, p2)} />
+        {ARM.torrio({uid: 't7b', x: lerp(1500, gx - 30, p1), y: lerp(240, 470, p1), ang: 20, s: 1.8, hand: 'open'})}
       </>} />
   );
 };
@@ -268,36 +274,56 @@ const M03: React.FC<SP> = ({f, d}) => (
     <Word f={f} at={10} t="DECEMBER 4, 1918" x={960} y={170} s={70} rot={0} />
   </Sc>
 );
-const M04: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.08, 960, 540)} base="#2a2018" bg={<Table uid="m4t" c="#5a4430" dark="#46341f" />}
-    mid={<>
-      <Doc x={940} y={560} w={1000} h={680} r={-2} title="CERTIFICATE OF BIRTH" lines={0} size={50} seed="bc">
-        <Txt x={0} y={-60} t="NAME OF CHILD" s={30} font="Playfair Display" w={700} c="#6a5a48" />
-        <Txt x={0} y={40} t={typeOn('Albert Francis Capone', f, 4, 1.4)} s={84} font="Caveat" w={700} c="#1a2a5a" />
-        {Ln('M-400 60 L400 60', '#8a7a60', 3)}
-      </Doc>
-      {ARM.capone({uid: 'm4a', x: 1350, y: 700, ang: 120, s: 1.6, hand: 'hold'})}
-    </>} />
-);
-const M05: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Flat uid="m5f" />} blur={5}
-    mid={<>
-      <Mae f={f} uid="m5m" {...MED(1340, 0.95)} mouth="smile" look={-0.6} />
-      <Capone f={f} uid="m5c" era="young" {...MED(760, 1.0)} mouth="grin" pose={{armL: 50, elbL: -100, handL: 'open', armR: 50, elbR: -100, handR: 'open'}} />
-      <g transform="translate(760 760)">{P('M-170 -40 C-170 -120 170 -120 170 -40 C170 60 -170 60 -170 -40 Z', '#f0ece4')}<circle cx={100} cy={-70} r={56} fill="#f0c4a4" stroke={OL} strokeWidth={4} />{Ln('M80 -76 Q90 -70 100 -76 M110 -76 Q120 -70 130 -76', OL, 3)}</g>
-    </>}>
-    <Arrow f={f} at={6} name="SONNY" x={1000} y={980} tx={850} ty={720} size={56} />
-  </Sc>
-);
-const M06: React.FC<SP> = ({f, d}) => (
-  <Sc cam={push(f, d, 1.0, 1.1, 960, 560)} base="#2a2018" bg={<Table uid="m6t" c="#e8e0d0" dark="#d8ccb8" cloth="#e8e0d0" />}
-    mid={<>
-      {ARM.capone({uid: 'm6a', x: 1300, y: 560, ang: 100, s: 2.4, hand: 'open'})}
-      <ArmIn uid="m6b" x={760} y={600} ang={-80} s={1.0} hand="fist" sleeve="#f4f0e8" sleeveS="#d8d0c4" cuff={null} skin="#f6cdb0" skinS="#dcae92" />
-    </>}>
-    <Stamp f={f} at={10} x={960} y={200} text="HOLD ON TO IT" size={70} rot={-4} />
-  </Sc>
-);
+const M04: React.FC<SP> = ({f, d}) => {
+  const name = 'Albert Francis Capone';
+  const typed = typeOn(name, f, 4, 1.4);
+  const tip = 540 - 400 + typed.length * 38;
+  const wig = Math.sin(f * 1.1) * 6;
+  return (
+    <Sc cam={push(f, d, 1.0, 1.08, 960, 540)} base="#2a2018" bg={<Table uid="m4t" c="#5a4430" dark="#46341f" />}
+      mid={<>
+        <Doc x={940} y={560} w={1000} h={680} r={-2} title="CERTIFICATE OF BIRTH" lines={0} size={50} seed="bc">
+          <Txt x={0} y={-60} t="NAME OF CHILD" s={30} font="Playfair Display" w={700} c="#6a5a48" />
+          <Txt x={-400} y={40} t={typed} s={84} font="Caveat" w={700} c="#1a2a5a" anchor="start" />
+          {Ln('M-400 60 L400 60', '#8a7a60', 3)}
+        </Doc>
+        {ARM.capone({uid: 'm4a', x: Math.min(1400, tip + 300) + 122, y: 600 + wig - 60 + 40, ang: 120, s: 1.6, hand: 'hold', prop: inHand(120, <g transform="translate(-30 -40)"><Pen s={1.3} /></g>)})}
+      </>} />
+  );
+};
+const M05: React.FC<SP> = ({f, d}) => {
+  const cp = {...MED(760, 1.0)};
+  const rock = Math.sin(f / 9) * 6;
+  const over = <g transform={`translate(520 ${760 + rock}) rotate(${rock * 0.5})`}><Baby f={f} s={1.05} /></g>;
+  const pose = {over, ...reach('L', 300, 820 + rock, {hand: 'relax'}), ...reach('R', 740, 840 + rock, {hand: 'relax'})};
+  return (
+    <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Flat uid="m5f" />} blur={5}
+      mid={<>
+        <Mae f={f} uid="m5m" {...MED(1340, 0.95)} mouth="smile" look={-0.6} pose={{armL: 10, elbL: -40, armR: 10, elbR: -40}} />
+        <Capone f={f} uid="m5c" era="young" {...cp} mouth="grin" look={0.3} pose={pose} />
+      </>}>
+      <Arrow f={f} at={6} name="SONNY" x={1000} y={980} tx={720} ty={760} size={56} />
+    </Sc>
+  );
+};
+const M06: React.FC<SP> = ({f, d}) => {
+  const sq = Math.sin(f / 7) * 4;
+  // tangan kecil bayi menggenggam jari telunjuk Capone
+  return (
+    <Sc cam={push(f, d, 1.0, 1.1, 960, 560)} base="#2a2018" bg={<Table uid="m6t" c="#e8e0d0" dark="#d8ccb8" cloth="#e8e0d0" />}
+      mid={<>
+        {ARM.capone({uid: 'm6a', x: 1420, y: 560, ang: 90, s: 2.2, hand: 'point'})}
+        <ArmIn uid="m6b" x={960 + sq} y={560} ang={-90} s={0.9} hand="none" sleeve="#f4f0e8" sleeveS="#d8d0c4" cuff={null} skin="#f6cdb0" skinS="#dcae92" />
+        <g transform={`translate(${1062 + sq} 560)`}>
+          <ellipse cx={0} cy={0} rx={62} ry={54} fill="#f6cdb0" stroke={OL} strokeWidth={5} />
+          {[-30, -6, 18].map((y, i) => <path key={i} d={`M20 ${y} C48 ${y - 4} 60 ${y + 10} 46 ${y + 22}`} fill="#f6cdb0" stroke={OL} strokeWidth={4} />)}
+          <path d="M-20 34 C0 50 30 48 44 30" fill="none" stroke="#dcae92" strokeWidth={4} />
+        </g>
+      </>}>
+      <Stamp f={f} at={10} x={960} y={200} text="HOLD ON TO IT" size={70} rot={-4} />
+    </Sc>
+  );
+};
 const M07: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.1)} base="#2a2018" bg={<Table uid="m7t" c="#4a3a2a" dark="#3a2c1e" />}>
     <PhotoFrame sepia x={960} y={520} w={900} h={640} r={3} caption="Al, Mae & Sonny — 1919">
