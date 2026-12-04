@@ -217,16 +217,16 @@ export const Face: React.FC<FaceP> = (p) => {
     hair = 'slick', hairC = '#2e2224', must = 'none', glasses = false, hat = 'none', hatC = '#5a5560', hatSh, band = S.band, female = false, eye = 'round', nose = 0.85, age = 0.2,
     lips, browW = 11, cigar = false, stubble = false, scars = false} = p;
   const id = (k: string) => uid + k;
-  const cx = 316;
-  const head = `M${cx} ${top} C${cx - w * 0.62} ${top} ${cx - w} ${top + 62} ${cx - w} ${top + 172} C${cx - w} ${top + 292} ${cx - jaw - 18} ${chin - 112} ${cx - jaw * 0.62} ${chin - 38} C${cx - jaw * 0.3} ${chin - 4} ${cx + jaw * 0.2} ${chin + 2} ${cx + jaw * 0.55} ${chin - 30} C${cx + jaw + 22} ${chin - 100} ${cx + w + 8} ${top + 292} ${cx + w} ${top + 172} C${cx + w} ${top + 62} ${cx + w * 0.62} ${top} ${cx} ${top} Z`;
-  const earL = `M${cx - w + 10} 262 C${cx - w - 38} 238 ${cx - w - 58} 296 ${cx - w - 46} 336 C${cx - w - 38} 372 ${cx - w - 20} 400 ${cx - w + 8} 404 Z`;
-  const earR = `M${cx + w - 6} 282 C${cx + w + 20} 272 ${cx + w + 28} 320 ${cx + w + 20} 358 C${cx + w + 14} 384 ${cx + w + 2} 394 ${cx + w - 10} 396 Z`;
+  const cx = 337;   // = pusat leher; wajah pemeran menghadap lurus ke depan (simetris)
+  const head = `M${cx} ${top} C${cx - w * 0.62} ${top} ${cx - w} ${top + 62} ${cx - w} ${top + 172} C${cx - w} ${top + 292} ${cx - jaw - 18} ${chin - 112} ${cx - jaw * 0.6} ${chin - 36} C${cx - jaw * 0.28} ${chin} ${cx + jaw * 0.28} ${chin} ${cx + jaw * 0.6} ${chin - 36} C${cx + jaw + 18} ${chin - 112} ${cx + w} ${top + 292} ${cx + w} ${top + 172} C${cx + w} ${top + 62} ${cx + w * 0.62} ${top} ${cx} ${top} Z`;
+  const earL = `M${cx - w + 10} 262 C${cx - w - 38} 238 ${cx - w - 52} 296 ${cx - w - 42} 336 C${cx - w - 34} 372 ${cx - w - 18} 400 ${cx - w + 8} 404 Z`;
+  const earR = `M${cx + w - 10} 262 C${cx + w + 38} 238 ${cx + w + 52} 296 ${cx + w + 42} 336 C${cx + w + 34} 372 ${cx + w + 18} 400 ${cx + w - 8} 404 Z`;
   const closed = eyes === 'closed' || (eyes === 'auto' && isBlink(f, seed));
   const m = resolveMouth(mouth, f, seed);
-  const ex = [cx - 60, cx + 74], ey = [282, 280];
-  const ncx = cx + 58;
+  const ex = [cx - 68, cx + 68], ey = [282, 282];
+  const ncx = cx;
   const n = nose;
-  const mx = cx + 52, my = 438, hw = female ? 46 : 58;
+  const mx = cx, my = 444, hw = female ? 44 : 54;
   const hc = hatSh || shade(hatC);
   const lipC = lips || (female ? '#b8374a' : '#c98479');
   const browT = (i: number) => {
@@ -243,14 +243,15 @@ export const Face: React.FC<FaceP> = (p) => {
     <g>
       <defs><Cl id={id('h')} d={head} /></defs>
       {hair === 'bob' ? sh(bobBack, hairC, HOW * 0.8) : null}
-      {hair === 'bun' ? <circle cx={cx - w * 0.2} cy={top + 10} r={70} fill={hairC} stroke={OL} strokeWidth={HOW * 0.8} /> : null}
+      {hair === 'bun' ? <circle cx={cx} cy={top + 6} r={70} fill={hairC} stroke={OL} strokeWidth={HOW * 0.8} /> : null}
       {sh(earL, skin)}
       {ln(`M${cx - w - 6} 286 C${cx - w - 30} 290 ${cx - w - 32} 324 ${cx - w - 24} 352`, OL, HFINE)}
-      {sh(earR, skinSh)}
+      {sh(earR, skin)}
+      {ln(`M${cx + w + 6} 286 C${cx + w + 30} 290 ${cx + w + 32} 324 ${cx + w + 24} 352`, OL, HFINE)}
       {sh(head, skinSh)}
       <g clipPath={`url(#${id('h')})`}>
         <path d={head} fill={skin} transform="translate(-36 -8)" />
-        <path d={`M${ncx + 10} 262 C${ncx + 22} 300 ${ncx + 30} 330 ${ncx + 50 * n} 356 C${ncx + 58 * n} 372 ${ncx + 48 * n} 384 ${ncx + 36 * n} 386 C${ncx + 40 * n} 360 ${ncx + 24} 330 ${ncx + 10} 262 Z`} fill={skinSh} />
+        <path d={`M${ncx + 6} 270 C${ncx + 14} 300 ${ncx + 20} 330 ${ncx + 34 * n} 354 C${ncx + 40 * n} 368 ${ncx + 32 * n} 380 ${ncx + 22 * n} 382 C${ncx + 24 * n} 360 ${ncx + 14} 330 ${ncx + 6} 270 Z`} fill={skinSh} opacity={0.8} />
         {hat !== 'none' ? <path d={`M${cx - 200} 186 C${cx - 100} 226 ${cx + 100} 226 ${cx + 200} 186 L${cx + 200} 226 C${cx + 100} 256 ${cx - 100} 256 ${cx - 200} 226 Z`} fill={skinSh} opacity={0.85} /> : null}
         {stubble ? <path d={`M${cx - jaw - 20} ${chin - 160} C${cx - 40} ${chin - 100} ${cx + 100} ${chin - 100} ${cx + jaw + 30} ${chin - 160} L${cx + jaw + 30} ${chin + 20} L${cx - jaw - 20} ${chin + 20} Z`} fill="#6a5a5a" opacity={0.18} /> : null}
       </g>
@@ -265,7 +266,7 @@ export const Face: React.FC<FaceP> = (p) => {
       {hair === 'bob' ? sh(`M${cx - w - 10} ${top + 200} C${cx - w - 20} ${top + 60} ${cx - w * 0.4} ${top - 22} ${cx + 14} ${top - 22} C${cx + w * 0.7} ${top - 20} ${cx + w + 20} ${top + 60} ${cx + w + 12} ${top + 200} C${cx + w * 0.6} ${top + 120} ${cx + 40} ${top + 96} ${cx - w * 0.3} ${top + 120} C${cx - w * 0.6} ${top + 130} ${cx - w + 10} ${top + 160} ${cx - w - 10} ${top + 200} Z`, hairC, HOW * 0.7) : null}
       {hair === 'bun' ? sh(cap(4), hairC, HOW * 0.7) : null}
       {/* alis */}
-      {[0, 1].map((i) => <g key={i} transform={browT(i)}>{ln(`M${ex[i] - 46} ${ey[i] - 40} C${ex[i] - 20} ${ey[i] - 62} ${ex[i] + 20} ${ey[i] - 64} ${ex[i] + 48} ${ey[i] - 48}`, hairC === '#f0e8dc' ? '#9a908a' : hairC, female ? browW * 0.6 : browW)}</g>)}
+      {[0, 1].map((i) => <g key={i} transform={browT(i)}>{ln(i === 0 ? `M${ex[i] - 48} ${ey[i] - 46} C${ex[i] - 20} ${ey[i] - 64} ${ex[i] + 20} ${ey[i] - 62} ${ex[i] + 46} ${ey[i] - 42}` : `M${ex[i] - 46} ${ey[i] - 42} C${ex[i] - 20} ${ey[i] - 62} ${ex[i] + 20} ${ey[i] - 64} ${ex[i] + 48} ${ey[i] - 46}`, hairC === '#f0e8dc' ? '#9a908a' : hairC, female ? browW * 0.6 : browW)}</g>)}
       {/* mata */}
       {[0, 1].map((i) => {
         const x = ex[i], y = ey[i];
@@ -278,28 +279,28 @@ export const Face: React.FC<FaceP> = (p) => {
             <g clipPath={`url(#${id('e' + i)})`}><circle cx={x + look * 9} cy={y} r={eyes === 'wide' ? 9 : 12} fill={female ? '#3a5a3a' : S.iris} /><circle cx={x - 3 + look * 9} cy={y - 4} r={3} fill="#fff" /></g>
             {eye === 'heavy' ? <path d={`M${x - 46} ${y - 8} Q${x} ${y - 32} ${x + 46} ${y - 10} L${x + 44} ${y - 2} Q${x} ${y - 16} ${x - 42} ${y + 1} Z`} fill={skinSh} /> : null}
             {ln(eye === 'heavy' ? `M${x - 42} ${y} Q${x} ${y - 16} ${x + 44} ${y - 2}` : `M${x - 36} ${y} Q${x} ${y - 26} ${x + 36} ${y}`, OL, HFINE * (female ? 2 : 1.6))}
-            {female ? ln(`M${x + 34} ${y - 6} l14 -10 M${x + 26} ${y - 14} l10 -12`, OL, HFINE) : null}
+            {female ? ln(i === 0 ? `M${x - 34} ${y - 6} l-14 -10 M${x - 26} ${y - 14} l-10 -12` : `M${x + 34} ${y - 6} l14 -10 M${x + 26} ${y - 14} l10 -12`, OL, HFINE) : null}
           </g>
         );
       })}
-      {age > 0.45 ? <g>{ln(`M${ex[0] - 30} ${ey[0] + 22} Q${ex[0]} ${ey[0] + 34} ${ex[0] + 32} ${ey[0] + 20}`, skinSh, HFINE)}{ln(`M${cx - 90} ${top + 90} C${cx - 20} ${top + 76} ${cx + 60} ${top + 76} ${cx + 120} ${top + 90}`, skinSh, HFINE)}</g> : null}
+      {age > 0.45 ? <g>{[0, 1].map((i) => <React.Fragment key={i}>{ln(`M${ex[i] - 30} ${ey[i] + 22} Q${ex[i]} ${ey[i] + 34} ${ex[i] + 30} ${ey[i] + 22}`, skinSh, HFINE)}</React.Fragment>)}{ln(`M${cx - 104} ${top + 90} C${cx - 40} ${top + 76} ${cx + 40} ${top + 76} ${cx + 104} ${top + 90}`, skinSh, HFINE)}</g> : null}
       {/* hidung */}
-      {ln(`M${ncx - 6} 300 C${ncx - 12} 320 ${ncx - 20} 336 ${ncx - 26 * n - 8} 352`, OL, HFINE, 0.8)}
-      {ln(`M${ncx - 34 * n} 356 C${ncx - 50 * n} 374 ${ncx - 26 * n} 390 ${ncx - 4 * n} 382 C${ncx + 12 * n} 392 ${ncx + 34 * n} 392 ${ncx + 44 * n} 378 C${ncx + 60 * n} 380 ${ncx + 66 * n} 364 ${ncx + 50 * n} 352`, OL, HFINE)}
-      <ellipse cx={ncx - 10 * n} cy={376} rx={8 * n} ry={4} fill="#6a3a2c" />
-      <ellipse cx={ncx + 30 * n} cy={376} rx={8 * n} ry={4} fill="#6a3a2c" />
+      {ln(`M${ncx - 14} 300 C${ncx - 18} 320 ${ncx - 24} 336 ${ncx - 30 * n} 350`, OL, HFINE, 0.55)}
+      {ln(`M${ncx - 40 * n} 352 C${ncx - 60 * n} 372 ${ncx - 32 * n} 392 ${ncx - 12 * n} 382 C${ncx - 5 * n} 390 ${ncx + 5 * n} 390 ${ncx + 12 * n} 382 C${ncx + 32 * n} 392 ${ncx + 60 * n} 372 ${ncx + 40 * n} 352`, OL, HFINE)}
+      <ellipse cx={ncx - 20 * n} cy={378} rx={8 * n} ry={4} fill="#6a3a2c" />
+      <ellipse cx={ncx + 20 * n} cy={378} rx={8 * n} ry={4} fill="#6a3a2c" />
       {/* kumis */}
       {must === 'thick' ? sh(`M${mx - 70} ${my - 14} C${mx - 44} ${my - 40} ${mx - 8} ${my - 34} ${mx} ${my - 26} C${mx + 8} ${my - 34} ${mx + 46} ${my - 40} ${mx + 74} ${my - 16} C${mx + 54} ${my - 2} ${mx + 22} ${my - 8} ${mx} ${my - 10} C${mx - 24} ${my - 6} ${mx - 50} ${my} ${mx - 70} ${my - 14} Z`, hairC, HOW * 0.5) : null}
       {must === 'thin' ? sh(`M${mx - 50} ${my - 12} C${mx - 30} ${my - 24} ${mx - 6} ${my - 22} ${mx} ${my - 18} C${mx + 6} ${my - 22} ${mx + 30} ${my - 24} ${mx + 52} ${my - 12} C${mx + 30} ${my - 12} ${mx + 10} ${my - 12} ${mx} ${my - 10} C${mx - 10} ${my - 12} ${mx - 30} ${my - 12} ${mx - 50} ${my - 12} Z`, hairC, HOW * 0.4) : null}
       <MouthG m={m} mx={mx} my={my} hw={hw} lip={lipC} skinSh={skinSh} fine={HFINE} female={female} />
-      {ln(`M${cx + 4} 372 C${cx - 20} 398 ${cx - 24} 424 ${cx - 16} 446`, skinSh, HFINE * 0.9, age > 0.3 ? 1 : 0.5)}
-      {ln(`M${cx + 128} 368 C${cx + 150} 392 ${cx + 154} 420 ${cx + 146} 446`, skinSh, HFINE * 0.9, age > 0.3 ? 1 : 0.5)}
+      {ln(`M${cx - 62} 376 C${cx - 82} 400 ${cx - 86} 424 ${cx - 78} 446`, skinSh, HFINE * 0.9, age > 0.3 ? 0.9 : 0.35)}
+      {ln(`M${cx + 62} 376 C${cx + 82} 400 ${cx + 86} 424 ${cx + 78} 446`, skinSh, HFINE * 0.9, age > 0.3 ? 0.9 : 0.35)}
       {scars ? B.SCARS.map(([d, wd], i) => <g key={i}>{ln(d as string, S.scar, (wd as number) * 1.9)}{ln(d as string, '#f6d6c0', (wd as number) * 0.6)}</g>) : null}
       {glasses ? (
         <g fill="none" stroke="#2a2428" strokeWidth={HOW * 0.9}>
-          <circle cx={ex[0]} cy={ey[0] + 2} r={48} fill="rgba(220,235,245,0.18)" /><circle cx={ex[1]} cy={ey[1] + 2} r={46} fill="rgba(220,235,245,0.18)" />
-          <path d={`M${ex[0] + 48} ${ey[0] - 4} Q${(ex[0] + ex[1]) / 2} ${ey[0] - 22} ${ex[1] - 46} ${ey[1] - 4}`} />
-          <path d={`M${ex[0] - 48} ${ey[0]} L${cx - w + 4} ${ey[0] - 10}`} />
+          <circle cx={ex[0]} cy={ey[0] + 2} r={46} fill="rgba(220,235,245,0.18)" /><circle cx={ex[1]} cy={ey[1] + 2} r={46} fill="rgba(220,235,245,0.18)" />
+          <path d={`M${ex[0] + 46} ${ey[0] - 4} Q${cx} ${ey[0] - 20} ${ex[1] - 46} ${ey[1] - 4}`} />
+          <path d={`M${ex[0] - 46} ${ey[0]} L${cx - w + 4} ${ey[0] - 10}`} /><path d={`M${ex[1] + 46} ${ey[1]} L${cx + w - 4} ${ey[1] - 10}`} />
           {ln(`M${ex[0] - 28} ${ey[0] - 24} L${ex[0] - 12} ${ey[0] - 34}`, '#fff', HFINE * 1.2, 0.8)}
         </g>
       ) : null}
@@ -318,7 +319,7 @@ export {shade};
 
 const HatG: React.FC<{hat: Hat; c: string; cs: string; band: string; cx: number; uid: string}> = ({hat, c, cs, band, cx, uid}) => {
   const id = (k: string) => uid + k;
-  const dx = cx - 316;
+  const dx = cx - 308;
   if (hat === 'none') return null;
   if (hat === 'fedora') return (
     <g transform={`translate(${dx} 6)`}>
