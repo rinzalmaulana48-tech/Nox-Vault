@@ -840,8 +840,8 @@ export const Capone: React.FC<{f: number; x: number; y: number; h: number; era?:
 };
 
 // pemeran pendukung siap pakai
-type CastP = {f: number; x: number; y: number; h: number; pose?: Pose; uid: string; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number; flip?: boolean; seed?: number; tilt?: number; opacity?: number; outfit?: Outfit; face?: Partial<FaceP>; hs?: number; bw?: number; shadow?: boolean; back?: boolean; only?: 'arms' | 'body'};
-const mk = (defOut: Outfit, defFace: Partial<FaceP>, defHs = 1, defBw = 1) => (p: CastP) => (
+export type CastP = {f: number; x: number; y: number; h: number; pose?: Pose; uid: string; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number; flip?: boolean; seed?: number; tilt?: number; opacity?: number; outfit?: Outfit; face?: Partial<FaceP>; hs?: number; bw?: number; shadow?: boolean; back?: boolean; only?: 'arms' | 'body'};
+export const mk = (defOut: Outfit, defFace: Partial<FaceP>, defHs = 1, defBw = 1) => (p: CastP) => (
   <Figure f={p.f} uid={p.uid} x={p.x} y={p.y} h={p.h} outfit={p.outfit || defOut} pose={p.pose} flip={p.flip} tilt={p.tilt} opacity={p.opacity} hs={p.hs ?? defHs} bw={p.bw ?? defBw} shadow={p.shadow} neckW={0.6} neckX={322} back={p.back} only={p.only}
     skin={(p.face?.skin || defFace.skin) as string | undefined} skinS={(p.face?.skinSh || defFace.skinSh) as string | undefined}
     head={p.back ? (() => { const F = {...defFace, ...p.face}; return <BackHead uid={p.uid + 'bh'} hairC={(F.hairC as string) || '#2e2224'} skin={(F.skin as string) || '#e8b996'} skinSh={(F.skinSh as string) || '#c9957a'} hat={(F.hat as Hat) || 'none'} hatC={(F.hatC as string) || '#5a5560'} band={F.band as string | undefined} w={(F.w as number) || 168} chin={(F.chin as number) || 556} hair={F.hair as FaceP['hair']} />; })() : <Face f={p.f} uid={p.uid + 'f'} seed={p.seed} mouth={p.mouth} brow={p.brow} eyes={p.eyes} look={p.look} {...defFace} {...p.face} />} />

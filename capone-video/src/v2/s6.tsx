@@ -9,6 +9,7 @@ import {Street, Office, Pool, Seat, Cell, Mansion, QuietRoom, Armchair, Shaft, L
 import {Bar} from './loc2';
 import {Harbor} from './loc3';
 import {toBody, reach, inHand, Board, broomPose, KeyRing, sitHands, ChairBack} from './hands';
+import {Extra} from './extras';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const BIG = (fill: string) => R(-700, -700, 3320, 2480, fill, 0);
@@ -152,7 +153,7 @@ const P06: React.FC<SP> = ({f, d}) => (
 );
 const P07: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 520)} bg={<Alcatraz uid="p7a" f={f} />} blur={1}
-    mid={<>{[0, 1, 2, 3].map((i) => <Capone key={i} f={f + i * 7} uid={'p7c' + i} era="prisonAtl" x={300 + i * 440} y={1300} h={1000} back hat={false} pose={{armL: 30, elbL: -60, armR: 30, elbR: -60}} />)}{R(-700, 940, 3320, 900, '#4a3a2a', 4)}{R(-700, 920, 3320, 30, '#6a5a44', 3)}</>}>
+    mid={<>{[0, 2, 3].map((i) => <Extra key={i} i={i + 300} kind="prisoner" f={f + i * 7} uid={'p7x' + i} x={300 + i * 440} y={1300} h={1000} back pose={{armL: 20 + i * 8, elbL: -40 - i * 10, armR: 10 + i * 6, elbR: -30}} />)}{[1].map((i) => <Capone key={i} f={f + i * 7} uid={'p7c' + i} era="prisonAlc" x={300 + i * 440} y={1300} h={1000} back hat={false} pose={{armL: 30, elbL: -60, armR: 30, elbR: -60}} />)}{R(-700, 940, 3320, 900, '#4a3a2a', 4)}{R(-700, 920, 3320, 30, '#6a5a44', 3)}</>}>
     <Arrow f={f} at={20} name="YOU" x={1100} y={320} tx={780} ty={470} size={48} />
   </Sc>
 );

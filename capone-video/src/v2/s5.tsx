@@ -11,6 +11,7 @@ import {GarageExt} from './loc2';
 import {Brewery} from './loc3';
 import {Courtroom} from './loc4';
 import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose, sitHands, ChairBack, wallPose} from './hands';
+import {Extra} from './extras';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, typeOn, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
 
 const Columns: React.FC<{uid: string; sign: string; f?: number; snow?: boolean}> = ({uid, sign}) => (
@@ -46,13 +47,13 @@ const Q03: React.FC<SP> = ({f, d}) => (
 );
 const Q04: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 560)} bg={<GarageExt uid="q4g" f={f} />} blur={2}
-    mid={<><Car x={lerp(-300, 760, pr(f, 0, 30, eo))} y={1000} s={1.2} police c="#1d1d26" />{[0, 1].map((i) => <Cop key={i} f={f + i * 6} uid={'q4c' + i} x={1300 + i * 260} y={1060} h={700} brow="angry" seed={i + 7} pose={{armL: 30, elbL: -80, armR: 30, elbR: -80, handL: 'hold', handR: 'hold'}} />)}</>}>
+    mid={<><Car x={lerp(-300, 760, pr(f, 0, 30, eo))} y={1000} s={1.2} police c="#1d1d26" />{[0, 1].map((i) => <Extra i={i + 336} kind="cop" key={i} f={f + i * 6} uid={'q4c' + i} x={1300 + i * 260} y={1060} h={700} brow="angry" seed={i + 7} pose={{armL: 30, elbL: -80, armR: 30, elbR: -80, handL: 'hold', handR: 'hold'}} />)}</>}>
     <Arrow f={f} at={30} name="NOT REAL COPS" x={1500} y={160} tx={1360} ty={330} />
   </Sc>
 );
 const Q05: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<Garage uid="q5g" dark />}
-    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Gangster key={i} f={f + i * 7} uid={'q5m' + i} x={330 + i * 210} y={930} h={560} back face={{hat: i % 2 ? 'fedora' : 'none'}} pose={wallPose(i)} />)}</>}
+    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Extra i={i + 378} kind="gang" key={i} f={f + i * 7} uid={'q5m' + i} x={330 + i * 210} y={930} h={560} back pose={wallPose(i)} />)}</>}
     fg={<><Cop f={f} uid="q5a" {...MCU(120, 1.15)} back /><Cop f={f} uid="q5b" {...MCU(1820, 1.15)} back /></>} fgBlur={3}>
     <Tint c="#3a2a44" o={0.25} />
   </Sc>
@@ -81,7 +82,7 @@ const Q09: React.FC<SP> = ({f, d}) => (
 );
 const Q10: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.05, 960, 540)} bg={<Street uid="q10s" time="day" f={f} laundry={false} snow />} blur={4}
-    mid={<>{[0, 1, 2].map((i) => <Worker key={i} f={f + i * 9} uid={'q10w' + i} x={480 + i * 480} y={1200} h={1000} mouth="o" brow="up" eyes="wide" face={{hat: i === 1 ? 'fedora' : 'newsboy'}} pose={{armL: 40, elbL: -110, armR: 40, elbR: -110, handL: 'hold', handR: 'hold'}} />)}
+    mid={<>{[0, 1, 2].map((i) => <Extra i={i + 181} kind={(['man', 'woman', 'worker'] as const)[i]} key={i} f={f + i * 9} uid={'q10w' + i} x={480 + i * 480} y={1200} h={1000} mouth="o" brow="up" eyes="wide" pose={{armL: 40, elbL: -110, armR: 40, elbR: -110, handL: 'hold', handR: 'hold'}} />)}
       {[0, 1, 2].map((i) => <g key={'p' + i} transform={`translate(${480 + i * 480} 780)`}>{R(-150, -100, 300, 200, '#efe6cf', 4)}<text x={0} y={-30} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={44} fill={OL}>MASSACRE</text></g>)}</>} />
 );
 const Q11: React.FC<SP> = ({f, d}) => (
@@ -144,7 +145,7 @@ const Q18: React.FC<SP> = ({f, d}) => {
   const v = Math.max(0, ...fl.map((x) => (f >= x && f < x + 6 ? 1 - (f - x) / 6 : 0)));
   return (
     <Sc cam={push(f, d, 1.0, 1.05, 960, 520)} bg={<GarageExt uid="q18g" f={f} />} blur={4}
-      mid={<>{[0, 1, 2, 3].map((i) => <Reporter key={i} f={f + i * 5} uid={'q18r' + i} x={360 + i * 400} y={1140} h={1000} back pose={i % 2 ? reporterPose(i === 1 ? v : 0, f + i * 9) : {armL: 8, armR: 30, elbR: -110, handR: 'hold'}} />)}</>}>
+      mid={<>{[0, 1, 2, 3].map((i) => <Extra i={i + 222} kind="man" key={i} f={f + i * 5} uid={'q18r' + i} x={360 + i * 400} y={1140} h={1000} back pose={i % 2 ? reporterPose(i === 1 ? v : 0, f + i * 9) : {armL: 8, armR: 30, elbR: -110, handR: 'hold'}} />)}</>}>
       <FlashW f={f} at={fl} d={6} o={0.45} />
     </Sc>
   );
@@ -167,7 +168,7 @@ const A01: React.FC<SP> = ({f, d}) => (
 );
 const A02: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 960, y: 480, z: 1.08}, {x: 960, y: 540, z: 1.0})} bg={<Columns uid="a2c" sign="TREASURY DEPARTMENT" />}
-    mid={<>{[0, 1].map((i) => <Worker key={i} f={f + i * 9} uid={'a2w' + i} x={500 + i * 900} y={1000} h={420} outfit={undefined} />)}</>}>
+    mid={<>{[0, 1].map((i) => <Extra i={i + 383} kind="worker" key={i} f={f + i * 9} uid={'a2w' + i} x={500 + i * 900} y={1000} h={420} outfit={undefined} />)}</>}>
     <LocTag f={f} text="U.S. TREASURY" sub="WASHINGTON, D.C." at={6} />
   </Sc>
 );
@@ -326,7 +327,7 @@ const A18: React.FC<SP> = ({f, d}) => (
 );
 const A19: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 760, y: 520, z: 1.1}, {x: 1160, y: 520, z: 1.1})} bg={<Courtroom uid="a19c" />} blur={2}
-    mid={<>{[0, 1].map((r) => Array.from({length: 6}).map((_, i) => <Worker key={r + '-' + i} f={f + i * 7 + r * 3} uid={'a19j' + r + i} x={180 + i * 300 + r * 150} y={1100 + r * 180} h={800 + r * 100} mouth="neutral" brow={i % 2 ? 'neutral' : 'angry'} face={{hat: 'none'}} pose={{sit: true}} outfit={undefined} />))}{R(-700, 960, 3320, 40, '#7a5038', 4)}{R(-700, 1000, 3320, 600, '#5a3422', 4)}</>}>
+    mid={<>{[0, 1].map((r) => Array.from({length: 6}).map((_, i) => <Extra i={i + 296 + r * 6} kind="man" key={r + '-' + i} f={f + i * 7 + r * 3} uid={'a19j' + r + i} x={180 + i * 300 + r * 150} y={1100 + r * 180} h={800 + r * 100} mouth="neutral" brow={i % 2 ? 'neutral' : 'angry'} pose={{sit: true}} outfit={undefined} />))}{R(-700, 960, 3320, 40, '#7a5038', 4)}{R(-700, 1000, 3320, 600, '#5a3422', 4)}</>}>
     <Word f={f} at={6} t="THE JURY" x={960} y={150} s={80} />
   </Sc>
 );

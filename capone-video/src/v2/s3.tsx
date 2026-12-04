@@ -6,6 +6,7 @@ import {Envelope, Money, Barrel, Bottle, Car, Train, Phone, Keys, Wreath, Flower
 import {Newspaper, Counter as NumCounter} from '../cap/kit';
 import {up} from '../cap/shots1';
 import {phoneEar, toBody, reach, inHand, held, Stem, Newspaper2, Handshake, KeyRing, EnvelopeH, sitHands, ChairBack} from './hands';
+import {Extra} from './extras';
 import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, FlashW, PhotoFrame, Tint, Vig, Split, CREAM, RED, GOLD, OL, FONT} from './core';
 import {CityNight, Street, Office, BigDesk, Pool, HangLamp, Seat, Shaft} from './loc';
 import {Bar, CafeTable, Flat} from './loc2';
@@ -64,7 +65,7 @@ const V05: React.FC<SP> = ({f, d}) => (
 const V06: React.FC<SP> = ({f, d, a}) => (
   <Sc cam={push(f, d, 1.0, 1.05, 960, 560)} bg={<Bar uid="v6b" f={f} sign="SPEAK EASY" dark />} blur={3}
     mid={<>
-      {[0, 1, 2, 3].map((i) => <Worker key={i} f={f + i * 13} uid={'v6w' + i} x={300 + i * 440} y={1220} h={1000} mouth={i % 2 ? 'grin' : 'talk'} face={{hat: i % 2 ? 'newsboy' : 'none'}} pose={{armR: 60 + Math.sin(f / 8 + i) * 10, elbR: -120, handR: 'hold', foreFrontR: true, propR: up('R', 60, -120, <g>{R(-30, -10, 60, 90, '#e8c860', 3, 6)}{R(-30, -20, 60, 22, '#f6f2e8', 3, 8)}</g>)}} />)}
+      {[0, 1, 2, 3].map((i) => <Extra i={i + 62} kind={(['worker', 'man', 'woman', 'man'] as const)[i]} key={i} f={f + i * 13} uid={'v6w' + i} x={300 + i * 440} y={1220} h={1000} mouth={i % 2 ? 'grin' : 'talk'} pose={{armR: 60 + Math.sin(f / 8 + i) * 10, elbR: -120, handR: 'hold', foreFrontR: true, propR: up('R', 60, -120, <g>{R(-30, -10, 60, 90, '#e8c860', 3, 6)}{R(-30, -20, 60, 22, '#f6f2e8', 3, 8)}</g>)}} />)}
     </>}>
     <Arrow f={f} at={a(186.8)} name="CUSTOMER" x={1560} y={150} tx={1400} ty={330} />
   </Sc>
@@ -183,7 +184,7 @@ const F05: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.06, 960, 540)} bg={<Street uid="f5s" time="night" f={f} laundry={false} />} blur={3}
     mid={<>
       <Car x={1100} y={960} s={1.1} truck c="#3a3a2a" />
-      {[0, 1, 2].map((i) => <Gangster key={i} f={f + i * 7} uid={'f5g' + i} x={400 + i * 260} y={1000} h={640} face={{hat: 'fedora'}} pose={{armL: 60, elbL: -60, armR: 60, elbR: -60, handL: 'hold', handR: 'hold'}} />)}
+      {[0, 1, 2].map((i) => <Extra i={i + 95} kind="gang" key={i} f={f + i * 7} uid={'f5g' + i} x={400 + i * 260} y={1000} h={640} pose={{armL: 60, elbL: -60, armR: 60, elbR: -60, handL: 'hold', handR: 'hold'}} />)}
       <Barrel x={lerp(1000, 700, pr(f, 0, d))} y={840} s={0.9} label="XXX" />
     </>}>
     <Tint c="#203060" o={0.3} />
@@ -205,7 +206,7 @@ const F07: React.FC<SP> = ({f, d}) => {
   const w = Math.sin(f / 5);
   return (
     <Sc cam={push(f, d, 1.0, 1.06, 960, 520)} bg={<FlowerShop uid="f7s" f={f} />}
-      mid={<>{[0, 1, 2].map((i) => <Gangster key={i} f={f + i * 5} uid={'f7g' + i} x={620 + i * 340} y={lerp(1180, 1080, pr(f, 0, d))} h={980} back face={{hat: 'fedora'}} pose={{armL: 8 + w * 10, armR: 8 - w * 10}} />)}</>}>
+      mid={<>{[0, 1, 2].map((i) => <Extra i={i + 249} kind="gang" key={i} f={f + i * 5} uid={'f7g' + i} x={620 + i * 340} y={lerp(1180, 1080, pr(f, 0, d))} h={980} back pose={{armL: 8 + w * 10, armR: 8 - w * 10}} />)}</>}>
       <LocTag f={f} text="NOVEMBER 10, 1924" sub="11:30 AM" at={6} />
     </Sc>
   );
@@ -238,7 +239,7 @@ const F12: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 860, y: 520, z: 1.06}, {x: 1060, y: 520, z: 1.06})} bg={<Street uid="f12s" time="day" f={f} laundry={false} shops={['FLOWERS', 'CHAPEL', 'BAKERY']} />}
     mid={<>
       <Car x={lerp(1400, 900, pr(f, 0, d))} y={960} s={1.0} c="#1d1d26" />
-      {Array.from({length: 9}).map((_, i) => <Gangster key={i} f={f + i * 7} uid={'f12g' + i} x={-100 + i * 260} y={1060 + (i % 2) * 40} h={560} face={{hat: i % 3 ? 'fedora' : 'none'}} back={i % 2 === 0} mouth="frown" brow="sad" />)}
+      {Array.from({length: 9}).map((_, i) => <Extra i={i + 80} kind={i % 3 === 1 ? 'woman' : 'mourner'} key={i} f={f + i * 7} uid={'f12g' + i} x={-100 + i * 260} y={1060 + (i % 2) * 40} h={560} back={i % 2 === 0} mouth="frown" brow="sad" />)}
       {[200, 1700].map((x, i) => <Wreath key={i} x={x} y={760} s={0.9} />)}
     </>}>
     <Word f={f} at={10} t="10,000 MOURNERS" x={960} y={170} s={80} rot={-2} />

@@ -9,6 +9,7 @@ import {MCU, CU, MED, LocTag, NameTitle, ChapterBlack, Bubble, Stamp, Arrow, Fla
 import {CityNight, Street, Office, BigDesk, Garage, Cell, Treasury, Mansion, QuietRoom, Armchair, HangLamp, Seat, Pool} from './loc';
 import {Flat, Barbershop, Classroom, SchoolDesk, GarageExt} from './loc2';
 import {phoneEar, Scissors, Comb, Fabric, Singer, Pen, Receiver, EnvelopeH, PressCam, FlashGun, sitHands, ChairBack, wallPose} from './hands';
+import {Extra} from './extras';
 import {EnvPass} from './tpl';
 import {reporterPose, toBody, reach, inHand, held, Book, Board, BroomH, Axe, GavelH, Tape, Bowl, Ladle, KeyRing, broomPose} from './hands';
 import {SP, Sc, push, drift, Table, ARM, Doc, Txt, Word, Memory, SpeedLines, WallShadow, R, P, Ln, pr, eo, io, lerp, clamp} from './tpl';
@@ -63,7 +64,7 @@ const O07: React.FC<SP> = ({f, d}) => (
 );
 const O08: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 520)} bg={<Garage uid="o8g" dark />}
-    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Gangster key={i} f={f + i * 7} uid={'o8m' + i} x={330 + i * 210} y={980} h={640 + (i % 3) * 20} back face={{hat: i % 2 ? 'fedora' : 'none'}} pose={wallPose(i)} />)}</>}>
+    mid={<>{[0, 1, 2, 3, 4, 5, 6].map((i) => <Extra i={i + 55} kind="gang" key={i} f={f + i * 7} uid={'o8m' + i} x={330 + i * 210} y={980} h={640 + (i % 3) * 20} back pose={wallPose(i)} />)}</>}>
     <Tint c="#3a2a44" o={0.25} />
   </Sc>
 );
@@ -84,13 +85,13 @@ const O10: React.FC<SP> = ({f, d}) => {
 };
 const O11: React.FC<SP> = ({f, d, a}) => (
   <Sc cam={push(f, d, 1.0, 1.05)} bg={<Street uid="o11s" time="night" f={f} laundry={false} />} blur={5}
-    mid={<>{[0, 1, 2].map((i) => <Gangster key={i} f={f + i * 9} uid={'o11g' + i} x={600 + i * 360} y={1060} h={900} mouth={i === 1 ? 'grin' : 'neutral'} brow="angry" face={{hat: 'fedora'}} pose={{armL: 6, armR: i === 1 ? 50 : 6, elbR: -60}} />)}</>}>
+    mid={<>{[0, 1, 2].map((i) => <Extra i={i + 202} kind="gang" key={i} f={f + i * 9} uid={'o11g' + i} x={600 + i * 360} y={1060} h={900} mouth={i === 1 ? 'grin' : 'neutral'} brow="angry" pose={{armL: 6, armR: i === 1 ? 50 : 6, elbR: -60}} />)}</>}>
     <Cross f={f} at={a(24.3)} x={960} y={520} s={420} />
   </Sc>
 );
 const O12: React.FC<SP> = ({f, d, a}) => (
   <Sc cam={push(f, d, 1.0, 1.05)} bg={<Street uid="o12s" time="night" f={f} laundry={false} shops={['POLICE', 'PRECINCT', 'POLICE']} />} blur={5}
-    mid={<>{[0, 1, 2].map((i) => <Cop key={i} f={f + i * 5} uid={'o12c' + i} x={600 + i * 360} y={1060} h={900} seed={i + 2} pose={{armL: 6, armR: 6}} />)}</>}>
+    mid={<>{[0, 1, 2].map((i) => <Extra i={i + 244} kind="cop" key={i} f={f + i * 5} uid={'o12c' + i} x={600 + i * 360} y={1060} h={900} seed={i + 2} pose={{armL: 6, armR: 6}} />)}</>}>
     <Cross f={f} at={a(25.9)} x={960} y={520} s={420} />
   </Sc>
 );
@@ -154,14 +155,17 @@ const O19: React.FC<SP> = ({f, d}) => {
 const C1: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="I" title="Brooklyn" />;
 const B01: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 900, y: 520, z: 1.12}, {x: 1020, y: 540, z: 1.04})} bg={<Street uid="b1s" time="day" f={f} shops={['BAKERY', 'BARBER', 'SALUMERIA']} />}
-    mid={<>{[0, 1].map((i) => <Worker key={i} f={f + i * 20} uid={'b1w' + i} x={300 + i * 1300} y={1000} h={600} pose={{armL: 10 + Math.sin(f / 6 + i) * 12, armR: 10 - Math.sin(f / 6 + i) * 12, legL: Math.sin(f / 6 + i) * 10, legR: -Math.sin(f / 6 + i) * 10}} />)}</>}>
+    mid={<>{[1, 4, 0, 3, 2, 5].map((i) => {
+      const dir = i % 2 ? -1 : 1, x0 = [80, 1820, 520, 1420, -120, 2060][i], sp = 2.4 + (i % 3) * 0.6;
+      return <Extra key={i} i={i + 11} kind={(['worker', 'woman', 'man', 'kid', 'worker', 'woman'] as const)[i]} f={f} uid={'b1e' + i} x={x0 + dir * f * sp} y={960 + (i % 3) * 45} h={(i === 3 ? 470 : 560) + (i % 3) * 45} walk={0.9 + (i % 3) * 0.15} />;
+    })}</>}>
     <LocTag f={f} text="BROOKLYN" sub="NEW YORK · 1899" at={6} />
   </Sc>
 );
 const B02: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 600)} bg={<Flat uid="b2f" f={f} />}
     mid={<>
-      {[0, 1, 2, 3, 4].map((i) => <SonnyKid key={i} f={f + i * 11} uid={'b2k' + i} x={360 + i * 300} y={1180} h={760 - (i % 2) * 60} back face={{hairC: ['#2a2024', '#3a2a24', '#1d1820', '#4a3428', '#2a2024'][i]}} />)}
+      {[0, 1, 2, 3, 4].map((i) => <Extra i={i + 341} kind="kid" key={i} f={f + i * 11} uid={'b2k' + i} x={360 + i * 300} y={1180} h={760 - (i % 2) * 60} back  face={{hat: 'none'}} />)}
       {R(140, 820, 1640, 50, '#8a5a3a', 4)}{R(160, 870, 1600, 400, '#6a4026', 4)}
       {[0, 1, 2, 3, 4].map((i) => <ellipse key={i} cx={360 + i * 300} cy={820} rx={70} ry={18} fill="#e8e0d0" stroke={OL} strokeWidth={3} />)}
       <Mother f={f} uid="b2m" x={1640} y={1080} h={900} mouth="talk" pose={{armL: 40, elbL: -70, handL: 'hold'}} />
@@ -210,7 +214,7 @@ const family = (f: number) => (
     <rect width={1920} height={1222} fill="#b8a888" />
     <Father f={0} uid="fpF" x={760} y={1500} h={1400} mouth="neutral" />
     <Mother f={0} uid="fpM" x={1160} y={1500} h={1320} mouth="neutral" />
-    {Array.from({length: 9}).map((_, i) => <SonnyKid key={i} f={i * 13} uid={'fpk' + i} x={160 + i * 200} y={1222 + 40} h={560 + (i % 3) * 50 - (i === 8 ? 140 : 0)} mouth={i === 3 ? 'grin' : 'neutral'} face={{hairC: i === 3 ? '#2a2024' : '#3a2a24'}} />)}
+    {Array.from({length: 9}).map((_, i) => <Extra i={i + 284} kind="kid" key={i} f={i * 13} uid={'fpk' + i} x={160 + i * 200} y={1222 + 40} h={560 + (i % 3) * 50 - (i === 8 ? 140 : 0)} mouth={i === 3 ? 'grin' : 'neutral'} face={{hairC: i === 3 ? '#2a2024' : '#3a2a24'}} />)}
   </svg>
 );
 const B07: React.FC<SP> = ({f, d, a}) => (
