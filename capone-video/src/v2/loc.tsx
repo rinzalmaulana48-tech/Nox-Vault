@@ -247,7 +247,7 @@ export const Armchair: React.FC<{x: number; y: number; c?: string; s?: number; f
 export const hipY = (y: number, h: number) => y - 446 * (h / 1736);
 // bangku/kursi sederhana di belakang figur duduk (tampak depan)
 export const Seat: React.FC<{x: number; y: number; h: number; w?: number; c?: string}> = ({x, y, h, w, c = '#5a3a26'}) => {
-  const k = h / 1736, hy = hipY(y, h), ww = w ?? 560 * k;
-  return <g>{R(x - ww / 2, hy - 20 * k, ww, 70 * k, c, 3, 6)}{R(x - ww / 2 + 10 * k, hy + 50 * k, 26 * k, y - hy - 50 * k, shadeC(c), 3)}{R(x + ww / 2 - 36 * k, hy + 50 * k, 26 * k, y - hy - 50 * k, shadeC(c), 3)}</g>;
+  const k = h / 1736, hy = hipY(y, h), ww = w ?? 620 * k, sc = shadeC(c);
+  return <g>{R(x - ww / 2, hy - 30 * k, ww, 300 * k, sc, 3, 8)}{R(x - ww / 2 - 10 * k, hy - 50 * k, ww + 20 * k, 60 * k, c, 3, 8)}{R(x - ww / 2 + 10 * k, hy + 270 * k, 30 * k, y - hy - 270 * k, sc, 3)}{R(x + ww / 2 - 40 * k, hy + 270 * k, 30 * k, y - hy - 270 * k, sc, 3)}</g>;
 };
-const shadeC = (c: string) => c === '#5a3a26' ? '#3e2818' : c;
+const shadeC = (c: string) => { const n = parseInt(c.slice(1), 16); const m = (v: number) => Math.round(v * 0.72); return '#' + [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => m(v).toString(16).padStart(2, '0')).join(''); };
