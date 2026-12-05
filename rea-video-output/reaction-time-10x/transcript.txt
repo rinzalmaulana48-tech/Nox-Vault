@@ -1,0 +1,128 @@
+[   0.0-   3.8] A fly buzzes past your face.
+[   3.8-   5.1] You don't even think.
+[   5.1-  11.1] You just catch it.
+[  11.1-  13.8] Your friend knocks his coffee off the table.
+[  13.8-  20.6] The cup hasn't even started to fall and your hand is already under it.
+[  20.6-  23.9] How?
+[  23.9-  27.4] How did you do that?
+[  27.4-  31.5] A normal human reacts in about a quarter of a second.
+[  31.5-  34.8] You react in two and a half hundreds.
+[  34.8-  40.4] So what if your reaction time was ten times faster?
+[  40.4-  42.9] Here's how it works.
+[  42.9-  47.3] Your eyes see, your brain decides, your muscles move.
+[  47.3-  50.0] Your brain got ten times faster.
+[  50.0-  52.3] Your muscles did not.
+[  52.3-  53.7] You can't move faster.
+[  53.7-  56.5] You just start earlier.
+[  56.5-  58.6] The ruler test.
+[  58.6-  62.9] A normal person lets it drop thirty centimeters.
+[  62.9-  66.7] You three millimeters.
+[  66.7-  75.4] That's not humanly possible.
+[  75.4-  78.7] To you, the whole world moves in slow motion.
+[  78.7-  82.8] A falling flower pot?
+[  83.8-  86.8] Caught.
+[  86.8-  90.8] Whoa.
+[  90.8-  93.8] Your phone slips out of your pocket.
+[  93.8-  94.8] Caught.
+[  94.8-  97.8] Somebody throws a ball at your head.
+[  97.8- 106.8] Caught that too.
+[ 106.8- 108.8] A car runs a red light.
+[ 108.8- 110.8] Everyone else freezes.
+[ 110.8- 117.8] You've already stepped back.
+[ 117.8- 119.8] Online games.
+[ 119.8- 127.8] While the other players are still seeing you, you've already aimed, shot and moved.
+[ 127.8- 129.8] Dirty wins in a row.
+[ 129.8- 134.8] They think I'm cheating.
+[ 134.8- 138.8] But what gets really crazy is sports.
+[ 138.8- 142.8] A table tennis smash crosses the table in a fifth of a second.
+[ 142.8- 144.8] Normal players guess.
+[ 144.8- 145.8] You don't.
+[ 145.8- 155.8] You watch the ball, leave the paddle, and you're already there.
+[ 155.8- 157.8] Twenty-one to zero.
+[ 157.8- 161.8] Who is this kid?
+[ 161.8- 163.8] Baseball.
+[ 163.8- 169.8] A hundred and sixty kilometer fastball reaches the plate in four tenths of a second.
+[ 169.8- 172.8] Pros have to decide before it's halfway there.
+[ 172.8- 175.8] You watch it the whole way.
+[ 175.8- 181.8] Crush it.
+[ 181.8- 184.8] Boxing.
+[ 184.8- 188.8] You see every punch coming.
+[ 188.8- 198.8] Nobody can touch you.
+[ 198.8- 199.8] Okay.
+[ 199.8- 207.8] I give up.
+[ 207.8- 211.8] But the sport that changes your life is football.
+[ 211.8- 215.8] A penalty reaches the goal in under half a second.
+[ 215.8- 217.8] Normal keepers guess a side.
+[ 217.8- 218.8] You wait.
+[ 218.8- 222.8] Watch the ball and go.
+[ 222.8- 226.8] A perfect shot into the top corner is still out of reach.
+[ 226.8- 229.8] Everything else saved.
+[ 229.8- 231.8] Nine out of ten.
+[ 231.8- 232.8] Pack your bags.
+[ 232.8- 236.8] You're going to the national team.
+[ 236.8- 239.8] Eleven games, not a single goal conceded.
+[ 239.8- 242.8] Fans are calling him the wall.
+[ 242.8- 245.8] Nobody is that fast without cheating.
+[ 245.8- 247.8] So they test you.
+[ 247.8- 248.8] No drugs.
+[ 248.8- 250.8] No tricks.
+[ 250.8- 252.8] His brain is just faster.
+[ 252.8- 256.8] They even try you in the hundred meter sprint.
+[ 256.8- 257.8] Wow.
+[ 257.8- 259.8] You're gone before anyone else moves.
+[ 259.8- 261.8] False start.
+[ 261.8- 262.8] Disqualified.
+[ 262.8- 264.8] It's a real rule.
+[ 264.8- 266.8] React faster than a tenth of a second.
+[ 266.8- 269.8] And they decide you must have guessed.
+[ 269.8- 271.8] And there's a cost.
+[ 271.8- 273.8] The world feels slow.
+[ 273.8- 275.8] Movies feel like slide shows.
+[ 275.8- 276.8] Headaches.
+[ 276.8- 278.8] Endless hunger.
+[ 278.8- 280.8] You're bored again, aren't you?
+[ 280.8- 285.8] Everything's just so slow.
+[ 285.8- 289.8] Two years later, the World Cup Final.
+[ 289.8- 292.8] 120 minutes, still zero to zero.
+[ 292.8- 294.8] Penalties.
+[ 294.8- 295.8] Save.
+[ 295.8- 296.8] Save.
+[ 296.8- 297.8] Goal.
+[ 297.8- 298.8] Top corner.
+[ 298.8- 299.8] Nobody could stop it.
+[ 299.8- 300.8] Save again.
+[ 301.8- 303.8] One last kick.
+[ 303.8- 304.8] Save it.
+[ 304.8- 308.8] And your country wins the World Cup.
+[ 308.8- 310.8] The striker runs up.
+[ 310.8- 314.8] And in that same moment, you see something nobody else sees.
+[ 314.8- 317.8] The cable holding the TV camera snaps.
+[ 317.8- 320.8] Right below it, the ball boy.
+[ 320.8- 322.8] Huh?
+[ 322.8- 324.8] Half a second.
+[ 324.8- 328.8] You're the only person in the stadium with time to choose.
+[ 328.8- 329.8] The ball.
+[ 329.8- 331.8] Or the boy.
+[ 341.8- 344.8] Behind you, the ball rolls into the empty net.
+[ 344.8- 347.8] You just lost the World Cup Final.
+[ 347.8- 350.8] 80,000 people go silent.
+[ 350.8- 354.8] Then the replay comes up on the giant screen.
+[ 354.8- 357.8] And one by one, they stand up and start clapping.
+[ 358.8- 360.8] Night.
+[ 360.8- 363.8] You just won something bigger.
+[ 368.8- 370.8] He lost the World Cup.
+[ 370.8- 372.8] But he saved a life.
+[ 372.8- 377.8] Tonight the whole world is talking about the goalkeeper who chose a boy over a trophy.
+[ 380.8- 382.8] So, you lost the Final.
+[ 382.8- 384.8] There's a World Cup every four years.
+[ 385.8- 388.8] There's only one of that kid.
+[ 389.8- 393.8] Three days later, a long black car stops outside your house.
+[ 396.8- 398.8] We've been watching you.
+[ 398.8- 404.8] How would you like to test your reflexes on something a lot faster than a football?
+[ 404.8- 406.8] Faster than a football?
+[ 406.8- 407.8] Like what?
+[ 407.8- 409.8] Get in the car.
+[ 409.8- 415.8] And with a brain 10 times faster, you'd already made up your mind before he finished the sentence.
+[ 417.8- 421.8] So what would you do with a brain 10 times faster?
+[ 421.8- 424.8] Tell us which sport you'd dominate in the comments.
+[ 425.8- 430.8] And if you'd have jumped for that kid too, hit like and subscribe for more What Ifs.
