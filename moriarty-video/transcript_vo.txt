@@ -1,0 +1,222 @@
+[  0.00-  2.06]  London, 1891.
+[  2.68-  4.28]  You run this city's crime.
+[  5.06-  7.22]  Not the murders, never the murders.
+[  7.64- 10.34]  You have never held a knife, never fired a gun,
+[ 10.82- 12.72]  never stood in a room where blood was spilled.
+[ 13.38- 14.22]  Your hands are clean.
+[ 14.90- 16.30]  Your hands have never been cleaner.
+[ 17.48- 20.72]  And yet, half of everything evil in London
+[ 20.72- 22.16]  begins at your desk.
+[ 22.70- 25.94]  The forgeries, the robberies, the men who vanish.
+[ 26.74- 29.52]  A thousand threads run out of your quiet little office
+[ 29.52- 32.70]  in every direction, and you feel every single quiver
+[ 32.70- 34.24]  of every single thread.
+[ 35.02- 36.42]  Because you are the spider.
+[ 37.12- 38.22]  And London is your web.
+[ 39.56- 40.80]  There is only one problem.
+[ 41.68- 45.06]  One man in this entire city has worked out that you exist.
+[ 45.66- 48.36]  One man has seen the web, traced the threads
+[ 48.36- 50.28]  and followed them all the way back to the center.
+[ 51.26- 51.60]  To you.
+[ 52.72- 54.26]  His name is Sherlock Holmes.
+[ 54.84- 58.08]  And right now, he is coming to pull your whole web down.
+[ 59.08- 60.78]  Remember that, remember the web.
+[ 61.44- 62.92]  Because by the end of this story,
+[ 63.24- 65.48]  he will break the one rule that kept you alive.
+[ 66.02- 67.98]  Climb to the edge of a waterfall in Switzerland
+[ 67.98- 71.18]  and reach for that man with your own two hands.
+[ 71.98- 73.82]  But first, you are a baby.
+[ 74.34- 76.04]  And nobody, not even your creator,
+[ 76.22- 77.42]  wrote down where you were born.
+[ 78.10- 79.14]  That part is true, by the way.
+[ 79.74- 81.66]  The man who invented you, Arthur Conan Doyle,
+[ 81.96- 82.98]  never gave you a childhood.
+[ 83.56- 85.80]  No village, no mother, no first word.
+[ 86.52- 88.02]  When the world finally meets you,
+[ 88.26- 90.60]  you are already finished, already perfect,
+[ 91.14- 92.20]  already terrifying.
+[ 93.28- 94.86]  What he did write down is this.
+[ 95.34- 98.04]  You are a man of good birth and excellent education.
+[ 98.62- 99.78]  And you have been given a gift
+[ 99.78-101.68]  that most men would kill for.
+[103.08-103.90]  Numbers obey you.
+[104.44-106.18]  Other boys play with wooden soldiers.
+[106.74-108.02]  You play with equations.
+[108.84-110.34]  Other boys see a falling stone.
+[110.82-112.60]  You see the mathematics of its fall,
+[112.60-115.86]  the curve of it, the exact second it will strike the ground.
+[116.76-118.58]  The world to you is not a mystery.
+[119.06-119.78]  It is a problem.
+[120.30-121.78]  And every problem has a solution.
+[122.98-123.64]  Remember the numbers.
+[124.22-125.10]  They will make you famous
+[125.10-126.76]  before you are old enough to grow a beard.
+[127.32-129.44]  And they will teach you the most dangerous lesson
+[129.44-130.42]  a man can learn.
+[130.78-133.40]  That people, too, are just problems.
+[134.22-135.60]  And problems can be solved.
+[136.32-138.04]  Moved, removed.
+[139.30-141.52]  You are 21 years old when it happens.
+[142.16-142.40]  21.
+[143.74-145.68]  You publish a treatise on the binomial theorem.
+[146.22-148.06]  It is not a schoolboy's essay.
+[148.66-150.02]  It sweeps across Europe.
+[150.26-152.64]  Grown professors, men three times your age,
+[152.78-153.36]  read your work,
+[153.60-155.98]  and understand that a new mind has arrived.
+[157.12-158.64]  Doors open, chairs are offered.
+[158.86-161.58]  A small university gives you its mathematics professorship
+[161.58-164.56]  and the students whisper about the pale young professor
+[164.56-166.88]  whose forehead is so high and domed,
+[166.98-169.76]  it seems to hold more brain than one skull should carry.
+[170.64-172.14]  Then you write the book.
+[172.96-174.48]  The Dynamics of an Asteroid.
+[175.16-176.86]  Even the title sounds like a threat.
+[177.86-179.88]  It climbs into mathematics so rarefied,
+[180.04-181.64]  so far above the ordinary,
+[181.80-182.76]  that when it is published,
+[182.94-184.64]  there is not a scientist in Europe
+[184.64-186.24]  capable of criticizing it.
+[186.56-187.02]  Not one.
+[187.90-190.90]  You have written a book that only you can fully read.
+[191.96-194.96]  You are, by every measure the world respects, a success.
+[195.52-197.90]  A professor, an author, a genius.
+[198.58-201.46]  So why is your name being whispered in the corridors?
+[202.20-203.92]  Why do the other professors lower their voices
+[203.92-204.64]  when you pass?
+[206.22-206.98]  Dark rumors.
+[207.68-209.08]  That is all Doyle ever calls them.
+[209.38-210.20]  Dark rumors.
+[210.92-212.62]  Gathering around the brilliant young professor
+[212.62-214.94]  like smoke around a fire nobody can see.
+[216.00-217.10]  Nobody proves anything.
+[217.76-220.12]  Nobody ever proves anything about you.
+[220.62-222.48]  That becomes your signature, your whole life.
+[223.18-224.40]  Everyone senses the fire.
+[225.06-226.16]  No one ever finds the flame.
+[227.00-229.12]  But the university does not need proof.
+[230.20-231.68]  Institutions run on reputation,
+[232.24-233.42]  and yours is rotting.
+[234.38-235.38]  The whispers get louder.
+[236.22-238.46]  The doors that open so fast begin to close.
+[239.64-241.62]  And so the professor resigns.
+[241.90-242.38]  Say it plainly,
+[242.74-244.64]  because it is the hinge of your entire life.
+[245.58-246.88]  At the height of your powers,
+[247.10-249.50]  with the finest mathematical mind of your generation,
+[249.90-251.60]  the respectable world looks at you
+[251.60-253.24]  and quietly shows you the door.
+[254.68-255.08]  Fine.
+[256.16-259.20]  If the respectable world does not want Professor Moriarty,
+[259.84-262.42]  then Professor Moriarty will stop being respectable.
+[263.68-264.36]  You move to London.
+[265.02-267.80]  On paper, you become a coach, a tutor.
+[268.40-270.76]  You prepare young officers for their army examinations,
+[271.22-273.94]  and you are very good at it.
+[274.24-276.68]  Because you are very good at everything.
+[277.42-278.86]  It is the perfect cover.
+[279.46-280.38]  Who suspects a tutor?
+[281.38-284.48]  But a mind like yours does not stay small for long.
+[285.16-287.28]  London is the richest city on earth,
+[287.76-290.10]  and underneath it, like a second city in the dark,
+[290.36-291.34]  runs its crime.
+[292.12-293.12]  Thousands of criminals.
+[293.62-296.06]  Thaves, forgers, blackmailers, killers.
+[296.96-297.78]  All of them talented.
+[298.58-300.20]  All of them stupid.
+[301.22-302.92]  Working alone, getting caught,
+[303.40-305.04]  wasting their gifts on pennies.
+[305.76-306.74]  You look at that chaos
+[306.74-308.88]  the way you once looked at a falling stone.
+[309.46-310.90]  You see the pattern in it.
+[311.36-312.38]  You see the problem.
+[313.16-314.42]  And you solve it.
+[315.60-317.46]  You give London's criminals the one thing
+[317.46-319.02]  they have never had.
+[319.88-320.32]  Organization.
+[321.68-322.68]  This is how it works.
+[323.20-323.90]  And remember the rules,
+[324.26-325.34]  because you will live by them
+[325.34-327.50]  and you will die by breaking them.
+[328.26-330.54]  Rule one, you never commit a crime.
+[331.22-331.48]  Ever.
+[332.16-333.40]  Your agents commit crimes.
+[333.78-335.38]  Your agents' agents commit crimes.
+[336.10-337.02]  Between you and the knife,
+[337.14-338.40]  there are always five men,
+[338.90-341.22]  and none of them knows the name of the man above him.
+[341.98-345.26]  Rule two, you never give an order that can be traced.
+[346.28-347.34]  Messages come through cutouts,
+[347.70-348.58]  through ciphers,
+[349.00-350.46]  through harmless men like Porlock,
+[350.98-352.50]  a wavering, nervous creature
+[352.50-354.08]  who writes to detectives in code
+[354.08-356.10]  and trembles at the sound of your name.
+[357.46-360.22]  Rule three, you take your cut of everything.
+[361.20-363.54]  Half the evil in this city pays rent to your desk,
+[363.88-366.76]  and the men who pay it have never seen your face.
+[367.92-370.56]  And rule four, the rule above all rules.
+[371.22-373.54]  You never, ever go yourself.
+[374.84-375.76]  You sit motionless,
+[376.32-378.14]  like a spider in the center of its web.
+[379.14-380.76]  The web has a thousand radiations,
+[381.02-383.08]  and you know every quiver of each of them.
+[384.06-385.36]  That is not my description of you.
+[386.08-386.52]  That is his.
+[387.74-389.84]  Holmes himself could not have praised you better
+[389.84-391.02]  if you had paid him.
+[392.02-393.12]  Empires rise on this.
+[394.26-395.82]  Yours rises in silence.
+[397.16-397.62]  Years pass.
+[398.48-399.74]  You go rich on crimes.
+[399.74-402.14]  The police do not even know are connected.
+[403.06-406.10]  Scotland Yard arrests your threats one by one,
+[406.34-408.82]  and the spider simply spins new ones.
+[409.54-410.82]  They are fighting a web,
+[411.36-413.34]  and they do not believe in the spider.
+[414.22-416.36]  Until the day a thread gets pulled
+[416.36-418.00]  in a country house in Sussex,
+[418.78-421.90]  and a message in cipher arrives from your trembling Porlock,
+[422.56-424.34]  and a detective in a dressing gown
+[424.34-428.06]  sits up in Baker Street and begins at last
+[428.06-430.14]  to see the shape of the whole web.
+[431.24-433.92]  His name has been in your ear for years.
+[434.42-435.28]  Of course it has.
+[435.78-436.92]  You know every quiver,
+[437.70-439.50]  and this quiver is different.
+[440.18-441.78]  This one is a mind,
+[442.62-446.18]  the only other mind in London that works like yours.
+[447.96-450.16]  Sherlock Holmes calls you the Napoleon of crime.
+[450.92-451.84]  Nobody else in your life
+[451.84-454.00]  ever pays you a compliment that large.
+[454.82-456.84]  And then, on the 4th of January,
+[457.48-458.54]  he crosses your path.
+[459.58-460.46]  He interferes.
+[461.18-463.96]  A plan of yours, delicate months in the building,
+[464.32-466.80]  collapses because one consulting detective
+[466.80-470.24]  put his finger exactly where your thread was thinnest.
+[471.16-472.98]  So you do something you have never done.
+[473.70-476.32]  You go yourself, only to talk.
+[476.82-477.86]  That is what you tell yourself.
+[478.50-480.56]  You walk to 221B Baker Street,
+[480.94-482.24]  alone, unannounced,
+[482.70-485.52]  and you sit down across from the only man alive
+[485.52-486.84]  who understands you.
+[487.46-490.14]  And the two of you speak the way chess masters speak,
+[490.48-492.16]  politely, over the board,
+[492.44-494.34]  while the pieces sharpen their knives.
+[495.28-497.80]  Everything I have to say has already crossed your mind,
+[497.94-498.52]  he tells you.
+[499.08-501.14]  And you answer, calm as snowfall,
+[501.86-503.82]  then possibly my answer has crossed yours.
+[504.58-506.46]  He shows you the revolver in his pocket.
+[506.94-508.92]  You show him that you already knew it was there.
+[509.54-510.58]  You give him his choice,
+[511.04-513.20]  the only choice you ever give anyone.
+[513.76-516.34]  Stand clear of my path or be destroyed.
+[517.20-517.72]  He refuses.
+[518.50-519.36]  Of course he refuses.
+[519.86-522.26]  He is the one man in London who is not for sale,
+[522.74-524.54]  not for frightening, not for solving.
+[525.32-528.74]  You walk out into the fog and the war begins.
+1380 kata -> /tmp/claude-0/-home-user-Project-Port/c3bd5ae2-2c7a-542a-a02a-10b4db842275/scratchpad/vo2/vo_words_raw.json | durasi audio 529.29 s
