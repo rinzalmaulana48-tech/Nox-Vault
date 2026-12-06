@@ -30,6 +30,9 @@ export const AHolmesGown = mkA({top: 'vest', c1: '#f6f3ee', c1s: '#d8d2c8', vest
   pants: '#2a2c34', pantsS: '#1c1e24', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'}, HOL, 0.9, 0.8);
 export const AHolmesStreet = mkA({top: 'suit', c1: '#2a2e3e', c1s: '#1c1f2b', stripe: null, shirt: '#f6f3ee', shirtS: '#d8d2c8', tie: null, frock: true, waistcoat: '#22242c',
   pants: '#2a2c34', pantsS: '#1c1e24', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'}, HOL, 0.9, 0.8);
+/** Holmes dalam jubah rumah (dressing gown) */
+export const AHolmesRobe = mkA({top: 'suit', c1: '#8a6a5a', c1s: '#6a4e42', stripe: null, shirt: '#f6f3ee', shirtS: '#d8d2c8', tie: null, frock: true, waistcoat: '#22242c',
+  pants: '#2a2c34', pantsS: '#1c1e24', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'}, HOL, 0.9, 0.8);
 
 // ---------- KELUARGA & JARINGAN MORIARTY (fan-art) ----------
 /** Albert: kakak angkat, rambut cokelat belah samping sampai tengkuk, mata hijau, setelan hijau tua */

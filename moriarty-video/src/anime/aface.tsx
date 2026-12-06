@@ -14,7 +14,7 @@ export type AFaceP = {
   skin?: string; skinSh?: string; blush?: number;
   w?: number; jaw?: number; chin?: number; top?: number;
   hair?: AHair; hairC?: string; hairHi?: string; streak?: string | null; strands?: number; back?: 'nape' | 'short' | 'tail';
-  bang?: 1 | -1; sideLen?: number; scar?: boolean; stubble?: boolean;   // fringe: poni panjang menutup satu mata (sisi bang), helai samping sepanjang sideLen
+  bang?: 1 | -1; sideLen?: number; scar?: boolean; stubble?: boolean; female?: boolean;   // fringe: poni panjang menutup satu mata (sisi bang), helai samping sepanjang sideLen
   iris?: string; irisD?: string; lid?: number; tsuri?: number; eyeS?: number; bags?: number; ey?: number;
   glasses?: boolean; hat?: Hat; hatC?: string; band?: string;
   beard?: 'none' | 'full' | 'mutton'; must?: 'none' | 'thick' | 'walrus'; age?: number; browW?: number; nose?: number;
@@ -43,7 +43,7 @@ export const AFace: React.FC<AFaceP> = (p) => {
   const {f = 0, uid, seed = 3, mouth = 'neutral', brow = 'neutral', eyes = 'auto', look = 0, skin = '#f1dccf', skinSh = '#d2b0a4', blush = 0,
     w = 148, jaw = 90, chin = 532, top = 74, hair = 'messy', hairC = '#2a2430', hairHi, streak = null, strands = 0, back = 'short',
     iris = '#6f8696', irisD = '#26323c', lid = 0.2, tsuri = 0.4, eyeS = 1.12, bags = 0, ey = 316, glasses = false, hat = 'none', hatC = '#26242c', band = '#3a3440',
-    beard = 'none', must = 'none', age = 0, browW = 7, nose = 1, bang = 1, sideLen = 560, scar = false, stubble = false} = p;
+    beard = 'none', must = 'none', age = 0, browW = 7, nose = 1, bang = 1, sideLen = 560, scar = false, stubble = false, female = false} = p;
   const id = (k: string) => uid + k;
   const cx = 337;
   const hi = hairHi || shade(hairC, 1.9);
@@ -118,6 +118,7 @@ export const AFace: React.FC<AFaceP> = (p) => {
     return 'M' + [...Lp, [cx, len - 70] as Pt, ...R].map((q) => `${q[0]} ${q[1]}`).join(' L') + ` C${cx + w * 0.7} ${top - 30} ${cx - w * 0.7} ${top - 30} ${Lp[0][0]} ${Lp[0][1]} Z`;
   };
   if (hair !== 'bald' && hair !== 'none') backH = <>
+    {female ? <circle cx={cx} cy={top - 30} r={74} fill={hs} stroke={OL} strokeWidth={LW} /> : null}
     {back === 'tail' ? P(`M${cx + w * 0.3} 430 C${cx + w + 40} 440 ${cx + w + 70} 520 ${cx + w + 60} 640 L${cx + w + 36} 600 L${cx + w + 30} 660 C${cx + w + 10} 560 ${cx + w - 10} 500 ${cx + w * 0.2} 470 Z`, hs, LW) : null}
     {back === 'tail' ? <ellipse cx={cx + w * 0.72} cy={448} rx={18} ry={14} fill="#8a2a30" stroke={OL} strokeWidth={FW} /> : null}
     {P(backPath(back === 'nape' ? 430 : back === 'tail' ? 420 : 380), hs, LW)}
@@ -216,6 +217,7 @@ export const AFace: React.FC<AFaceP> = (p) => {
       {L(`M${cx + 8} ${ny - 50} Q${cx + 14} ${ny - 22} ${cx + 10} ${ny}`, shade(skinSh, 0.85), FW * 0.9)}
       {L(`M${cx - 8} ${ny + 2} Q${cx + 2} ${ny + 8} ${cx + 12} ${ny}`, OL, FW)}
       {/* mulut */}
+      {female ? <ellipse cx={cx} cy={my + 10} rx={16} ry={6} fill="#d0707a" opacity={0.7} /> : null}
       {m === 'neutral' ? <>{L(`M${cx - 22} ${my} Q${cx} ${my + 3} ${cx + 22} ${my - 1}`, OL, FW * 1.1)}{L(`M${cx - 8} ${my + 16} L${cx + 8} ${my + 16}`, skinSh, FW)}</> : null}
       {m === 'smile' ? <>{L(`M${cx - 24} ${my + 1} Q${cx + 2} ${my + 6} ${cx + 28} ${my - 10}`, OL, FW * 1.1)}{L(`M${cx + 24} ${my - 14} l8 6`, OL, FW * 0.8)}</> : null}
       {m === 'frown' ? L(`M${cx - 22} ${my + 6} Q${cx} ${my - 6} ${cx + 22} ${my + 6}`, OL, FW * 1.1) : null}
@@ -243,13 +245,29 @@ export const AFace: React.FC<AFaceP> = (p) => {
   );
 };
 
-export type ACastP = {f: number; x: number; y: number; h: number; pose?: Pose; uid: string; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number; flip?: boolean; seed?: number; tilt?: number; opacity?: number; outfit?: Outfit; face?: Partial<AFaceP>; hs?: number; bw?: number; shadow?: boolean};
+/** kepala tampak belakang (anime): rambut menutup tengkorak + helai tengkuk */
+export const ABack: React.FC<{uid: string; hairC?: string; skin?: string; w?: number; chin?: number; top?: number; hat?: Hat; hatC?: string; band?: string; long?: number}> = ({uid, hairC = '#2a2430', skin = '#f1dccf', w = 146, chin = 536, top = 70, hat = 'none', hatC = '#26242c', band = '#3a3440', long = 0}) => {
+  const cx = 337, hs = shade(hairC, 0.8);
+  const len = 420 + long;
+  return (
+    <g>
+      {P(`M${cx - w + 10} 300 C${cx - w - 26} 282 ${cx - w - 30} 352 ${cx - w + 2} 388 Z`, skin)}{P(`M${cx + w - 10} 300 C${cx + w + 26} 282 ${cx + w + 30} 352 ${cx + w - 2} 388 Z`, skin)}
+      {P(`M${cx - 50} ${chin - 40} L${cx + 50} ${chin - 40} L${cx + 46} ${chin + 40} L${cx - 46} ${chin + 40} Z`, skin, LW * 0.8)}
+      {P(`M${cx} ${top - 40} C${cx - w * 0.62} ${top - 38} ${cx - w - 26} ${top + 90} ${cx - w - 10} ${top + 230} C${cx - w} 360 ${cx - w + 20} ${len} ${cx - w + 40} ${len + 20} L${cx - 60} ${len - 10} L${cx - 20} ${len + 40} L${cx + 20} ${len - 10} L${cx + 60} ${len + 40} L${cx + w - 40} ${len + 20} C${cx + w - 20} ${len} ${cx + w} 360 ${cx + w + 10} ${top + 230} C${cx + w + 26} ${top + 90} ${cx + w * 0.62} ${top - 38} ${cx} ${top - 40} Z`, hairC)}
+      {[-0.5, -0.15, 0.2, 0.5].map((k, j) => <React.Fragment key={j}>{L(`M${cx + w * k} ${top - 20} Q${cx + w * k * 1.2} ${top + 160} ${cx + w * k * 0.9} ${len - 20}`, hs, FW, 0.9)}</React.Fragment>)}
+      <g transform={`translate(${cx} ${top - 92}) scale(1.12) translate(${-cx} 0)`}><HatG hat={hat} c={hatC} cs={shade(hatC)} band={band} cx={cx} uid={uid} /></g>
+    </g>
+  );
+};
+
+export type ACastP = {back?: boolean; f: number; x: number; y: number; h: number; pose?: Pose; uid: string; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number; flip?: boolean; seed?: number; tilt?: number; opacity?: number; outfit?: Outfit; face?: Partial<AFaceP>; hs?: number; bw?: number; shadow?: boolean; only?: 'arms' | 'body'};
 /** pembuat tokoh anime: badan rig yang sama, kepala AFace */
 export const mkA = (defOut: Outfit, defFace: Partial<AFaceP>, defHs = 0.92, defBw = 0.8) => (p: ACastP) => {
-  const F = {...defFace, ...p.face};
+  const F = Object.fromEntries(Object.entries({...defFace, ...p.face}).filter(([, v]) => v !== undefined)) as Partial<AFaceP>;
   return (
     <Figure f={p.f} uid={p.uid} x={p.x} y={p.y} h={p.h} outfit={p.outfit || defOut} pose={p.pose} flip={p.flip} tilt={p.tilt} opacity={p.opacity} hs={p.hs ?? defHs} bw={p.bw ?? defBw} shadow={p.shadow} neckW={0.48} neckX={322}
       skin={F.skin || '#f1dccf'} skinS={F.skinSh || '#d2b0a4'}
-      head={<AFace f={p.f} uid={p.uid + 'af'} seed={p.seed} mouth={p.mouth} brow={p.brow} eyes={p.eyes} look={p.look} {...F} />} />
+      back={p.back} only={p.only}
+      head={p.back ? <ABack uid={p.uid + 'ab'} hairC={F.hairC} skin={F.skin} w={F.w} chin={F.chin} top={F.top} hat={F.hat} hatC={F.hatC} band={F.band} long={F.hair === 'fringe' ? 60 : 0} /> : <AFace f={p.f} uid={p.uid + 'af'} seed={p.seed} mouth={p.mouth} brow={p.brow} eyes={p.eyes} look={p.look} {...F} />} />
   );
 };

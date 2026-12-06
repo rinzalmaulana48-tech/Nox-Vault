@@ -541,7 +541,7 @@ export const Cards: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1
     {[-2, -1, 0, 1, 2].map((i) => <g key={i} transform={`rotate(${i * 12} 0 120)`}>{R(-45, -70, 90, 130, '#f6f0e0', 3, 8)}<text x={-30} y={-36} fontFamily="Fredoka" fontWeight={700} fontSize={28} fill={i % 2 ? '#c8283c' : OL}>{['A', 'K', 'Q', 'J', '10'][i + 2]}</text></g>)}
   </g>
 );
-export const Magazine: React.FC<{x: number; y: number; s?: number; r?: number; title?: string; children?: React.ReactNode; id: string}> = ({x, y, s = 1, r = 0, title = 'THE WEEKLY', children, id}) => (
+export const Magazine: React.FC<{x: number; y: number; s?: number; r?: number; title?: string; children?: React.ReactNode; id: string; foot?: string}> = ({x, y, s = 1, r = 0, title = 'THE WEEKLY', children, id, foot = '15 CENTS · 1930'}) => (
   <g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
     <defs><clipPath id={id}><rect x={-300} y={-400} width={600} height={800} /></clipPath></defs>
     {R(-300, -400, 600, 800, '#c8283c', 0)}
@@ -549,7 +549,7 @@ export const Magazine: React.FC<{x: number; y: number; s?: number; r?: number; t
     {R(-300, -400, 600, 120, '#c8283c', 0)}
     <text x={0} y={-310} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={86} fill="#fff3dc">{title}</text>
     {R(-300, -400, 600, 800, 'none', LW + 6)}
-    <text x={-270} y={370} fontFamily="Fredoka" fontWeight={700} fontSize={30} fill="#fff3dc">15 CENTS · 1930</text>
+    <text x={-270} y={370} fontFamily="Fredoka" fontWeight={700} fontSize={30} fill="#fff3dc">{foot}</text>
   </g>
 );
 export const Silhouette: React.FC<{x: number; y: number; s?: number; c?: string; hat?: boolean; arms?: 'up' | 'down'; o?: number}> = ({x, y, s = 1, c = '#1d1220', hat = true, arms = 'down', o = 1}) => (

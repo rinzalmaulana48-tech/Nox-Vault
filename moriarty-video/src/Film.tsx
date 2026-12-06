@@ -6,13 +6,18 @@ import {Grain} from './cap/kit';
 import {useFonts2, Vig, Handle} from './v2/core';
 import type {SP} from './v2/tpl';
 import {ROWS1} from './shots/s1';
+import {ROWS2} from './shots/s2';
+import {ROWS3} from './shots/s3';
+import {ROWS4} from './shots/s4';
+import {ROWS5} from './shots/s5';
+import {ROWS6} from './shots/s6';
 
 const T = (s: number) => Math.round(s * 30);
 type Row = [number, React.FC<SP>];
 // Tambahkan ROWS2, ROWS3, ... (satu file per bab) di sini.
-export const SHOTS: Row[] = [...ROWS1];
+export const SHOTS: Row[] = [...ROWS1, ...ROWS2, ...ROWS3, ...ROWS4, ...ROWS5, ...ROWS6];
 // Detik akhir film = panjang VO (lihat ffprobe public/vo.wav).
-export const END = 30.0;
+export const END = 536.0;
 
 const Shot: React.FC<{C: React.FC<SP>; s: number; e: number}> = ({C, s, e}) => {
   const f = useCurrentFrame();
