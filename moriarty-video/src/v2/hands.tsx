@@ -1,7 +1,7 @@
 // IK lengan + properti yang benar-benar digenggam (koordinat badan 1000x1780, kepalan di (0,48) lokal tangan)
 import React from 'react';
 import {OL} from '../cap/kit';
-import {Hand, Pose, shade} from '../cap/chars';
+import {Hand, Pose, shade, solveArm, heldNode} from '../cap/chars';
 
 const L1 = 292, L2 = 292;
 const SH = {L: [296, 392], R: [718, 392]} as const;
@@ -15,36 +15,20 @@ export const toBody = (fig: {x: number; y: number; h: number; flip?: boolean}, X
 // properti tegak dunia di tangan ArmIn (ang = sudut ArmIn)
 export const inHand = (ang: number, node: React.ReactNode, r = 0) => <g transform={`translate(0 48) rotate(${-ang + r})`}>{node}</g>;
 
-// sudut bahu (a) & siku (e) supaya pusat kepalan tepat di (tx,ty) koordinat badan
-export const ik = (side: 'L' | 'R', tx: number, ty: number, bw = 1, bend: 'out' | 'in' = 'out') => {
-  const [px, py] = SH[side];
-  const bx = 507 + (tx - 507) / bw;
-  let vx = bx - px; const vy = ty - py;
-  if (side === 'R') vx = -vx;
-  let d = Math.hypot(vx, vy);
-  d = Math.min(L1 + L2 - 2, Math.max(80, d));
-  const phi = Math.atan2(-vx, vy);
-  const al = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d))));
-  const be = Math.acos(Math.min(1, Math.max(-1, (L1 * L1 + L2 * L2 - d * d) / (2 * L1 * L2))));
-  // dua solusi; 'out' = siku ke luar badan (komponen x lokal lengan atas paling negatif)
-  const a1 = phi + al, a2 = phi - al;
-  const outIs1 = Math.sin(a1) >= Math.sin(a2);
-  const use1 = bend === 'out' ? outIs1 : !outIs1;
-  return use1 ? {a: a1 * D, e: -(Math.PI - be) * D} : {a: a2 * D, e: (Math.PI - be) * D};
-};
+// sudut bahu (a), siku (e) & pemendekan (fs) — lihat solveArm di cap/chars
+export const ik = (side: 'L' | 'R', tx: number, ty: number, bw = 1, bend: 'out' | 'in' = 'out') => solveArm(side, tx, ty, bw, bend);
 
 // properti tegak dunia di kepalan (membatalkan rotasi lengan); r = rotasi dunia properti
-export const held = (side: 'L' | 'R', a: number, e: number, node: React.ReactNode, r = 0) =>
-  <g transform={`translate(0 48) rotate(${-e}) rotate(${-a})${side === 'R' ? ' scale(-1 1)' : ''} rotate(${r})`}>{node}</g>;
+export const held = (side: 'L' | 'R', a: number, e: number, node: React.ReactNode, r = 0) => heldNode(side, a, e, node, r);
 
-// pose satu lengan menuju target dengan properti opsional
-export const reach = (side: 'L' | 'R', tx: number, ty: number, o: {bw?: number; bend?: 'out' | 'in'; front?: boolean; hand?: Hand; prop?: React.ReactNode; r?: number; behind?: boolean} = {}): Pose => {
-  const {a, e} = ik(side, tx, ty, o.bw ?? 1, o.bend ?? 'out');
+// pose satu lengan menuju target dengan properti opsional. Sudut diselesaikan ulang oleh Figure
+// memakai lebar badan sebenarnya (ikL/ikR), jadi tangan tepat di target untuk tokoh mana pun.
+export const reach = (side: 'L' | 'R', tx: number, ty: number, o: {bw?: number; bend?: 'out' | 'in'; front?: boolean; hand?: Hand; prop?: React.ReactNode; r?: number; behind?: boolean; maxBend?: number} = {}): Pose => {
   const hand = o.hand ?? (o.prop ? 'hold' : 'fist');
-  const pr = o.prop ? held(side, a, e, o.prop, o.r ?? 0) : undefined;
+  const t = {x: tx, y: ty, bend: o.bend ?? 'out', prop: o.prop, r: o.r ?? 0, maxBend: o.maxBend};
   return side === 'L'
-    ? {armL: a, elbL: e, handL: hand, foreFrontL: o.front ?? true, propL: pr, pbL: o.behind}
-    : {armR: a, elbR: e, handR: hand, foreFrontR: o.front ?? true, propR: pr, pbR: o.behind};
+    ? {ikL: t, handL: hand, foreFrontL: o.front ?? true, pbL: o.behind}
+    : {ikR: t, handR: hand, foreFrontR: o.front ?? true, pbR: o.behind};
 };
 
 const sk = (d: string, fill: string, w = 4) => <path d={d} fill={fill} stroke={OL} strokeWidth={w} strokeLinejoin="round" strokeLinecap="round" />;

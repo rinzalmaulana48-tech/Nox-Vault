@@ -418,7 +418,10 @@ export const HatG: React.FC<{hat: Hat; c: string; cs: string; band: string; cx: 
 export type Hand = 'relax' | 'fist' | 'point' | 'open' | 'cigar' | 'hold' | 'none';
 export type Pose = {armL?: number; armR?: number; elbL?: number; elbR?: number; handL?: Hand; handR?: Hand; foreFrontL?: boolean; foreFrontR?: boolean;
   legL?: number; legR?: number; kneeL?: number; kneeR?: number; head?: number; bob?: number; propL?: React.ReactNode; propR?: React.ReactNode; sit?: boolean;
-  pbL?: boolean; pbR?: boolean; under?: React.ReactNode; over?: React.ReactNode; breathe?: number};
+  pbL?: boolean; pbR?: boolean; under?: React.ReactNode; over?: React.ReactNode; breathe?: number;
+  fsL?: number; fsR?: number; ikL?: IKT; ikR?: IKT};
+/** target IK yang diselesaikan Figure dengan lebar badan (bw) sebenarnya */
+export type IKT = {x: number; y: number; bend?: 'out' | 'in'; prop?: React.ReactNode; r?: number; maxBend?: number};
 export type Outfit = {
   top: 'suit' | 'vest' | 'shirt' | 'robe' | 'dress' | 'uniform' | 'judge' | 'sweater';
   c1: string; c1s: string; stripe?: string | null; shirt?: string; shirtS?: string; tie?: string | null; tieS?: string; pants?: string; pantsS?: string; pstripe?: string | null;
@@ -458,6 +461,38 @@ export const OUT: Record<string, Outfit> = {
 };
 
 const SHP = {L: [296, 392] as const, R: [718, 392] as const};
+const ARM_L = 292;
+/** IK lengan realistis: tekukan siku di bidang layar dibatasi (maxBend); sisa jarak
+ *  dicapai dengan memendekkan lengan (fs < 1) = lengan mengarah ke kamera, bukan 'nekuk'. */
+export const solveArm = (side: 'L' | 'R', tx: number, ty: number, bw = 1, bend: 'out' | 'in' = 'out', maxBend = 125) => {
+  const px = 507 + (SHP[side][0] - 507) * bw, py = SHP[side][1];
+  let vx = tx - px; const vy = ty - py;
+  if (side === 'R') vx = -vx;
+  const d = Math.max(40, Math.hypot(vx, vy));
+  const phi = Math.atan2(-vx, vy);
+  // target di bawah bahu: lengan bawah lebih mengarah ke kamera (bukan menekuk lebar ke samping)
+  const kb = Math.min(1, Math.max(0, vy / 260));
+  const mb = ((maxBend - kb * Math.max(0, maxBend - 60)) * Math.PI) / 180;
+  let fs = 1, dev = 0;
+  if (d < 2 * ARM_L) {
+    dev = 2 * Math.acos(d / (2 * ARM_L));
+    if (dev > mb) {
+      fs = d / (2 * ARM_L * Math.cos(mb / 2)); dev = mb;
+      if (fs < 0.4) { fs = 0.4; dev = 2 * Math.acos(Math.min(1, d / (2 * ARM_L * fs))); }
+    }
+  }
+  const D = 180 / Math.PI;
+  // siku selalu ke luar badan (paling alami dari depan); 'bend' hanya dipakai bila keduanya sama
+  const sol = (sg: number) => ({a: (phi + (sg * dev) / 2) * D, e: -sg * dev * D, fs});
+  const A = sol(1), B = sol(-1);
+  const wd = 0.35 + 1.4 * kb; // target rendah: siku menggantung ke bawah, lengan bawah menjulur ke depan
+  const out = (r: {a: number}) => Math.sin(r.a / D) + wd * Math.cos(r.a / D);
+  if (Math.abs(out(A) - out(B)) < 0.02) return bend === 'out' ? A : B;
+  return out(A) >= out(B) ? A : B;
+};
+/** properti tegak dunia di kepalan (membatalkan rotasi lengan) */
+export const heldNode = (side: 'L' | 'R', a: number, e: number, node: React.ReactNode, r = 0) =>
+  <g transform={`translate(0 48) rotate(${-e}) rotate(${-a})${side === 'R' ? ' scale(-1 1)' : ''} rotate(${r})`}>{node}</g>;
 const HIP = {L: [409, 960] as const, R: [605, 960] as const};
 const ARM = {
   upper: 'M-48 12 C-50 -18 -24 -36 2 -36 C28 -36 50 -18 48 12 L44 286 C44 312 -42 312 -42 286 Z',
@@ -522,29 +557,49 @@ const HandG: React.FC<{t: Hand; uid: string; flip: boolean; skin: string; skinS:
   );
 };
 
-const ArmG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; e: number; hand: Hand; front?: boolean; uid: string; skin: string; skinS: string; prop?: React.ReactNode; behind?: boolean}> = ({side, o, a, e, hand, front, uid, skin, skinS, prop, behind}) => {
+const ArmG: React.FC<{side: 'L' | 'R'; o: Outfit; a: number; e: number; hand: Hand; front?: boolean; uid: string; skin: string; skinS: string; prop?: React.ReactNode; behind?: boolean; fs?: number; bw?: number}> = ({side, o, a, e, hand, front, uid, skin, skinS, prop, behind, fs = 1, bw = 1}) => {
   const flip = side === 'R';
   const [px, py] = SHP[side];
   const c = o.sleeve || o.c1, cs = o.sleeveS || o.c1s;
   const dx = flip ? 22 : -22;
   const cuffC = o.top === 'shirt' || o.top === 'sweater' || o.top === 'vest' ? null : (o.shirt || '#f1ede4');
-  const fore = (
-    <g transform={`translate(0 292) rotate(${e})`}>
-      <Cel id={uid + 'fa'} d={ARM.fore} c={c} s={cs} dx={dx * 0.8} dy={-6} line>
-        {o.stripe ? stripes(-60, 60, -30, 240, o.stripe) : null}
+  const wk = 0.3 + 0.7 * bw;              // lebar lengan mengikuti badan, tanpa geser (shear)
+  const U = ARM_L * fs, Fh = 244 * fs;
+  const hk = 1 + (1 - fs) * 0.4;          // tangan sedikit membesar saat mengarah ke kamera
+  const segT = `scale(${wk} ${fs})`;
+  const foreT = `translate(0 ${U}) rotate(${e})`;
+  // lintasan 1: siluet gabungan (garis luar tanpa sambungan di siku)
+  const sil = (
+    <g>
+      <path d={ARM.upper} transform={segT} fill={OL} stroke={OL} strokeWidth={OW * 2} strokeLinejoin="round" />
+      <circle cx={0} cy={U} r={42 * wk + OW} fill={OL} />
+      <g transform={foreT}><g transform={segT}><path d={ARM.fore} fill={OL} stroke={OL} strokeWidth={OW * 2} strokeLinejoin="round" />{cuffC ? <path d={ARM.cuff} fill={OL} stroke={OL} strokeWidth={OW * 2} strokeLinejoin="round" /> : null}</g></g>
+    </g>
+  );
+  const upper = (
+    <g transform={segT}>
+      <Cel id={uid + 'ua'} d={ARM.upper} c={c} s={cs} dx={dx} dy={-6} line={false}>
+        {o.stripe ? stripes(-60, 60, -60, 320, o.stripe) : null}
       </Cel>
-      {cuffC ? <Cel id={uid + 'cf'} d={ARM.cuff} c={cuffC} s={o.shirtS || '#cfc8ba'} dx={flip ? 8 : -8} dy={0} w={FINE} /> : null}
-      <g transform="translate(0 244)"><HandG t={hand} uid={uid} flip={flip} skin={skin} skinS={skinS} ring={o.ring && side === 'R'} prop={prop} behind={behind} /></g>
+    </g>
+  );
+  const elbow = <g><circle cx={0} cy={U} r={42 * wk} fill={cs} /><circle cx={dx * 0.3} cy={U - 4} r={36 * wk} fill={c} /></g>;
+  const fore = (
+    <g transform={foreT}>
+      <g transform={segT}>
+        <Cel id={uid + 'fa'} d={ARM.fore} c={c} s={cs} dx={dx * 0.8} dy={-6} line={false}>
+          {o.stripe ? stripes(-60, 60, -30, 240, o.stripe) : null}
+        </Cel>
+        {cuffC ? <Cel id={uid + 'cf'} d={ARM.cuff} c={cuffC} s={o.shirtS || '#cfc8ba'} dx={flip ? 8 : -8} dy={0} w={FINE} /> : null}
+      </g>
+      {Math.abs(e) > 25 ? ln(`M${-30 * wk} ${-10} C${-10 * wk} ${2} ${10 * wk} ${2} ${28 * wk} ${-8}`, cs, 3) : null}
+      <g transform={`translate(0 ${Fh}) scale(${hk})`}><HandG t={hand} uid={uid} flip={flip} skin={skin} skinS={skinS} ring={o.ring && side === 'R'} prop={prop} behind={behind} /></g>
     </g>
   );
   return (
-    <g transform={`translate(${px} ${py}) scale(${flip ? -1 : 1} 1) rotate(${a})`}>
-      {!front ? fore : null}
-      <Cel id={uid + 'ua'} d={ARM.upper} c={c} s={cs} dx={dx} dy={-6}>
-        {o.stripe ? stripes(-60, 60, -60, 320, o.stripe) : null}
-      </Cel>
-      {ln('M-38 230 C-22 238 -6 240 10 236', cs, 3)}
-      {front ? fore : null}
+    <g transform={`translate(${px} ${py}) scale(${1 / bw} 1) scale(${flip ? -1 : 1} 1) rotate(${a})`}>
+      {sil}
+      {!front ? <>{fore}{elbow}{upper}</> : <>{upper}{elbow}{fore}</>}
     </g>
   );
 };
@@ -789,10 +844,16 @@ export const Figure: React.FC<FigP> = ({f = 0, uid, x, y, h, outfit: o, pose = {
   );
   const skirt = o.top === 'dress';
   const sit = !!pose.sit, SD = sit ? 330 : 0;
+  const sv = (side: 'L' | 'R', a0: number, e0: number, fs0: number | undefined, prop0: React.ReactNode, t?: IKT) => {
+    if (!t) return {a: a0, e: e0, fs: fs0 ?? 1, prop: prop0};
+    const r = solveArm(side, t.x, t.y, bw, t.bend ?? 'out', t.maxBend ?? 125);
+    return {...r, prop: t.prop ? heldNode(side, r.a, r.e, t.prop, t.r ?? 0) : undefined};
+  };
+  const AL = sv('L', armL, elbL, pose.fsL, pose.propL, pose.ikL), AR = sv('R', armR, elbR, pose.fsR, pose.propR, pose.ikR);
   const arms = (
     <>
-      <ArmG side="L" o={o} a={armL} e={elbL} hand={handL} front={pose.foreFrontL} uid={uid + 'aL'} skin={skin} skinS={skinS} prop={pose.propL} behind={pose.pbL} />
-      <ArmG side="R" o={o} a={armR} e={elbR} hand={handR} front={pose.foreFrontR} uid={uid + 'aR'} skin={skin} skinS={skinS} prop={pose.propR} behind={pose.pbR} />
+      <ArmG side="L" o={o} a={AL.a} e={AL.e} fs={AL.fs} bw={bw} hand={handL} front={pose.foreFrontL} uid={uid + 'aL'} skin={skin} skinS={skinS} prop={AL.prop} behind={pose.pbL} />
+      <ArmG side="R" o={o} a={AR.a} e={AR.e} fs={AR.fs} bw={bw} hand={handR} front={pose.foreFrontR} uid={uid + 'aR'} skin={skin} skinS={skinS} prop={AR.prop} behind={pose.pbR} />
     </>
   );
   // napas: dada naik-turun halus (selalu hidup walau pose diam)

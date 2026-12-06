@@ -31,7 +31,7 @@ const O02: React.FC<SP> = ({f, d}) => (
 const O03: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#0a0a14" bg={<LonStreet uid="o3l" f={f} time="night" fog={0.6} seed="o3" />} blur={6}
     mid={<AKiller f={f} uid="o3k" {...MED(1100, 0.9)} mouth="frown" brow="angry" eyes="half" look={-0.4}
-      pose={{...reach('R', ...toBody(MED(1100, 0.9), 820, 780), {hand: 'hold', prop: <Knife x={0} y={0} s={1.4} r={-30} glint={pr(f, 20, 34)} />}), armL: 10, elbL: -20}} />}>
+      pose={{...reach('R', ...toBody(MED(1100, 0.9), 1230, 800), {hand: 'hold', prop: <Knife x={0} y={0} s={1.4} r={-30} glint={pr(f, 20, 34)} />}), armL: 10, elbL: -20}} />}>
     <Tint c="#5a0a14" o={0.35} />
     <Cross f={f} at={36} x={960} y={540} s={2.2} />
   </Sc>
@@ -253,7 +253,7 @@ const O33: React.FC<SP> = ({f, d}) => {
   return (
     <Sc cam={push(f, d, 1.0, 1.08, 1000, 520)} base="#202a30" bg={<Falls uid="o33f" f={f} />} blur={8}
       mid={<AMoriarty f={f} uid="o33w" {...fig} mouth="frown" brow="angry" eyes="wide" look={-0.5}
-        pose={{...reach('L', ...toBody(fig, tx, 600), {hand: 'open'}), ...reach('R', ...toBody(fig, tx + 160, 700), {hand: 'open', bend: 'in'})}} />}
+        pose={{...reach('L', ...toBody(fig, tx, 600), {hand: 'open'}), armR: 8, elbR: -12}} />}
       fg={<AHolmesStreet f={f} uid="o33h" back {...MED(460, 1.05)} pose={{armL: 14, armR: 14, elbL: -20, elbR: -20}} />}>
       <Fade f={f} d={d} o={10} />
     </Sc>

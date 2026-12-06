@@ -93,12 +93,19 @@ const R09: React.FC<SP> = ({f, d}) => (
 const R10: React.FC<SP> = ({f}) => <RulePage f={f} n={1} uid="r10" />;
 // 344.2 surat dibakar di lilin
 const R11: React.FC<SP> = ({f, d}) => {
-  const k = pr(f, 4, d);
+  const k = pr(f, 6, d) * 0.72, by = 150 - 300 * k;
   return (
-    <Sc cam={push(f, d, 1.0, 1.1, 960, 520)} base="#0a0608" bg={<g>{R(-700, -700, 3320, 2480, '#140a0c', 0)}<circle cx={960} cy={420} r={420} fill="#ff9a3a" opacity={0.18} /></g>}
-      mid={<><g transform="translate(960 720)">{R(-40, -200, 80, 260, '#efe4c8', 3, 6)}<path d={`M0 -200 C-30 -250 -14 -300 0 ${-330 - Math.sin(f / 2) * 14} C14 -300 30 -250 0 -200 Z`} fill="#ffb84a" stroke="#1d1820" strokeWidth={3} /></g>
-        <g transform={`translate(${lerp(1200, 1010, pr(f, 0, 10))} 420) rotate(-20)`}><clipPath id="r11c"><rect x={-240} y={-160 + 320 * k} width={480} height={400} /></clipPath><g clipPath="url(#r11c)">{R(-220, -150, 440, 300, '#efe4c8', 3)}{Array.from({length: 5}).map((_, i) => R(-180, -110 + i * 50, 300, 8, '#b8ad98', 0))}</g>
-          <path d={`M-220 ${-150 + 320 * k} Q0 ${-180 + 320 * k} 220 ${-150 + 320 * k}`} stroke="#ff7a2a" strokeWidth={14} fill="none" opacity={k > 0 && k < 1 ? 1 : 0} /></g></>} />
+    <Sc cam={push(f, d, 1.0, 1.1, 960, 480)} base="#0a0608" bg={<g>{R(-700, -700, 3320, 2480, '#140a0c', 0)}<circle cx={960} cy={420} r={460} fill="#ff9a3a" opacity={0.2 + 0.04 * Math.sin(f / 2)} /></g>}
+      mid={<><g transform="translate(960 760)">{R(-40, -200, 80, 300, '#efe4c8', 3, 6)}<path d={`M0 -200 C-30 -250 -14 -300 0 ${-330 - Math.sin(f / 2) * 14} C14 -300 30 -250 0 -200 Z`} fill="#ffb84a" stroke="#1d1820" strokeWidth={3} /></g>
+        <g transform={`translate(${lerp(1260, 1070, pr(f, 0, 10, eo))} ${270 + 300 * k}) rotate(-14)`}>
+          <clipPath id="r11c"><rect x={-260} y={-200} width={520} height={200 + by} /></clipPath>
+          <g clipPath="url(#r11c)">{R(-220, -150, 440, 300, '#efe4c8', 3)}{Array.from({length: 5}).map((_, i) => R(-180, -110 + i * 50, 300, 8, '#b8ad98', 0))}
+            <rect x={-220} y={by - 40} width={440} height={40} fill="#6a3a1a" opacity={0.55} /></g>
+          {k > 0 ? <><path d={`M-226 ${by} Q-110 ${by - 14} 0 ${by + 6} T226 ${by - 4}`} stroke="#ff7a2a" strokeWidth={12} fill="none" strokeLinecap="round" />
+            {Array.from({length: 6}).map((_, i) => { const x = -190 + i * 76, h = 40 + 26 * Math.abs(Math.sin(f / 3 + i * 1.7)); return <path key={i} d={`M${x - 16} ${by} C${x - 14} ${by - h * 0.6} ${x - 4} ${by - h * 0.8} ${x} ${by - h} C${x + 4} ${by - h * 0.8} ${x + 14} ${by - h * 0.6} ${x + 16} ${by} Z`} fill="#ffb84a" opacity={0.9} />; })}
+            {Array.from({length: 8}).map((_, i) => { const t = ((f * 0.04 + i * 0.13) % 1); return <circle key={'e' + i} cx={-200 + i * 55 + Math.sin(f / 5 + i) * 10} cy={by - t * 260} r={5 - t * 4} fill="#ffcf5a" opacity={1 - t} />; })}</> : null}
+          {ARMS.wil({uid: 'r11a', x: 200, y: -120, ang: 40, s: 1.1, hand: 'hold'})}
+        </g></>} />
   );
 };
 // 346.28 Messages come through cutouts,
@@ -123,7 +130,7 @@ const R13: React.FC<SP> = ({f, d}) => (
 // 349.3 through harmless men like Porlock,
 const R14: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.07, 960, 480)} base="#14161c" bg={<LonStreet uid="r14l" f={f} time="dusk" fog={0.6} seed="r14" />} blur={9}
-    mid={<APorlock f={f} uid="r14p" {...MCU(1220)} mouth="o" brow="sad" look={-0.4 + Math.sin(f / 4) * 0.2} pose={{armL: 10, armR: 10, elbL: -40, elbR: -40}} />}>
+    mid={<APorlock f={f} uid="r14p" {...MCU(1220)} mouth="o" brow="sad" look={-0.4 + Math.sin(f / 4) * 0.2} pose={{...reach('L', 545 + Math.sin(f / 3) * 14, 860, {hand: 'relax'}), ...reach('R', 470 + Math.sin(f / 3 + 1.5) * 14, 850, {hand: 'fist'})}} />}>
     <NameTitle f={f} at={6} text="FRED PORLOCK" x={560} y={780} size={92} sub="MESSENGER" />
   </Sc>
 );
@@ -278,7 +285,7 @@ const S12: React.FC<SP> = ({f, d}) => {
   const c = FULL(1200, 1000, 760), g = FULL(860, 1000, 700);
   return (
     <Sc cam={push(f, d, 1.0, 1.05, 960, 560)} base="#0a0c14" bg={<LonStreet uid="s12l" f={f} time="night" fog={0.5} seed="s12" />} blur={3}
-      mid={<><AExtra i={330} kind="gang" f={f} uid="s12g" {...g} mouth="frown" brow="angry" look={0.5} pose={{armL: 30, elbL: 60, armR: 30, elbR: 60}} />
+      mid={<><AExtra i={330} kind="gang" f={f} uid="s12g" {...g} mouth="frown" brow="angry" look={0.5} pose={{...reach('L', 535, 930, {hand: 'fist', prop: <circle r={20} fill="none" stroke="#9aa0a8" strokeWidth={8} />}), ...reach('R', 480, 930, {hand: 'fist', prop: <circle r={20} fill="none" stroke="#9aa0a8" strokeWidth={8} />})}} />
         <AConstable f={f} uid="s12c" {...c} flip mouth="neutral" look={-0.5} pose={reach('L', ...toBody({...c, flip: true}, 930, 560), {hand: 'fist'})} />
         <Threads x={-200} y={240} t={1} f={f} n={3} len={1300} spread={[0.15, 0.4]} seed="s12" /></>}>
       <FlashW f={f} at={[12]} d={4} o={0.3} />

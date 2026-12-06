@@ -62,8 +62,8 @@ const V06: React.FC<SP> = ({f, d}) => {
   const tip = pr(f, 10, 22) - pr(f, 34, 46);
   return (
     <Sc cam={push(f, d, 1.0, 1.05, 960, 560)} bg={<LonStreet uid="v6l" f={f} time="dusk" fog={0.4} seed="v6" />} blur={3}
-      mid={<><AMoriartyHat f={f} uid="v6w" {...w} mouth="smile" look={0.5} pose={{...reach('R', ...toBody(w, lerp(820, 800, tip), lerp(560, 470, tip)), {hand: 'relax', bend: 'in'}), armL: 6}} />
-        <AConstable f={f} uid="v6c" {...c} flip mouth="smile" look={-0.5} pose={reach('L', ...toBody({...c, flip: true}, 1270, 500), {hand: 'open', bend: 'in'})} /></>} />
+      mid={<><AMoriartyHat f={f} uid="v6w" {...w} mouth="smile" look={0.5} pose={{...reach('R', ...toBody(w, lerp(850, 806, tip), lerp(650, 340, tip)), {hand: tip > 0.5 ? 'hold' : 'relax'}), armL: 6}} />
+        <AConstable f={f} uid="v6c" {...c} flip mouth="smile" look={-0.5} pose={reach('L', ...toBody({...c, flip: true}, 1222, 352), {hand: 'open'})} /></>} />
   );
 };
 // 279.46 Who suspects a tutor?
@@ -88,8 +88,11 @@ const V09: React.FC<SP> = ({f, d}) => (
 const V10: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 960, y: 420, z: 1.0}, {x: 960, y: 1300, z: 1.0})} base="#050308"
     bg={<g><LonStreet uid="v10a" f={f} time="dusk" fog={0.2} seed="v10" />
-      <g transform="translate(0 2000) scale(1 -1)"><LonStreet uid="v10b" f={f} time="night" fog={0.4} seed="v10b" /></g>
-      <rect x={-700} y={1000} width={3320} height={1200} fill="#14040c" opacity={0.6} />{R(-700, 960, 3320, 60, '#1a1018', 0)}</g>} />
+      <clipPath id="v10clip"><rect x={-700} y={1000} width={3320} height={1800} /></clipPath>
+      <g clipPath="url(#v10clip)"><g transform="translate(0 1960) scale(1 -1)"><LonStreet uid="v10b" f={f} time="night" fog={0.4} seed="v10b" /></g>
+        <rect x={-700} y={1000} width={3320} height={1800} fill="#3a0612" opacity={0.55} />
+        {Array.from({length: 26}).map((_, i) => <rect key={i} x={-500 + i * 130} y={1150 + (i * 97) % 500} width={34} height={46} fill="#ff3a3a" opacity={0.35 + 0.35 * Math.abs(Math.sin(f / 9 + i))} />)}</g>
+      {R(-700, 960, 3320, 60, '#0a0608', 0)}<rect x={-700} y={1015} width={3320} height={6} fill="#c8283c" opacity={0.7} /></g>} />
 );
 // 290.36 runs its crime.
 const V11: React.FC<SP> = ({f, d}) => (
@@ -129,7 +132,7 @@ const V15: React.FC<SP> = ({f, d}) => {
   const c = FULL(1180, 1000, 760), t = FULL(lerp(760, 880, pr(f, 0, 14)), 1000, 700);
   return (
     <Sc cam={push(f, d, 1.0, 1.06, 960, 560)} bg={<LonStreet uid="v15l" f={f} time="night" fog={0.4} seed="v15" />} blur={3} shake={f > 12 && f < 20 ? 6 : 0}
-      mid={<><AThief f={f} uid="v15t" {...t} mouth="o" brow="up" eyes="wide" look={0.6} pose={{armL: 150, elbL: 20, armR: 150, elbR: 20, handL: 'open', handR: 'open'}} />
+      mid={<><AThief f={f} uid="v15t" {...t} mouth="o" brow="up" eyes="wide" look={0.6} pose={{...reach('L', 250, 40 - 30 * pr(f, 0, 10), {hand: 'open'}), ...reach('R', 764, 40 - 30 * pr(f, 0, 10), {hand: 'open'})}} />
         <AConstable f={f} uid="v15c" {...c} flip mouth="frown" brow="angry" look={-0.5} pose={reach('L', ...toBody({...c, flip: true}, t.x + 70, 520), {hand: 'fist'})} /></>} />
   );
 };

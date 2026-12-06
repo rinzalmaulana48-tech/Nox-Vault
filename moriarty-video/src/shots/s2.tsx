@@ -66,7 +66,7 @@ const A06: React.FC<SP> = ({f, d}) => (
 // 86.4 When the world finally meets you,
 const A07: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 880, y: 560, z: 1.06}, {x: 1040, y: 540, z: 1.02})} bg={<LonStreet uid="a7l" f={f} time="day" fog={0.2} seed="a7" />} blur={4}
-    mid={<>{[0, 1, 2, 3].map((i) => { const fg = FULL(380 + i * 400, 1000, 640 + (i % 2) * 30); return <AExtra key={i} i={70 + i} kind={i === 2 ? 'woman' : 'man'} f={f} uid={'a7e' + i} {...fg} look={0} mouth={i % 2 ? 'o' : 'neutral'} pose={{...reach('L', ...toBody(fg, fg.x - 40, 700), {hand: 'hold', prop: <g transform="scale(0.45)"><Newspaper2 head="THE STRAND" /></g>}), ...reach('R', ...toBody(fg, fg.x + 40, 700), {hand: 'fist'})}} />; })}</>} />
+    mid={<>{[0, 1, 2, 3].map((i) => { const fg = FULL(380 + i * 400, 1000, 640 + (i % 2) * 30); return <AExtra key={i} i={70 + i} kind={i === 2 ? 'woman' : 'man'} f={f} uid={'a7e' + i} {...fg} look={0} mouth={i % 2 ? 'o' : 'neutral'} pose={{...reach('L', ...toBody(fg, fg.x - 50, 600 + Math.sin(f / 11 + i) * 6), {hand: 'hold', prop: <g transform="scale(0.6)"><Newspaper2 head="THE STRAND" /></g>}), ...reach('R', ...toBody(fg, fg.x + 50, 600 + Math.sin(f / 11 + i) * 6), {hand: 'hold'})}} />; })}</>} />
 );
 // 88.26 you are already finished,
 const A08: React.FC<SP> = ({f, d}) => (
@@ -127,11 +127,16 @@ const A14: React.FC<SP> = ({f, d}) => (
 // ---------- BAB II ----------
 const C2: React.FC<SP> = ({f, d}) => <ChapterBlack f={f} d={d} num="II" title="Numbers Obey You" />;
 // 104.44 Other boys play with wooden soldiers.
-const N01: React.FC<SP> = ({f, d}) => (
-  <Sc cam={drift(f, d, {x: 880, y: 600, z: 1.06}, {x: 1040, y: 580, z: 1.02})} bg={<Nursery uid="n1n" f={f} />} blur={3}
-    mid={<>{[0, 1, 2].map((i) => <AExtra key={i} i={80 + i} kind="kid" f={f} uid={'n1k' + i} {...FULL(500 + i * 460, 1000, 430)} mouth={i === 1 ? 'smile' : 'talk'} look={i === 0 ? 0.5 : -0.4} pose={{...reach('R', 640, 1250, {hand: 'hold'}), armL: 10}} />)}
-      {Array.from({length: 9}).map((_, i) => <ToySoldier key={i} x={360 + i * 150} y={1010 + (i % 2) * 20} s={0.9} c={i % 2 ? '#c8283c' : '#2a4a8a'} r={i === 4 ? 70 : 0} />)}</>} />
-);
+const N01: React.FC<SP> = ({f, d}) => {
+  const ty = 770;
+  return (
+    <Sc cam={drift(f, d, {x: 880, y: 600, z: 1.06}, {x: 1040, y: 580, z: 1.02})} bg={<Nursery uid="n1n" f={f} />} blur={3}
+      mid={<>{[0, 1, 2].map((i) => { const fg = FULL(560 + i * 400, 1000, 520); const mv = i === 1 ? Math.sin(f / 9) : 0; return <AExtra key={i} i={80 + i} kind="kid" f={f} uid={'n1k' + i} {...fg} mouth={i === 1 ? 'smile' : 'talk'} look={i === 0 ? 0.5 : -0.4}
+          pose={{...reach('R', ...toBody(fg, fg.x + 60 + mv * 30, ty - 24 - Math.max(0, mv) * 50), {hand: 'hold', prop: i === 1 ? <g transform="translate(0 70)"><ToySoldier x={0} y={0} s={0.42} c="#c8283c" /></g> : undefined}), ...reach('L', ...toBody(fg, fg.x - 60, ty - 8), {hand: 'relax'})}} />; })}
+        <g>{R(300, ty, 1340, 34, '#8a5a38', 4, 6)}{R(300, ty + 34, 1340, 200, '#6a4228', 4)}{R(330, ty + 234, 40, 60, '#5a3420', 3)}{R(1570, ty + 234, 40, 60, '#5a3420', 3)}</g>
+        {Array.from({length: 9}).map((_, i) => (i === 4 ? null : <ToySoldier key={i} x={380 + i * 150} y={ty + 8 + (i % 2) * 10} s={0.42} c={i % 2 ? '#c8283c' : '#2a4a8a'} r={i === 6 ? 70 : 0} />))}</>} />
+  );
+};
 // 106.74 You play with equations.
 const N02: React.FC<SP> = ({f, d}) => {
   const fig = MED(1360, 0.62);
@@ -235,7 +240,7 @@ const N16: React.FC<SP> = ({f, d}) => {
   const t = pr(f, 4, 24);
   return (
     <Sc cam={push(f, d, 1.04, 1.12, 960, 560)} base="#1a1014" bg={<Table uid="n16t" c="#3a2a22" dark="#2a1c16" />}
-      mid={<Chess x={960} y={620} pieces={P0} move={{from: [6, 7], to: [5, 5], t}} />}>
+      mid={<Chess x={960} y={620} pieces={P0} move={{from: [6, 7], to: [5, 5], t}} grab={(gx, gy) => { const o = (1 - pr(f, 0, 5, eo)) + pr(f, 27, 38, io); return <g transform={`translate(${o * 520} ${-o * 620})`}>{ARMS.wil({uid: 'n16h', x: gx + 34, y: gy - 150, ang: 32, s: 1.05, hand: 'hold'})}</g>; }} />}>
       <Word f={f} at={10} t="MOVED" x={1500} y={220} s={100} />
     </Sc>
   );
@@ -243,7 +248,7 @@ const N16: React.FC<SP> = ({f, d}) => {
 // 137.6 removed.
 const N17: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.04, 1.12, 960, 560)} base="#1a1014" bg={<Table uid="n17t" c="#3a2a22" dark="#2a1c16" />}
-    mid={<Chess x={960} y={620} pieces={P0.map((p) => (p[0] === 6 && p[1] === 7 ? [5, 5, 'w', 'N'] as Piece : p))} move={{from: [5, 2], to: null, t: pr(f, 2, 22)}} />}>
+    mid={<Chess x={960} y={620} pieces={P0.map((p) => (p[0] === 6 && p[1] === 7 ? [5, 5, 'w', 'N'] as Piece : p))} move={{from: [5, 2], to: null, t: pr(f, 4, 26)}} grab={(gx, gy) => { const o = (1 - pr(f, 0, 5, eo)) + pr(f, 40, 60, io); return <g transform={`translate(${o * 520} ${-o * 620})`}>{ARMS.wil({uid: 'n17h', x: gx + 34, y: gy - 150, ang: 32, s: 1.05, hand: 'hold'})}</g>; }} />}>
     <Word f={f} at={6} t="REMOVED" x={1460} y={220} s={100} c="#ff8a8a" />
   </Sc>
 );

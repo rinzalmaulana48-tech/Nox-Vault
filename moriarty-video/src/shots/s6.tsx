@@ -232,8 +232,7 @@ const G05: React.FC<SP> = ({f, d}) => (
 const P1: Piece[] = [[4, 7, 'w', 'K'], [3, 6, 'w', 'Q'], [2, 5, 'w', 'N'], [5, 6, 'w', 'P'], [6, 5, 'w', 'B'], [4, 0, 'b', 'K'], [3, 2, 'b', 'Q'], [5, 2, 'b', 'N'], [2, 1, 'b', 'P'], [6, 2, 'b', 'P']];
 const G06: React.FC<SP> = ({f, d}) => (
   <Sc cam={push(f, d, 1.0, 1.08, 960, 560)} base="#1a1014" bg={<Table uid="g6t" c="#3a2a22" dark="#2a1c16" />}
-    mid={<><Chess x={960} y={600} pieces={P1} move={{from: [2, 5], to: [3, 3], t: pr(f, 10, 34)}} />
-      {ARMS.wil({uid: 'g6a', x: lerp(560, 760, pr(f, 0, 12) - pr(f, 36, 50)), y: 840, ang: 220, s: 1.5, hand: 'relax'})}
+    mid={<><Chess x={960} y={600} pieces={P1} move={{from: [2, 5], to: [3, 3], t: pr(f, 10, 34)}} grab={(gx, gy) => { const o = (1 - pr(f, 0, 10, eo)) + pr(f, 36, 50, io); return <g transform={`translate(${-o * 500} ${-o * 600})`}>{ARMS.wil({uid: 'g6a', x: gx - 30, y: gy - 120, ang: -30, s: 1.05, hand: 'hold'})}</g>; }} />
       {ARMS.holR({uid: 'g6b', x: 1500, y: 260, ang: 120, s: 1.5, hand: 'relax'})}</>} />
 );
 // 490.48 politely, over the board,

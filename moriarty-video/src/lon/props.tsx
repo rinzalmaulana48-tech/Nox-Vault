@@ -69,7 +69,8 @@ const PieceG: React.FC<{c: 'w' | 'b'; t: Piece[3]; s?: number; knife?: number}> 
     </g>
   );
 };
-export const Chess: React.FC<{x?: number; y?: number; s?: number; pieces?: Piece[]; move?: {from: [number, number]; to: [number, number] | null; t: number}; knives?: number}> = ({x = 960, y = 700, s = 1, pieces = [], move, knives = 0}) => {
+export const Chess: React.FC<{x?: number; y?: number; s?: number; pieces?: Piece[]; move?: {from: [number, number]; to: [number, number] | null; t: number}; knives?: number; grab?: (x: number, y: number) => React.ReactNode}> = ({x = 960, y = 700, s = 1, pieces = [], move, knives = 0, grab}) => {
+  let gp: [number, number] | null = null;
   const cell = 110;
   const pt = (c: number, r: number) => [(c - 3.5) * cell * (0.78 + r * 0.04), (r - 3.5) * cell * 0.55] as const;
   return (
@@ -82,10 +83,12 @@ export const Chess: React.FC<{x?: number; y?: number; s?: number; pieces?: Piece
         if (move && move.from[0] === c && move.from[1] === r) {
           const k = io(clamp(move.t));
           if (move.to) { const [tx, ty] = pt(move.to[0], move.to[1]); px = lerp(px, tx, k); py = lerp(py, ty, k); lift = Math.sin(k * Math.PI) * 80; }
-          else { lift = k * 300; px += k * 400; op = 1 - k; }
+          else { lift = k * 300; px += k * 400; op = grab ? 1 : 1 - k; }
         }
+        if (move && move.from[0] === c && move.from[1] === r) gp = [px, py - lift];
         return <g key={i} transform={`translate(${px} ${py - lift})`} opacity={op}><PieceG c={col} t={t} s={0.8 + r * 0.04} knife={knives} /></g>;
       })}
+      {grab && gp ? grab(gp[0], gp[1]) : null}
     </g>
   );
 };

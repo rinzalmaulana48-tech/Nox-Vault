@@ -93,7 +93,7 @@ const T10: React.FC<SP> = ({f, d}) => {
 // 162.5 and the students whisper about the pale young professor
 const T11: React.FC<SP> = ({f, d}) => (
   <Sc cam={drift(f, d, {x: 900, y: 560, z: 1.06}, {x: 1040, y: 560, z: 1.02})} bg={<Lecture uid="t11l" f={f + 200} />} blur={6}
-    mid={<>{[0, 1, 2, 3].map((i) => <AStudent key={i} f={f} uid={'t11s' + i} x={300 + i * 440} y={1300} h={1000} seed={i + 2} face={{hairC: ['#3a2a20', '#6a4a2a', '#2a2024', '#8a6a3a'][i]}} look={i % 2 ? -0.6 : 0.6} mouth={(Math.floor(f / 8) + i) % 3 === 0 ? 'talk' : 'smile'} pose={{...reach(i % 2 ? 'L' : 'R', i % 2 ? 330 : 680, 470, {hand: 'open', bend: 'in'})}} />)}
+    mid={<>{[0, 1, 2, 3].map((i) => <AStudent key={i} f={f} uid={'t11s' + i} x={300 + i * 440} y={1300} h={1000} seed={i + 2} face={{hairC: ['#3a2a20', '#6a4a2a', '#2a2024', '#8a6a3a'][i]}} look={i % 2 ? -0.6 : 0.6} mouth={(Math.floor(f / 8) + i) % 3 === 0 ? 'talk' : 'smile'} pose={{...reach(i % 2 ? 'L' : 'R', i % 2 ? 337 : 677, 300, {hand: 'open'})}} />)}
       <Benches y={980} /></>}>
     <Bubble f={f} at={10} text="…so pale…" x={540} y={260} w={300} tail="b" />
     <Bubble f={f} at={30} text="…that forehead!" x={1360} y={240} w={340} tail="b" />
@@ -174,10 +174,10 @@ const T22: React.FC<SP> = ({f, d}) => {
 };
 // 191.96 You are, by every measure the world respects,
 const T23: React.FC<SP> = ({f, d}) => (
-  <Sc cam={drift(f, d, {x: 960, y: 540, z: 1.08}, {x: 960, y: 520, z: 1.0})} bg={<Lecture uid="t23l" f={f + 200} lines={['THE DYNAMICS OF AN ASTEROID']} flag />} blur={3}
-    mid={<><AMoriartyYoung f={f} uid="t23w" {...FULL(960, 880, 560)} mouth="smile" look={0} pose={Steady} />
-      {[0, 1, 2, 3, 4].map((i) => { const clap = Math.sin(f * 0.9 + i) > 0 ? 40 : 0; return <AExtra key={i} i={140 + i} kind="student" f={f} uid={'t23e' + i} x={200 + i * 380} y={1500} h={1050} back pose={{armL: 160 - clap * 0.3, elbL: 30, armR: 160 - clap * 0.3, elbR: 30}} />; })}
-      <Benches y={1080} /></>} />
+  <Sc cam={drift(f, d, {x: 900, y: 560, z: 1.08}, {x: 1000, y: 540, z: 1.0})} bg={<Lecture uid="t23l" f={f + 200} lines={['THE DYNAMICS OF AN ASTEROID']} flag />} blur={8}
+    mid={<>{[0, 1, 2, 3, 4].map((i) => { const fg = FULL(200 + i * 330, 1180 + (i % 2) * 40, 880); const g = 12 + 40 * Math.abs(Math.sin(f * 0.6 + i * 1.3)); return <AExtra key={i} i={140 + i} kind="student" f={f} uid={'t23e' + i} {...fg} mouth={i % 2 ? 'smile' : 'o'} look={0.5} pose={{...reach('L', 507 - g, 640, {hand: 'open'}), ...reach('R', 507 + g, 640, {hand: 'open'})}} />; })}
+      <Benches y={1000} />
+      <AMoriartyYoung f={f} uid="t23w" {...FULL(1700, 1300, 1150)} back look={0} pose={Steady} /></>} />
 );
 // 194.56 a success.  195.52 A professor, an author, a genius.
 const T24: React.FC<SP> = ({f, d}) => (
