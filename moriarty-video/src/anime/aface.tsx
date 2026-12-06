@@ -8,12 +8,13 @@ import {Figure, HatG, isBlink, shade, type Outfit, type Hat, type Mouth, type Br
 const OL = '#1d1820';
 const LW = 6.2, FW = 3.4;
 
-export type AHair = 'swept' | 'messy' | 'kid' | 'neat' | 'bald' | 'none';
+export type AHair = 'swept' | 'messy' | 'kid' | 'neat' | 'bald' | 'none' | 'fringe';
 export type AFaceP = {
   f?: number; uid: string; seed?: number; mouth?: Mouth; brow?: Brow; eyes?: Eyes; look?: number;
   skin?: string; skinSh?: string; blush?: number;
   w?: number; jaw?: number; chin?: number; top?: number;
   hair?: AHair; hairC?: string; hairHi?: string; streak?: string | null; strands?: number; back?: 'nape' | 'short' | 'tail';
+  bang?: 1 | -1; sideLen?: number; scar?: boolean; stubble?: boolean;   // fringe: poni panjang menutup satu mata (sisi bang), helai samping sepanjang sideLen
   iris?: string; irisD?: string; lid?: number; tsuri?: number; eyeS?: number; bags?: number; ey?: number;
   glasses?: boolean; hat?: Hat; hatC?: string; band?: string;
   beard?: 'none' | 'full' | 'mutton'; must?: 'none' | 'thick' | 'walrus'; age?: number; browW?: number; nose?: number;
@@ -42,7 +43,7 @@ export const AFace: React.FC<AFaceP> = (p) => {
   const {f = 0, uid, seed = 3, mouth = 'neutral', brow = 'neutral', eyes = 'auto', look = 0, skin = '#f1dccf', skinSh = '#d2b0a4', blush = 0,
     w = 148, jaw = 90, chin = 532, top = 74, hair = 'messy', hairC = '#2a2430', hairHi, streak = null, strands = 0, back = 'short',
     iris = '#6f8696', irisD = '#26323c', lid = 0.2, tsuri = 0.4, eyeS = 1.12, bags = 0, ey = 316, glasses = false, hat = 'none', hatC = '#26242c', band = '#3a3440',
-    beard = 'none', must = 'none', age = 0, browW = 7, nose = 1} = p;
+    beard = 'none', must = 'none', age = 0, browW = 7, nose = 1, bang = 1, sideLen = 560, scar = false, stubble = false} = p;
   const id = (k: string) => uid + k;
   const cx = 337;
   const hi = hairHi || shade(hairC, 1.9);
@@ -111,11 +112,16 @@ export const AFace: React.FC<AFaceP> = (p) => {
     return <path d={d + ' Z'} fill={hi} opacity={0.42} />;
   };
   const backPath = (len: number) => {
-    const pts = (k: number): Pt[] => [[cx + k * (w + 6), top + 40], [cx + k * (w + 60), top + 164], [cx + k * (w + 16), top + 184], [cx + k * (w + 56), top + 288], [cx + k * (w + 14), top + 292], [cx + k * (w + 38), len], [cx + k * (w - 20), len - 50]];
+    const fl = hair === 'fringe' ? 0.4 : 1;
+    const pts = (k: number): Pt[] => [[cx + k * (w + 6), top + 40], [cx + k * (w + 10 + 50 * fl), top + 164], [cx + k * (w + 16), top + 184], [cx + k * (w + 10 + 46 * fl), top + 288], [cx + k * (w + 14), top + 292], [cx + k * (w + 10 + 28 * fl), len], [cx + k * (w - 20), len - 50]];
     const Lp = pts(-1), R = pts(1).reverse();
     return 'M' + [...Lp, [cx, len - 70] as Pt, ...R].map((q) => `${q[0]} ${q[1]}`).join(' L') + ` C${cx + w * 0.7} ${top - 30} ${cx - w * 0.7} ${top - 30} ${Lp[0][0]} ${Lp[0][1]} Z`;
   };
-  if (hair !== 'bald' && hair !== 'none') backH = P(backPath(back === 'nape' ? 430 : back === 'tail' ? 420 : 380), hs, LW);
+  if (hair !== 'bald' && hair !== 'none') backH = <>
+    {back === 'tail' ? P(`M${cx + w * 0.3} 430 C${cx + w + 40} 440 ${cx + w + 70} 520 ${cx + w + 60} 640 L${cx + w + 36} 600 L${cx + w + 30} 660 C${cx + w + 10} 560 ${cx + w - 10} 500 ${cx + w * 0.2} 470 Z`, hs, LW) : null}
+    {back === 'tail' ? <ellipse cx={cx + w * 0.72} cy={448} rx={18} ry={14} fill="#8a2a30" stroke={OL} strokeWidth={FW} /> : null}
+    {P(backPath(back === 'nape' ? 430 : back === 'tail' ? 420 : 380), hs, LW)}
+  </>;
   const sideLock = (s: number, len: number, c: string) => P(`M${cx + s * (w + 8)} ${top + 140} C${cx + s * (w + 22)} ${top + 230} ${cx + s * (w + 12)} ${len - 70} ${cx + s * (w - 12)} ${len} C${cx + s * (w - 10)} ${len - 76} ${cx + s * (w - 18)} ${top + 230} ${cx + s * (w - 24)} ${top + 170} Z`, c, LW * 0.8);
   if (hair === 'swept') {
     // belah tengah, poni tirai ke dua sisi: dahi tinggi berkubah terlihat di celah tengah (ciri Doyle)
@@ -149,6 +155,25 @@ export const AFace: React.FC<AFaceP> = (p) => {
       </g>
     );
     sides = <>{sideLock(-1, hair === 'kid' ? 400 : 430, hairC)}{sideLock(1, hair === 'kid' ? 400 : 430, hairC)}</>;
+  } else if (hair === 'fringe') {
+    // belah di satu sisi, poni panjang menyapu ke sisi `bang` menutup sebagian mata; helai panjang tipis di kedua sisi
+    const b = bang, X = (dx: number) => cx + b * dx;
+    const edge: Pt[] = [[X(w + 18), top + 150], [X(w + 6), sideLen - 70], [X(w - 14), top + 200], [X(118), 378], [X(80), 296], [X(32), 346], [X(18), 254], [X(-4), 306], [X(-34), top + 70],
+      [X(-62), 250], [X(-w * 0.62), top + 120], [X(-w + 22), 334], [X(-w + 6), top + 200], [X(-w - 6), sideLen - 90], [X(-w - 18), top + 150]];
+    const d = capFrom(b === 1 ? edge : edge.slice().reverse(), hat !== 'none' ? 0 : 20);
+    front = (
+      <g>
+        <defs><clipPath id={id('hc')}><path d={d} /></clipPath></defs>
+        {P(d, hairC)}
+        <g clipPath={`url(#${id('hc')})`}>
+          {shine(top - 2)}
+          {[0.1, 0.35, 0.6, 0.85].map((k, j) => L(`M${X(-34)} ${top + 70} Q${X(w * k)} ${top + 90 + k * 40} ${X(w * k + 20)} ${top + 260 + k * 60}`, hs, FW * 0.8, 0.85))}
+          {L(`M${X(-34)} ${top + 70} Q${X(-w * 0.5)} ${top + 100} ${X(-w + 20)} ${top + 230}`, hs, FW * 0.8, 0.85)}
+        </g>
+        {hat === 'none' ? P(`M${X(-40)} ${top - 30} Q${X(-30)} ${top - 74} ${X(4)} ${top - 80} Q${X(-18)} ${top - 56} ${X(-12)} ${top - 34} Z`, hairC, LW * 0.7) : null}
+      </g>
+    );
+    sides = <>{[1, -1].map((k) => <React.Fragment key={k}>{P(`M${cx + k * (w - 8)} ${top + 160} C${cx + k * (w + 14)} ${top + 260} ${cx + k * (w + 16)} ${sideLen - 120} ${cx + k * (w + 4)} ${sideLen + (k === b ? 20 : 0)} C${cx + k * (w - 6)} ${sideLen - 100} ${cx + k * (w - 10)} ${top + 280} ${cx + k * (w - 30)} ${top + 200} Z`, hairC, LW * 0.6)}{L(`M${cx + k * (w + 2)} ${top + 240} Q${cx + k * (w + 8)} ${sideLen - 140} ${cx + k * (w + 2)} ${sideLen - 40}`, hs, FW * 0.7, 0.8)}</React.Fragment>)}</>;
   } else if (hair === 'neat') {
     const edge: Pt[] = [[cx + w + 10, top + 236], [cx + w - 10, top + 120], [cx + w * 0.62, top + 150], [cx + w * 0.3, top + 64], [cx - w * 0.36, top + 54], [cx - w * 0.5, top + 176], [cx - w * 0.62, top + 92], [cx - w + 14, top + 220], [cx - w - 12, top + 236]];
     const d = capFrom(edge, hat !== 'none' ? 0 : 8);
@@ -181,6 +206,8 @@ export const AFace: React.FC<AFaceP> = (p) => {
         {/* mata cekung: bayangan ungu di bawah mata */}
         {bags > 0 ? [0, 1].map((i) => <ellipse key={i} cx={ex[i]} cy={ey + 30} rx={46} ry={16} fill="#8a6a86" opacity={0.12 * bags} />) : null}
         {blush > 0 ? [0, 1].map((i) => <ellipse key={i} cx={ex[i] + (i ? 10 : -10)} cy={ey + 58} rx={34} ry={14} fill="#f08a8a" opacity={0.35 * blush} />) : null}
+        {stubble ? <path d={`M${cx - w} ${chin - 170} C${cx - 60} ${chin - 110} ${cx + 60} ${chin - 110} ${cx + w} ${chin - 170} L${cx + w} ${chin + 20} L${cx - w} ${chin + 20} Z`} fill="#6a5a5a" opacity={0.16} /> : null}
+        {scar ? <path d={`M${cx - 120} 344 C${cx - 96} 330 ${cx - 70} 338 ${cx - 62} 362 C${cx - 56} 392 ${cx - 78} 414 ${cx - 104} 410 C${cx - 128} 404 ${cx - 136} 372 ${cx - 120} 344 Z`} fill="#d99a90" stroke={shade(skinSh, 0.7)} strokeWidth={FW} /> : null}
       </g>
       <path d={head} fill="none" stroke={OL} strokeWidth={LW} />
       {bags > 0 ? [0, 1].map((i) => <React.Fragment key={i}>{L(`M${ex[i] + (i ? 30 : -30)} ${ey + 30} Q${ex[i]} ${ey + 40} ${ex[i] + (i ? -22 : 22)} ${ey + 32}`, shade(skinSh, 0.72), FW * 0.9, 0.5 + bags * 0.4)}</React.Fragment>) : null}

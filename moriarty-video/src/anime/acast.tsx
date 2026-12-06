@@ -1,42 +1,59 @@
-// Pemeran VERSI ANIME. Semua desain orisinal; ciri fisik diambil dari teks Conan Doyle / ilustrasi Paget (domain publik),
-// bukan dari desain anime/manga yang sudah ada.
+// Pemeran VERSI ANIME: fan-art tokoh anime "Moriarty the Patriot" (Yuukoku no Moriarty; manga Ryōsuke Takeuchi & Hikaru Miyoshi,
+// anime Production I.G) atas permintaan pengguna, digambar ulang dengan rig vektor Born In Animate. Tokoh tanpa padanan
+// di anime (profesor tua, Conan Doyle, polisi, figuran) memakai desain orisinal dengan gaya yang sama.
 import {mkA, type AFaceP} from './aface';
 import {OUT, type Outfit} from '../cap/chars';
 
 const PALE = {skin: '#f3e2d8', skinSh: '#d6b6ac'};
 
-// ---------- MORIARTY ----------
-// Rambut hitam kebiruan disisir ke belakang (dahi tinggi terbuka), uban perak di pelipis (1891),
-// mata abu-baja sipit menukik (tsurime) setengah terpejam, bayangan cekung di bawah mata.
-const MOR: Partial<AFaceP> = {...PALE, hair: 'swept', hairC: '#22222e', hairHi: '#5a6080', streak: '#a9adb8', strands: 1, back: 'nape',
-  iris: '#7d8c98', irisD: '#2a323a', lid: 0.42, tsuri: 0.9, bags: 0.8, w: 146, jaw: 86, chin: 536, top: 62, browW: 6};
-const FROCK: Outfit = {top: 'suit', c1: '#22222a', c1s: '#15151b', stripe: null, shirt: '#f4f1ea', shirtS: '#d4cec2', tie: '#4a1c2c', tieS: '#33121e',
-  waistcoat: '#2b3b35', square: true, frock: true, pants: '#2e2e36', pantsS: '#202026', shoe: '#121014', shoeS: '#08070a', toe: '#121014'};
-export const AMoriarty = mkA(FROCK, MOR, 0.9, 0.74);
-export const AMoriartyHat = mkA(FROCK, {...MOR, hat: 'top', hatC: '#1c1b22', band: '#4a1c2c'}, 0.9, 0.74);
-/** 21 tahun: rambut sama tapi lebih longgar, belum beruban, mata lebih terbuka */
-export const AMoriartyYoung = mkA({...FROCK, c1: '#2c3040', c1s: '#1e2130', bow: true, waistcoat: '#5a4636', square: false, tie: '#2a2a3a', tieS: '#1a1a26'},
-  {...MOR, streak: null, strands: 0, lid: 0.22, bags: 0.2, tsuri: 0.75, top: 68, back: 'short'}, 0.9, 0.78);
-/** kecil: anak jenius berjaket Eton, rambut belum disisir */
-export const AMoriartyBoy = mkA({top: 'suit', c1: '#2e3444', c1s: '#20242f', stripe: null, shirt: '#f4f1ea', shirtS: '#d4cec2', tie: '#7a2a2a', tieS: '#5a1c1c', bow: true,
-  pants: '#3a3a44', pantsS: '#28282f', shoe: '#2a1a14', shoeS: '#1a100c', toe: '#2a1a14'},
-  {...PALE, hair: 'kid', hairC: '#22222e', hairHi: '#5a6080', iris: '#7d8c98', irisD: '#2a323a', lid: 0, tsuri: 0.5, eyeS: 1.3, w: 154, jaw: 104, chin: 520, top: 70, blush: 0.6, back: 'short'}, 1.5, 0.84);
+// ---------- WILLIAM JAMES MORIARTY (fan-art "Moriarty the Patriot", rujukan gambar dari pengguna) ----------
+// Rambut pirang sedang, lurus berhelai, poni samping panjang menutup sebagian satu mata, helai panjang sampai kerah;
+// mata merah sipit, senyum tipis; setelan tiga potong cokelat, dasi merah, saputangan saku putih, topi tinggi hitam.
+const WIL: Partial<AFaceP> = {...PALE, hair: 'fringe', bang: 1, sideLen: 590, hairC: '#ead27a', hairHi: '#fff4c2', back: 'nape',
+  iris: '#d02a3a', irisD: '#4a0812', lid: 0.42, tsuri: 0.45, bags: 0, w: 144, jaw: 86, chin: 540, top: 66, browW: 6};
+const BROWN3: Outfit = {top: 'suit', c1: '#4e3628', c1s: '#38261c', stripe: null, shirt: '#f6f3ee', shirtS: '#d8d2c8', tie: '#b8202e', tieS: '#86141e',
+  waistcoat: '#3e2a20', square: true, pants: '#4a3326', pantsS: '#34241a', shoe: '#1a1210', shoeS: '#0e0a08', toe: '#1a1210'};
+export const AMoriarty = mkA(BROWN3, WIL, 0.9, 0.76);
+export const AMoriartyHat = mkA(BROWN3, {...WIL, hat: 'top', hatC: '#232228', band: '#3a2a2c'}, 0.9, 0.76);
+/** 21 tahun: profesor muda, setelan biru tua */
+export const AMoriartyYoung = mkA({...BROWN3, c1: '#2c3244', c1s: '#1e2230', waistcoat: '#262b3a', pants: '#2c3244', pantsS: '#1e2230'},
+  {...WIL, lid: 0.25, sideLen: 560}, 0.9, 0.78);
+/** kecil: anak yatim jenius, kemeja + rompi sederhana */
+export const AMoriartyBoy = mkA({top: 'vest', c1: '#f4f1ea', c1s: '#d4cec2', vest: '#5a4a3a', vestS: '#42362a', shirt: '#f4f1ea', shirtS: '#d4cec2', tie: '#b8202e', tieS: '#86141e', bow: true,
+  pants: '#4a4038', pantsS: '#34302a', shoe: '#2a1a14', shoeS: '#1a100c', toe: '#2a1a14'},
+  {...WIL, lid: 0.05, tsuri: 0.2, eyeS: 1.3, w: 154, jaw: 104, chin: 520, top: 70, blush: 0.5, sideLen: 470, back: 'short'}, 1.5, 0.84);
 
-// ---------- SHERLOCK HOLMES ----------
-// Rambut cokelat tua acak, mata kelabu tajam (tidak menukik), wajah tirus; jubah kamar abu / deerstalker + jas abu.
-const HOL: Partial<AFaceP> = {skin: '#f0d6c2', skinSh: '#d0ac96', hair: 'messy', hairC: '#3a2a26', hairHi: '#7a5e50', iris: '#8a9aa0', irisD: '#2e3438', lid: 0.12, tsuri: 0.2, bags: 0.3, w: 144, jaw: 90, chin: 556, nose: 1.1, back: 'short'};
-export const AHolmesGown = mkA({top: 'robe', c1: '#8a8274', c1s: '#6a6356', shirt: '#f3efe6', shirtS: '#d2cbbd', tie: null, belt: '#c8b07a', frock: true,
-  pants: '#3a3842', pantsS: '#2a2830', shoe: '#5a3a26', shoeS: '#3e281a', toe: '#5a3a26'}, HOL, 0.9, 0.8);
-export const AHolmesStreet = mkA({top: 'suit', c1: '#5c574e', c1s: '#45413a', stripe: null, shirt: '#f3efe6', shirtS: '#d2cbbd', tie: '#1d1820', tieS: '#100c12', bow: true, frock: true,
-  pants: '#3a3842', pantsS: '#2a2830', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'}, {...HOL, hat: 'deerstalker', hatC: '#9a8a64', band: '#6a5a3e'}, 0.9, 0.8);
+// ---------- SHERLOCK HOLMES (fan-art) ----------
+// Rambut biru tua bergelombang sebahu diikat ekor kuda, mata biru tua, ekspresi santai-berani.
+const HOL: Partial<AFaceP> = {skin: '#f2dccb', skinSh: '#d2b09c', hair: 'messy', hairC: '#26325a', hairHi: '#5a74b8', back: 'tail', iris: '#3a5aa0', irisD: '#141c3a', lid: 0.15, tsuri: 0.35, w: 146, jaw: 90, chin: 540};
+export const AHolmesGown = mkA({top: 'vest', c1: '#f6f3ee', c1s: '#d8d2c8', vest: '#22242c', vestS: '#16171c', shirt: '#f6f3ee', shirtS: '#d8d2c8', tie: null,
+  pants: '#2a2c34', pantsS: '#1c1e24', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'}, HOL, 0.9, 0.8);
+export const AHolmesStreet = mkA({top: 'suit', c1: '#2a2e3e', c1s: '#1c1f2b', stripe: null, shirt: '#f6f3ee', shirtS: '#d8d2c8', tie: null, frock: true, waistcoat: '#22242c',
+  pants: '#2a2c34', pantsS: '#1c1e24', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'}, HOL, 0.9, 0.8);
+
+// ---------- KELUARGA & JARINGAN MORIARTY (fan-art) ----------
+/** Albert: kakak angkat, rambut cokelat belah samping sampai tengkuk, mata hijau, setelan hijau tua */
+export const AAlbert = mkA({top: 'suit', c1: '#2c3e30', c1s: '#1e2c22', stripe: null, shirt: '#f6f3ee', shirtS: '#d8d2c8', tie: '#8ac43a', tieS: '#5e8a26', waistcoat: '#24342a', square: true,
+  pants: '#2c3e30', pantsS: '#1e2c22', shoe: '#1a1210', shoeS: '#0e0a08', toe: '#1a1210'},
+  {...PALE, hair: 'neat', hairC: '#7a5234', hairHi: '#b88a62', back: 'nape', iris: '#2e9a5a', irisD: '#0e3a20', lid: 0.35, tsuri: 0.2, w: 146, jaw: 90, chin: 544}, 0.88, 0.8);
+/** Louis: adik, pirang pendek, kacamata, bekas luka bakar di pipi, mata merah */
+export const ALouis = mkA({top: 'suit', c1: '#26262e', c1s: '#18181e', stripe: null, shirt: '#f6f3ee', shirtS: '#d8d2c8', tie: '#26262e', tieS: '#18181e', waistcoat: '#1e1e24',
+  pants: '#26262e', pantsS: '#18181e', shoe: '#121014', shoeS: '#08070a', toe: '#121014'},
+  {...PALE, hair: 'fringe', bang: -1, sideLen: 420, hairC: '#e4cc72', hairHi: '#fff2c0', back: 'short', iris: '#c02838', irisD: '#40060e', lid: 0.3, tsuri: 0.5, glasses: true, scar: true, w: 140, jaw: 84, chin: 536}, 0.9, 0.74);
+/** Sebastian Moran: sangat tinggi, rambut hitam dengan poni menutup satu mata, mata gelap sipit */
+export const AMoran = mkA({top: 'suit', c1: '#30302e', c1s: '#20201e', stripe: null, shirt: '#e8e2d6', shirtS: '#c6bfb2', tie: null, frock: true, waistcoat: '#3e3a32',
+  pants: '#2e2e2c', pantsS: '#1e1e1c', shoe: '#141010', shoeS: '#0a0808', toe: '#141010'},
+  {skin: '#e6c6ac', skinSh: '#c4a086', hair: 'fringe', bang: 1, sideLen: 400, hairC: '#1c1a1e', hairHi: '#4a4a56', back: 'short', iris: '#4a3a2a', irisD: '#140e0a', lid: 0.55, tsuri: 0.7, w: 152, jaw: 104, chin: 548, browW: 9, stubble: true}, 0.88, 0.95);
+/** Fred Porlock (versi anime): pemuda kurus, rambut hitam acak, mata abu */
+export const APorlock = mkA({top: 'suit', c1: '#3e4a44', c1s: '#2c3631', stripe: null, shirt: '#ece6da', shirtS: '#cac2b4', tie: null,
+  pants: '#3a3a3a', pantsS: '#2a2a2a', shoe: '#2a1a14', shoeS: '#1a100c', toe: '#2a1a14'},
+  {skin: '#f2dccb', skinSh: '#d2b09c', hair: 'messy', hairC: '#1e2224', hairHi: '#4e5a60', iris: '#8a9298', irisD: '#2a3034', lid: 0.1, tsuri: -0.1, brow: 'sad', w: 140, jaw: 88, chin: 532}, 0.95, 0.74);
+/** George Lestrade: inspektur, rambut cokelat pendek, janggut tipis, mantel cokelat */
+export const AInspector = mkA({top: 'suit', c1: '#6a5238', c1s: '#4e3c28', stripe: null, shirt: '#f1ede4', shirtS: '#cfc8ba', tie: '#3a2a24', tieS: '#2a1c18', frock: true, waistcoat: '#4a3a2a',
+  pants: '#4a4440', pantsS: '#34302c', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'},
+  {skin: '#eccfb6', skinSh: '#caa68c', hair: 'messy', hairC: '#6a4a2e', hairHi: '#a07a54', iris: '#6a5a40', irisD: '#2a2218', lid: 0.35, tsuri: 0, stubble: true, w: 154, jaw: 106, chin: 548, browW: 9}, 0.95, 0.9);
 
 // ---------- PENDUKUNG ----------
-export const APorlock = mkA({top: 'suit', c1: '#6a5a44', c1s: '#4e4232', stripe: null, shirt: '#e8e0cc', shirtS: '#c6bca6', tie: '#4a4a3a', tieS: '#34342a',
-  pants: '#5a5040', pantsS: '#423a2e', shoe: '#2a1a14', shoeS: '#1a100c', toe: '#2a1a14'},
-  {hair: 'messy', hairC: '#a8643a', iris: '#6a8a5a', irisD: '#2a3424', lid: 0, tsuri: -0.3, glasses: true, hat: 'bowler', hatC: '#4a4038', band: '#2a2420', brow: 'sad', blush: 0.3, w: 146, jaw: 96, chin: 548}, 0.95, 0.8);
-export const AInspector = mkA({top: 'suit', c1: '#5a4a3a', c1s: '#40342a', stripe: null, shirt: '#f1ede4', shirtS: '#cfc8ba', tie: '#2a2428', tieS: '#1a1418', frock: true, waistcoat: '#7a6a4a',
-  pants: '#4a4440', pantsS: '#34302c', shoe: '#1a1418', shoeS: '#0e0a0c', toe: '#1a1418'},
-  {skin: '#eed0b8', skinSh: '#cca890', hair: 'neat', hairC: '#5a3e2a', iris: '#6a5a40', irisD: '#2a2218', lid: 0.35, tsuri: 0, beard: 'mutton', hat: 'bowler', hatC: '#2e2a26', band: '#1d1820', w: 156, jaw: 112, chin: 554, browW: 9, age: 0.5}, 0.95, 0.92);
 export const AConstable = mkA({top: 'uniform', c1: '#232a3e', c1s: '#181d2c', shirt: '#232a3e', shirtS: '#181d2c', tie: null, pants: '#232a3e', pantsS: '#181d2c',
   shoe: '#141014', shoeS: '#0a080a', toe: '#141014', belt: '#141014', buttons: true},
   {skin: '#f0d0b6', skinSh: '#cea88e', hair: 'neat', hairC: '#3a2a24', iris: '#4a5a6a', irisD: '#1e2630', lid: 0.1, tsuri: 0, must: 'thick', hat: 'bobby', hatC: '#232a3e', w: 154, jaw: 108, chin: 552, browW: 9}, 0.95, 0.94);

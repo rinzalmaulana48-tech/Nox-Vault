@@ -6,8 +6,7 @@ import {BRAND} from '../brand';
 import {Grain} from '../cap/kit';
 import type {Mouth, Brow, Eyes} from '../cap/chars';
 import {Label, Floor, IDLE} from '../Preview';
-import {Moriarty} from '../cast';
-import {AMoriarty, AMoriartyHat, AMoriartyYoung, AMoriartyBoy, AHolmesGown, AHolmesStreet, APorlock, AInspector, AConstable, AOldProfessor, AConanDoyle, AStudent, AThief, AForger, ABlackmailer, AKiller} from './acast';
+import {AMoriarty, AMoriartyHat, AMoriartyYoung, AMoriartyBoy, AHolmesGown, AHolmesStreet, APorlock, AInspector, AConstable, AOldProfessor, AConanDoyle, AStudent, AThief, AForger, ABlackmailer, AKiller, AAlbert, ALouis, AMoran} from './acast';
 
 const SKY = '#8fd0ff';
 const ABg: React.FC<{title: string; sub: string; children: React.ReactNode; note?: string}> = ({title, sub, children, note}) => {
@@ -41,7 +40,7 @@ const Card: React.FC<{x: number; y: number; w: number; h: number; children: Reac
 export const PrevAnimeMoriarty: React.FC = () => {
   const f = useCurrentFrame();
   return (
-    <ABg title="MORIARTY · VERSI ANIME" sub="DESAIN ORISINAL · TOKOH UTAMA · 3 ERA" note="Ciri dari teks Conan Doyle (domain publik): tinggi-kurus, dahi tinggi berkubah, mata cekung, pucat. Tidak meniru desain anime/manga mana pun.">
+    <ABg title="WILLIAM JAMES MORIARTY" sub="VERSI ANIME · MORIARTY THE PATRIOT (FAN-ART) · 3 ERA" note="Fan-art tokoh Moriarty the Patriot (manga Takeuchi & Miyoshi, anime Production I.G), digambar ulang dengan rig vektor Born In Animate.">
       <Floor y={930} />
       <AMoriartyBoy f={f} uid="ab" x={200} y={930} h={440} eyes="open" mouth="neutral" pose={IDLE} />
       <AMoriartyYoung f={f} uid="ay" x={470} y={930} h={720} eyes="open" mouth="smile" look={0.2} pose={{armL: 5, armR: 18, elbR: -70, handR: 'hold'}} />
@@ -52,12 +51,11 @@ export const PrevAnimeMoriarty: React.FC = () => {
       <Card x={1010} y={160} w={560} h={760}>
         <AMoriarty f={f} uid="acu" x={280} y={50 + 3500 * 0.82} h={3500 * 0.82} eyes="open" mouth="neutral" look={-0.2} pose={IDLE} />
       </Card>
-      <Label x={1290} y={985} t="CLOSE-UP" s="uban perak di pelipis · mata abu-baja" />
-      <Card x={1600} y={420} w={270} h={500}>
-        <Moriarty f={f} uid="org" x={135} y={30 + 3500 * 0.3} h={3500 * 0.3} eyes="open" mouth="neutral" pose={IDLE} />
+      <Label x={1290} y={985} t="CLOSE-UP" s="pirang · poni samping · mata merah" />
+      <Card x={1600} y={300} w={270} h={620}>
+        <AMoriartyHat f={f} uid="ahat" x={135} y={150 + 3500 * 0.34} h={3500 * 0.34} eyes="open" mouth="smile" look={-0.2} pose={IDLE} />
       </Card>
-      <text x={1735} y={400} textAnchor="middle" fontFamily="Fredoka" fontWeight={600} fontSize={20} fill="rgba(220,235,255,0.7)">pembanding:</text>
-      <Label x={1735} y={985} t="VERSI ASLI" s="(preview sebelumnya)" />
+      <Label x={1735} y={985} t="TOPI TINGGI" s="raja kejahatan di jalan" />
     </ABg>
   );
 };
@@ -75,7 +73,7 @@ const Head: React.FC<{x: number; y: number; C: any; uid: string; mouth?: Mouth; 
   );
 };
 export const PrevAnimeExpr: React.FC = () => (
-  <ABg title="MORIARTY ANIME · EKSPRESI" sub="WAJAH MENGHADAP DEPAN · DIPAKAI SESUAI NARASI">
+  <ABg title="WILLIAM · EKSPRESI" sub="WAJAH MENGHADAP DEPAN · DIPAKAI SESUAI NARASI">
     <Head x={220} y={150} C={AMoriarty} uid="e1" t="DINGIN" />
     <Head x={590} y={150} C={AMoriarty} uid="e2" mouth="smile" look={-0.4} t="SENYUM TIPIS" />
     <Head x={960} y={150} C={AMoriarty} uid="e3" mouth="frown" brow="angry" eyes="half" t="MURKA" />
@@ -91,16 +89,16 @@ export const PrevAnimeExpr: React.FC = () => (
 export const PrevAnimeCast: React.FC = () => {
   const f = useCurrentFrame();
   const row: [any, string, string, string, number, Mouth?, Brow?][] = [
-    [AHolmesGown, 'SHERLOCK HOLMES', 'Baker Street · jubah kamar', 'hg', 720],
-    [AHolmesStreet, 'SHERLOCK HOLMES', 'di luar · deerstalker', 'hs', 720],
-    [APorlock, 'PORLOCK', 'perantara yang gugup', 'po', 620, 'o'],
-    [AInspector, 'INSPEKTUR', 'Scotland Yard', 'in', 680],
+    [AHolmesGown, 'SHERLOCK HOLMES', 'Baker Street · rompi', 'hg', 720, 'smile'],
+    [AHolmesStreet, 'SHERLOCK HOLMES', 'di luar · mantel panjang', 'hs', 720],
+    [APorlock, 'FRED PORLOCK', 'perantara', 'po', 640, 'o'],
+    [AInspector, 'LESTRADE', 'inspektur Scotland Yard', 'in', 690],
     [AConstable, 'POLISI LONDON', 'bobby', 'co', 690],
     [AOldProfessor, 'PROFESOR TUA', 'universitas', 'op', 640, 'frown', 'angry'],
     [AConanDoyle, 'CONAN DOYLE', 'pencipta Moriarty', 'cd', 690, 'smile'],
   ];
   return (
-    <ABg title="PEMERAN PENDUKUNG · ANIME" sub="LONDON 1891 · ERA VICTORIA">
+    <ABg title="PEMERAN PENDUKUNG · ANIME" sub="LONDON 1891 · FAN-ART MORIARTY THE PATRIOT" note="Profesor tua, polisi & Conan Doyle tidak ada di anime: desain orisinal dengan gaya yang sama.">
       <Floor y={930} />
       {row.map(([C, t, s, uid, h, m, b], i) => (
         <g key={uid}>
@@ -112,17 +110,19 @@ export const PrevAnimeCast: React.FC = () => {
   );
 };
 
-// 4) Figuran
+// 4) Keluarga & jaringan + figuran
 export const PrevAnimeExtras: React.FC = () => {
   const f = useCurrentFrame();
-  const row: [any, string, string, Mouth?, Brow?][] = [[AThief, 'PENCURI', 'th'], [AForger, 'PEMALSU', 'fo'], [ABlackmailer, 'PEMERAS', 'bl', 'smile'], [AKiller, 'PEMBUNUH', 'ki', 'frown', 'angry'], [AStudent, 'MAHASISWA', 'st', 'smile']];
+  const row: [any, string, string, string, number, Mouth?, Brow?][] = [
+    [AAlbert, 'ALBERT', 'kakak · bangsawan', 'al', 720, 'smile'], [ALouis, 'LOUIS', 'adik · tangan kanan', 'lo', 680], [AMoran, 'MORAN', 'eksekutor', 'mo', 780, 'smile'],
+    [AThief, 'PENCURI', '', 'th', 650], [AForger, 'PEMALSU', '', 'fo', 640], [ABlackmailer, 'PEMERAS', '', 'bl', 680, 'smile'], [AKiller, 'PEMBUNUH', '', 'ki', 690, 'frown', 'angry'], [AStudent, 'MAHASISWA', '', 'st', 650, 'smile']];
   return (
-    <ABg title="FIGURAN · ANIME" sub="JARING PENJAHAT LONDON · MAHASISWA">
+    <ABg title="JARINGAN MORIARTY · ANIME" sub="KELUARGA & AGEN (FAN-ART) · FIGURAN LONDON">
       <Floor y={930} />
-      {row.map(([C, t, uid, m, b], i) => (
+      {row.map(([C, t, s2, uid, h, m, b], i) => (
         <g key={uid}>
-          <C f={f} uid={uid} x={260 + i * 350} y={930} h={680} eyes="open" mouth={m || 'neutral'} brow={b || 'neutral'} look={(i % 2 ? 1 : -1) * 0.3} pose={IDLE} />
-          <Label x={260 + i * 350} y={985} t={t} />
+          <C f={f} uid={uid} x={130 + i * 237} y={930} h={h} eyes="open" mouth={m || 'neutral'} brow={b || 'neutral'} look={(i % 2 ? 1 : -1) * 0.3} pose={IDLE} />
+          <Label x={130 + i * 237} y={985} t={t} s={s2 || undefined} />
         </g>
       ))}
     </ABg>
