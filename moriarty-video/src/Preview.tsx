@@ -26,14 +26,14 @@ const Bg: React.FC<{title: string; sub: string; children: React.ReactNode; note?
     </AbsoluteFill>
   );
 };
-const Label: React.FC<{x: number; y: number; t: string; s?: string; c?: string}> = ({x, y, t, s, c = GOLD}) => (
+export const Label: React.FC<{x: number; y: number; t: string; s?: string; c?: string}> = ({x, y, t, s, c = GOLD}) => (
   <g>
     <text x={x} y={y} textAnchor="middle" fontFamily="Luckiest Guy" fontSize={30} fill={c} stroke={OL} strokeWidth={6} paintOrder="stroke">{t}</text>
     {s ? <text x={x} y={y + 30} textAnchor="middle" fontFamily="Fredoka" fontWeight={600} fontSize={19} fill="rgba(255,243,220,0.8)">{s}</text> : null}
   </g>
 );
-const Floor: React.FC<{y: number}> = ({y}) => <rect x={0} y={y} width={1920} height={1080 - y} fill="rgba(0,0,0,0.22)" />;
-const IDLE: Pose = {armL: 5, armR: 5, elbL: -6, elbR: -6};
+export const Floor: React.FC<{y: number}> = ({y}) => <rect x={0} y={y} width={1920} height={1080 - y} fill="rgba(0,0,0,0.22)" />;
+export const IDLE: Pose = {armL: 5, armR: 5, elbL: -6, elbR: -6};
 
 // 1) Moriarty: tiga era + close-up
 export const PrevMoriarty: React.FC = () => {

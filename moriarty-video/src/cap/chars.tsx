@@ -334,7 +334,7 @@ function shade(hex: string, k = 0.8) {
 }
 export {shade};
 
-const HatG: React.FC<{hat: Hat; c: string; cs: string; band: string; cx: number; uid: string}> = ({hat, c, cs, band, cx, uid}) => {
+export const HatG: React.FC<{hat: Hat; c: string; cs: string; band: string; cx: number; uid: string}> = ({hat, c, cs, band, cx, uid}) => {
   const id = (k: string) => uid + k;
   const dx = cx - 308;
   if (hat === 'none') return null;
