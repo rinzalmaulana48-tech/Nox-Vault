@@ -1,11 +1,12 @@
 package com.nox.noxvault
 
 import android.graphics.Bitmap
-import androidx.compose.ui.graphics.asAndroidBitmap
-import androidx.compose.ui.test.captureToImage
+import android.graphics.Canvas
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nox.noxvault.data.db.GameEntity
@@ -56,30 +57,36 @@ class ScreenshotTest {
     private fun shot(name: String) {
         rule.waitForIdle()
         val dir = File("build/screenshots").apply { mkdirs() }
-        File(dir, "$name.png").outputStream().use {
-            rule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG, 100, it)
-        }
+        val view = rule.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    // Rail dan tab dirender lebih dulu dari sampul, jadi node pertama adalah tombol platform.
+    private fun click(text: String) =
+        rule.onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick()
 
     @Test fun screens() {
         shot("0-kosong")
         seed()
         rule.waitForIdle()
-        rule.onNodeWithText("Semua").performClick()
+        click("Semua")
         shot("1-beranda-gelap")
-        rule.onNodeWithText("Detail").performClick()
+        click("Detail")
         shot("2-detail")
-        rule.onNodeWithText("Ganti emulator").performClick()
+        click("Ganti emulator")
         shot("3-pengaturan-psp")
-        rule.onNodeWithText("Kembali", useUnmergedTree = true).performClick()
-        rule.onNodeWithText("GBA").performClick()
-        rule.onNodeWithText("Golden Sun").performClick()
-        shot("4-gba-terang-sebelum")
-        rule.onNodeWithContentDescriptionCompat("Ganti ke tema terang")
-        shot("5-gba-terang")
-    }
-
-    private fun androidx.compose.ui.test.junit4.AndroidComposeTestRule<*, *>.onNodeWithContentDescriptionCompat(label: String) {
-        onNode(androidx.compose.ui.test.hasContentDescription(label)).performClick()
+        click("Android")
+        shot("4-pengaturan-android")
+        rule.onNode(hasContentDescription("Kembali") and hasClickAction()).performClick()
+        click("GBA")
+        shot("5-beranda-gba")
+        rule.onNode(hasContentDescription("Ganti ke tema terang")).performClick()
+        click("Semua")
+        shot("6-beranda-terang")
+        click("PS2")
+        rule.onNode(hasContentDescription("Pengaturan")).performClick()
+        shot("7-pengaturan-ps2-terang")
     }
 }

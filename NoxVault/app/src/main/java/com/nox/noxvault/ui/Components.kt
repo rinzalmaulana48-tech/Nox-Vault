@@ -83,9 +83,11 @@ fun NoxButton(
     primary: Boolean = false,
     @DrawableRes icon: Int? = null,
     enabled: Boolean = true,
+    /** Warna latar tombol biasa; ganti kalau tombol duduk di atas permukaan surface2. */
+    container: Color? = null,
 ) {
     val c = Nox.colors
-    val bg = if (primary) c.accent else c.surface2
+    val bg = if (primary) c.accent else container ?: c.surface2
     val fg = if (primary) c.accentInk else c.ink
     Row(
         modifier

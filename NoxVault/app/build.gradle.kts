@@ -68,3 +68,10 @@ dependencies {
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
+
+// Opsional: -ProbolectricRepoUrl=<url mirror Maven> kalau Maven Central sedang membatasi unduhan.
+tasks.withType<Test>().configureEach {
+    providers.gradleProperty("robolectricRepoUrl").orNull?.let {
+        systemProperty("robolectric.dependency.repo.url", it)
+    }
+}

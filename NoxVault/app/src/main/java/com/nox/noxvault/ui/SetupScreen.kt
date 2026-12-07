@@ -227,7 +227,7 @@ private fun EmulatorRow(
             emulator.note?.let { Text(it, fontSize = 12.sp, color = c.muted) }
         }
         if (!isChooser && installedPackage == null && emulator.onPlayStore) {
-            NoxButton("Pasang", onClick = onInstall)
+            NoxButton("Pasang", onClick = onInstall, container = if (selected) c.bg else c.surface2)
         }
     }
 }
