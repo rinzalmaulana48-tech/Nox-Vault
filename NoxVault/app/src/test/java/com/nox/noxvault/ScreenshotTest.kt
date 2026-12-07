@@ -11,12 +11,17 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.longClick
 import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.nox.noxvault.data.db.CollectionEntity
+import com.nox.noxvault.data.db.CollectionGameEntity
 import com.nox.noxvault.data.db.GameEntity
+import com.nox.noxvault.data.db.PlaySessionEntity
+import com.nox.noxvault.data.db.RaGameEntity
 import com.nox.noxvault.data.db.RomFolderEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -88,6 +93,20 @@ class ScreenshotTest {
                 rom(8, "psx", "Final Fantasy VII", "Final Fantasy VII (USA).m3u", null),
             ),
         )
+        val col = db.collectionDao().insert(CollectionEntity(name = "Sedang dimainkan", createdAt = now))
+        listOf(1L, 4L).forEach { db.collectionDao().addMember(CollectionGameEntity(col, it, now)) }
+        val hour = 3_600_000L
+        db.sessionDao().insertAll(
+            listOf(
+                PlaySessionEntity(gameId = 1, startedAt = now - 1 * day, minutes = 95),
+                PlaySessionEntity(gameId = 1, startedAt = now - 3 * day, minutes = 40),
+                PlaySessionEntity(gameId = 2, startedAt = now - 4 * day, minutes = 135),
+                PlaySessionEntity(gameId = 4, startedAt = now - 2 * day, minutes = 25),
+                PlaySessionEntity(gameId = 4, startedAt = now - 2 * day + 5 * hour, minutes = 30),
+                PlaySessionEntity(gameId = 6, startedAt = now - 30 * day, minutes = 60),
+            ),
+        )
+        db.raDao().putAll(listOf(RaGameEntity(1, 123, "Okami", null, 40, 12, 4, now)))
     }
 
     private fun shot(name: String) {
@@ -138,16 +157,28 @@ class ScreenshotTest {
         shot("02-galeri-ps2")
         rule.onAllNodes(hasContentDescription("Sampul Okami") and hasClickAction()).onFirst().performTouchInput { longClick() }
         shot("03-menu-game")
+        click("Koleksi")
+        shot("03b-koleksi-dialog")
+        click("Selesai")
+        rule.onAllNodes(hasContentDescription("Sampul Okami") and hasClickAction()).onFirst().performTouchInput { longClick() }
         click("Detail dan gambar")
         shot("04-detail")
         click("Ganti emulator")
         shot("05-pengaturan-console")
         click("Tampilan")
         shot("06-pengaturan-tampilan")
+        rule.onNode(hasText("Gerak pelan")).performScrollTo()
+        shot("06b-pengaturan-efek-latar")
         click("Audio")
         shot("07-pengaturan-audio")
         click("Sampul")
         shot("08-pengaturan-sampul")
+        click("Koleksi")
+        shot("08b-pengaturan-koleksi")
+        click("Achievement")
+        shot("08c-pengaturan-achievement")
+        click("Data")
+        shot("08d-pengaturan-data")
         click("Tentang")
         shot("09-pengaturan-tentang")
         click("Tampilan")
@@ -164,8 +195,15 @@ class ScreenshotTest {
         clickDesc("Tampilan: Daftar. Ganti tampilan")
         click("Rak")
         shot("13-rak")
+        click("SEDANG DIMAINKAN")
+        shot("13b-tab-koleksi")
+        clickDesc("Statistik main")
+        shot("13c-statistik")
+        clickDesc("Kembali")
         click("Pengaturan")
+        click("Tampilan")
         click("Terang")
+        click("Biru")
         click("Galeri")
         click("Latar NoxVault")
         clickDesc("Kembali")

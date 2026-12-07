@@ -37,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -177,7 +178,9 @@ private fun Carousel(vm: LauncherViewModel, games: List<GameEntity>, focusedId: 
 @Composable
 private fun MetaRow(vm: LauncherViewModel, game: GameEntity) {
     val c = Nox.colors
-    val items = remember(game) { metaItems(vm, game) }
+    val achievements by vm.achievements.collectAsStateWithLifecycle()
+    val ra = achievements[game.id]
+    val items = remember(game, ra) { metaItems(vm, game, ra) }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 32.dp),
         horizontalArrangement = Arrangement.spacedBy(28.dp),
@@ -192,8 +195,10 @@ private fun MetaRow(vm: LauncherViewModel, game: GameEntity) {
 }
 
 /** Info dari database gambar dulu, lalu info lokal untuk mengisi sampai empat kolom. */
-private fun metaItems(vm: LauncherViewModel, game: GameEntity): List<Pair<String, String>> {
+private fun metaItems(vm: LauncherViewModel, game: GameEntity, ra: com.nox.noxvault.data.db.RaGameEntity?): List<Pair<String, String>> {
     val out = mutableListOf<Pair<String, String>>()
+    // Progres achievement di depan: info yang berubah tiap kali main.
+    ra?.let { out += "Achievement" to "${it.earned}/${it.total}" }
     releaseText(game.releaseDate)?.let { out += "Rilis" to it }
     game.genre?.takeIf { it.isNotBlank() }?.let { out += "Genre" to it }
     game.developer?.takeIf { it.isNotBlank() }?.let { out += "Developer" to it }

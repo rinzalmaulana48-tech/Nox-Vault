@@ -2,7 +2,18 @@
 
 Launcher game Android untuk layar landscape. Satu tempat untuk game Android yang terpasang dan game konsol yang dijalankan lewat emulator.
 
-Versi: 0.3.0
+Versi: 0.4.0
+
+## Yang baru di 0.4
+
+- **Cadangkan dan pulihkan** (Pengaturan > Data). Satu file ZIP berisi favorit, waktu main dan riwayat sesi, koleksi, sampul dan latar pilihan sendiri, emulator per konsol, aplikasi Android yang ditampilkan, dan pengaturan tampilan. API key tidak ikut. Game dicocokkan dari konsol dan nama file ROM, jadi bisa dipakai di HP baru; data untuk game yang belum terpindai dipasang otomatis setelah foldernya ditambahkan.
+- **Koleksi.** Buat koleksi sendiri ("Sedang dimainkan", "RPG", dan sebagainya) dari menu game atau Pengaturan > Koleksi. Tiap koleksi jadi tab di beranda, setelah Favorit.
+- **Statistik** (ikon grafik di bar atas). Total waktu main, 7 hari terakhir, waktu per hari, per konsol, dan game yang paling lama dimainkan.
+- **RetroAchievements** (Pengaturan > Achievement). Isi nama pengguna dan Web API Key, lalu progres achievement tampil di beranda dan halaman Detail, lengkap dengan lencananya.
+- **Video pratinjau.** Pilih folder berisi video (MP4, WEBM, MKV) yang namanya sama dengan file ROM atau judul game, atau pilih video per game di halaman Detail. Video diputar di latar setelah game dipilih 1,5 detik, tanpa suara kecuali dinyalakan; musik latar dipelankan selama video bersuara diputar.
+- **Tema dan warna aksen.** Gelap, Terang, Hitam pekat (OLED), atau ikuti sistem; aksen Amber, Biru, Hijau, Merah muda, Ungu, atau Merah.
+- **Efek gambar latar.** Buram, Polos, atau Piksel; warna asli, Hitam putih, Sepia, atau Warna aksen; tingkat gelap yang bisa diatur; dan gerak pelan. Ada pratinjau langsung di Pengaturan > Tampilan.
+- **Sumber gambar baru: GameTDB dan LaunchBox.** GameTDB memberi sampul resmi GameCube, Wii, NDS, dan 3DS dari ID di header ROM. LaunchBox Games Database memberi sampul, fanart, screenshot, logo, info game, dan tautan trailer YouTube. Tombol **Cari gambar online** di halaman Detail menampilkan semua gambar dari keduanya untuk dipilih sebagai sampul atau latar, dan **Tonton trailer** membuka video dari LaunchBox.
 
 ## Yang baru di 0.3
 
@@ -34,11 +45,13 @@ Versi: 0.3.0
 | Urutan | Sumber | Perlu apa | Memberi |
 |---|---|---|---|
 | 1 | [libretro-thumbnails](https://github.com/libretro-thumbnails) | Tidak perlu akun | Sampul kotak, screenshot, layar judul (konsol) |
-| 2 | [SteamGridDB](https://www.steamgriddb.com) | API key gratis | Sampul tegak dan gambar hero (konsol dan Android) |
-| 3 | [IGDB](https://www.igdb.com) | Client ID dan Secret gratis dari akun Twitch | Sampul, artwork, tanggal rilis, genre, developer, publisher, ringkasan |
-| 4 | Galeri | Tidak ada | Sampul atau latar pilihan sendiri per game |
+| 2 | [GameTDB](https://www.gametdb.com) | Tidak perlu akun | Sampul resmi GameCube, Wii, NDS, 3DS (dari ID di header ROM) |
+| 3 | [LaunchBox Games Database](https://gamesdb.launchbox-app.com) | Tidak perlu akun | Sampul, fanart, screenshot, logo, rilis, developer, publisher, genre, ringkasan, trailer |
+| 4 | [SteamGridDB](https://www.steamgriddb.com) | API key gratis | Sampul tegak dan gambar hero (konsol dan Android) |
+| 5 | [IGDB](https://www.igdb.com) | Client ID dan Secret gratis dari akun Twitch | Sampul, artwork, tanggal rilis, genre, developer, publisher, ringkasan |
+| 6 | Galeri | Tidak ada | Sampul atau latar pilihan sendiri per game |
 
-Sumber berikutnya hanya mengisi bagian yang masih kosong. Kunci diisi di Pengaturan > Sampul. Nama ROM yang mengikuti No-Intro atau Redump paling mudah dicocokkan dengan Libretro; NoxVault juga mencocokkan judul yang mirip (misalnya "Okami" dengan "Ookami").
+Sumber berikutnya hanya mengisi bagian yang masih kosong. LaunchBox tidak punya API publik, jadi NoxVault membaca halaman web-nya dengan jeda antar permintaan; kalau tata letak situsnya berubah, sumber ini bisa berhenti bekerja sampai NoxVault diperbarui. Kunci diisi di Pengaturan > Sampul. Nama ROM yang mengikuti No-Intro atau Redump paling mudah dicocokkan dengan Libretro; NoxVault juga mencocokkan judul yang mirip (misalnya "Okami" dengan "Ookami").
 
 TheGamesDB dan ScreenScraper juga gratis, tapi kuncinya harus diminta manual ke pengelolanya, jadi belum dipasang.
 
@@ -84,7 +97,8 @@ app/src/main/java/com/nox/noxvault/
   rom/        Aturan ekstensi, judul, pencocokan nama Libretro, m3u (tanpa Android, diuji)
   launch/     LaunchPlanner (rencana intent, diuji) dan GameLauncher
   data/       Room, pemindai folder ROM, aplikasi terpasang, repository
-  art/        Pencari sampul: Libretro, SteamGridDB, IGDB
+  art/        Pencari sampul: Libretro, GameTDB, LaunchBox, SteamGridDB, IGDB
+  ra/         RetroAchievements: API, parser (diuji), sinkron progres
   audio/      Efek suara (SoundPool) dan musik latar (MediaPlayer)
   settings/   Pengaturan tersimpan
   work/       Pemindaian dan pencarian sampul di latar belakang
@@ -95,6 +109,8 @@ app/src/main/java/com/nox/noxvault/
 
 - Pencarian sampul butuh internet dan berjalan di latar belakang, jadi sampul muncul bertahap.
 - APK ditandatangani `signing/noxvault-debug.keystore`, kunci debug dengan kata sandi publik `android`. Kunci yang sama dengan 0.2 supaya bisa dipasang menimpa versi lama. Ini bukan kunci untuk Play Store: untuk rilis publik pakai keystore sendiri yang tidak disimpan di repo.
+- Video pratinjau hanya dari file di perangkat. Trailer LaunchBox dibuka di YouTube, tidak diputar di dalam NoxVault.
+- RetroAchievements hanya membaca progres. Game dicocokkan dari judul, jadi hack, homebrew, dan subset tidak ikut.
 - Waktu main dihitung dari jam, bukan dari emulator, jadi kalau game ditinggal terbuka tetap terhitung (maksimal 12 jam per sesi).
 
 ## Lisensi pihak ketiga

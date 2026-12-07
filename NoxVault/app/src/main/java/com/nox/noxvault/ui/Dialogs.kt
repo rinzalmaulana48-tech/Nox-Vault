@@ -29,6 +29,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -116,10 +119,12 @@ private fun CollectionDialog(vm: LauncherViewModel, game: GameEntity) {
     val collections by vm.collections.collectAsStateWithLifecycle()
     val members by vm.members.collectAsStateWithLifecycle()
     var name by remember { mutableStateOf("") }
+    var adding by remember { mutableStateOf(false) }
     fun create() {
         if (name.isNotBlank()) {
             vm.createCollection(name, game.id)
             name = ""
+            adding = false
         }
     }
     NoxDialog("Koleksi untuk ${game.title}", onDismiss = { vm.closeCollections() }) {
@@ -146,12 +151,21 @@ private fun CollectionDialog(vm: LauncherViewModel, game: GameEntity) {
                 }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NoxTextField(name, { name = it.take(40) }, "Nama koleksi baru", Modifier.weight(1f), placeholder = "Nama koleksi baru", onDone = ::create)
-            NoxButton("Buat", onClick = ::create, primary = true, enabled = name.isNotBlank())
+        // Kolom nama baru baru muncul setelah diminta: fokus D-pad awal tetap di daftar koleksi.
+        if (adding) {
+            val field = remember { FocusRequester() }
+            LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NoxTextField(
+                    name, { name = it.take(40) }, "Nama koleksi baru", Modifier.width(300.dp).focusRequester(field),
+                    placeholder = "Nama koleksi baru", onDone = ::create,
+                )
+                NoxButton("Buat", onClick = ::create, primary = true, enabled = name.isNotBlank())
+            }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            NoxButton("Selesai", onClick = { vm.closeCollections() })
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
+            if (!adding) NoxButton("Koleksi baru", onClick = { adding = true }, icon = R.drawable.ic_plus, primary = collections.isEmpty())
+            NoxButton("Selesai", onClick = { vm.closeCollections() }, primary = collections.isNotEmpty())
         }
     }
 }

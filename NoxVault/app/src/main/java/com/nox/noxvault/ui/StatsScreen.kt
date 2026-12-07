@@ -78,18 +78,28 @@ private fun buildStats(games: List<GameEntity>, sessions: List<PlaySessionEntity
     }
     val weekStart = todayStart - 6 * 24 * 60 * 60 * 1000L
     val week = sessions.filter { it.startedAt >= weekStart }
-    val withTime = games.filter { it.playMinutes > 0 }
+    val perGame = minutesPerGame(games, sessions)
+    val withTime = games.filter { (perGame[it.id] ?: 0L) > 0 }
     return Stats(
-        totalMinutes = games.sumOf { it.playMinutes },
+        totalMinutes = withTime.sumOf { perGame.getValue(it.id) },
         weekMinutes = week.sumOf { it.minutes },
         weekSessions = week.size,
-        played = games.count { it.playCount > 0 || it.playMinutes > 0 },
+        played = games.count { it.playCount > 0 || (perGame[it.id] ?: 0L) > 0 },
         days = days,
-        topGames = withTime.sortedByDescending { it.playMinutes }.take(8).map { it to it.playMinutes },
+        topGames = withTime.map { it to perGame.getValue(it.id) }.sortedByDescending { it.second }.take(8),
         platforms = withTime.groupBy { it.platformId }
-            .map { (id, list) -> (Platforms.byId(id)?.name ?: id) to list.sumOf { it.playMinutes } }
+            .map { (id, list) -> (Platforms.byId(id)?.name ?: id) to list.sumOf { perGame.getValue(it.id) } }
             .sortedByDescending { it.second },
     )
+}
+
+/**
+ * Waktu main per game. Sesi baru tercatat sejak 0.4, sedangkan total di game sudah ada sejak 0.3,
+ * jadi diambil yang lebih besar supaya waktu lama tidak hilang dan sesi baru tidak dihitung dua kali.
+ */
+private fun minutesPerGame(games: List<GameEntity>, sessions: List<PlaySessionEntity>): Map<Long, Long> {
+    val fromSessions = sessions.groupBy { it.gameId }.mapValues { (_, l) -> l.sumOf { it.minutes } }
+    return games.associate { it.id to maxOf(it.playMinutes, fromSessions[it.id] ?: 0L) }
 }
 
 private fun duration(minutes: Long): String = playTimeText(minutes) ?: "0 menit"
@@ -103,7 +113,7 @@ fun StatsScreen(vm: LauncherViewModel) {
         ScreenHeader(vm, "Statistik")
         when {
             list == null -> CenterMessage("Memuat", loading = true)
-            list.none { it.playMinutes > 0 } -> CenterMessage(
+            list.none { it.playMinutes > 0 } && sessions.isEmpty() -> CenterMessage(
                 "Belum ada waktu main",
                 "Waktu main tercatat saat kamu membuka game dari NoxVault lalu kembali lagi. Mainkan satu game, nanti angkanya muncul di sini.",
             )
@@ -122,11 +132,14 @@ private fun StatsBody(stats: Stats) {
         horizontalArrangement = Arrangement.spacedBy(32.dp),
     ) {
         Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-            Row(horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                StatTile("Total waktu main", duration(stats.totalMinutes))
-                StatTile("7 hari terakhir", duration(stats.weekMinutes))
-                StatTile("Sesi minggu ini", stats.weekSessions.toString())
-                StatTile("Game dimainkan", stats.played.toString())
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                StatTile("Total waktu main", duration(stats.totalMinutes), Modifier.weight(1f))
+                StatTile("7 hari terakhir", duration(stats.weekMinutes), Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                StatTile("Sesi 7 hari terakhir", stats.weekSessions.toString(), Modifier.weight(1f))
+                StatTile("Game pernah dimainkan", stats.played.toString(), Modifier.weight(1f))
             }
             Spacer(Modifier.height(18.dp))
             SectionLabel("Waktu main per hari")
@@ -153,9 +166,9 @@ private fun StatsBody(stats: Stats) {
 }
 
 @Composable
-private fun StatTile(label: String, value: String) {
+private fun StatTile(label: String, value: String, modifier: Modifier = Modifier) {
     val c = Nox.colors
-    Column {
+    Column(modifier) {
         Text(label, fontSize = 12.sp, color = c.muted)
         Text(value, fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 24.sp)
     }
@@ -170,7 +183,7 @@ private fun DayChart(days: List<DayTotal>) {
     val c = Nox.colors
     var selected by remember { mutableIntStateOf(days.lastIndex) }
     val max = days.maxOf { it.minutes }.coerceAtLeast(1L)
-    val chartHeight = 120.dp
+    val chartHeight = 96.dp
     Text(
         "${days[selected].longLabel}: ${duration(days[selected].minutes)}",
         fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(bottom = 6.dp),

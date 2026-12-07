@@ -196,6 +196,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ArtStatus(0, false, 0, 0))
 
+    // Dideklarasikan sebelum init: blok init langsung mengisinya.
+    private val _videoIndex = MutableStateFlow<Map<String, String>>(emptyMap())
+    val videoIndex = _videoIndex.asStateFlow()
+
     init {
         container.sfx // muat efek suara sejak awal supaya ketukan pertama sudah berbunyi
         Jobs.schedulePeriodicScan(app)
@@ -209,9 +213,6 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // Video pratinjau
-
-    private val _videoIndex = MutableStateFlow<Map<String, String>>(emptyMap())
-    val videoIndex = _videoIndex.asStateFlow()
 
     fun videoFor(game: GameEntity?): String? =
         game?.let { com.nox.noxvault.data.VideoIndex.find(_videoIndex.value, it) }
