@@ -48,6 +48,7 @@ class ScanWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
         val repo = container.repository
         runCatching { repo.refreshAndroidGames() }
         repo.platformsWithFolders().forEach { runCatching { repo.scanPlatform(it) } }
+        runCatching { container.backup.applyPending() }
         container.settings.lastScanAt.set(System.currentTimeMillis())
         Jobs.fetchArt(applicationContext)
         return Result.success()

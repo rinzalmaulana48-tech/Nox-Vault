@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.sp
 import com.nox.noxvault.R
 import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.model.Platforms
-import com.nox.noxvault.ui.theme.DarkNox
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
 import kotlinx.coroutines.launch
@@ -68,7 +67,7 @@ import kotlin.math.min
 @Composable
 fun GalleryView(vm: LauncherViewModel, games: List<GameEntity>, focused: GameEntity) {
     val c = Nox.colors
-    val titleColor = if (c == DarkNox) c.ring else c.ink
+    val titleColor = if (c.isDark) c.ring else c.ink
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Tinggi sampul menyesuaikan layar: ponsel landscape yang pendek tetap muat judul dan baris info.
         val big = (maxHeight - 112.dp).coerceIn(128.dp, 250.dp)
@@ -419,7 +418,7 @@ fun ShelfView(vm: LauncherViewModel, games: List<GameEntity>, focusedId: Long, t
 
 /** Tab Terbaru dan Favorit: satu rak per platform. Tab platform: favorit, pernah dimainkan, belum dimainkan. */
 private fun shelvesFor(games: List<GameEntity>, tab: String): List<Pair<String, List<GameEntity>>> {
-    if (tab == Platforms.RECENT_ID || tab == Platforms.FAVORITES_ID) {
+    if (tab == Platforms.RECENT_ID || tab == Platforms.FAVORITES_ID || CollectionTabs.parse(tab) != null) {
         val byPlatform = games.groupBy { it.platformId }
         return Platforms.all.mapNotNull { p -> byPlatform[p.id]?.let { p.name to it } }
     }

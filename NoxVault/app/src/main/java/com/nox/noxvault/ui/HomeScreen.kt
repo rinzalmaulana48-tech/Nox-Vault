@@ -60,11 +60,12 @@ fun HomeScreen(vm: LauncherViewModel) {
     val sort by vm.settings.sort.flow.collectAsStateWithLifecycle()
     val view by vm.settings.view.flow.collectAsStateWithLifecycle()
     val focusedId by vm.focusedGameId.collectAsStateWithLifecycle()
+    val members by vm.members.collectAsStateWithLifecycle()
     val tab = vm.activeTab(tabs, storedTab)
     val context = LocalContext.current
 
     val list = all
-    val visible = remember(list, tab, sort) { list?.let { vm.visibleGames(it, tab, sort) }.orEmpty() }
+    val visible = remember(list, tab, sort, members) { list?.let { vm.visibleGames(it, tab, sort, members) }.orEmpty() }
     val focused = visible.firstOrNull { it.id == focusedId } ?: visible.firstOrNull()
     LaunchedEffect(focused?.id) { focused?.let { if (focusedId != it.id) vm.focus(it.id) } }
 
@@ -74,6 +75,10 @@ fun HomeScreen(vm: LauncherViewModel) {
             when {
                 list == null -> CenterMessage("Memuat koleksi", loading = true)
                 list.isEmpty() -> EmptyCollection(vm)
+                focused == null && CollectionTabs.parse(tab) != null -> CenterMessage(
+                    "Koleksi ini masih kosong",
+                    "Tahan sampul game di tab lain, lalu pilih Koleksi untuk menambahkannya ke sini.",
+                )
                 focused == null -> CenterMessage("Belum ada game di sini", "Pilih tab lain dengan L1 atau R1.")
                 // Kunci per tab dan tampilan: posisi gulir mulai dari game terpilih, bukan sisa tab sebelumnya.
                 else -> key(tab, view) {
@@ -182,6 +187,7 @@ private fun TopTabs(vm: LauncherViewModel, tabs: List<HomeTab>, active: String, 
                 }
             }
         }
+        NoxIconButton(R.drawable.ic_chart, "Statistik main", onClick = { vm.open(Screen.Stats) })
         NoxIconButton(R.drawable.ic_search, "Cari game", onClick = { vm.open(Screen.Search) })
         Spacer(Modifier.width(4.dp))
         ClockBattery()

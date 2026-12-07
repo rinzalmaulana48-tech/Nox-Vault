@@ -33,25 +33,48 @@ interface GameDao {
     @Query("UPDATE games SET playMinutes = playMinutes + :minutes WHERE id = :id")
     suspend fun addPlayMinutes(id: Long, minutes: Long)
 
-    @Query("SELECT * FROM games WHERE artCheckedAt IS NULL")
-    suspend fun needingArt(): List<GameEntity>
+    @Query("SELECT * FROM games")
+    suspend fun getAll(): List<GameEntity>
 
+    /** Belum pernah dicari, atau dicari sebelum ada sumber baru. */
+    @Query("SELECT * FROM games WHERE artCheckedAt IS NULL OR artVersion < :version")
+    suspend fun needingArt(version: Int): List<GameEntity>
+
+    /** Hanya mengisi yang masih kosong. Hasil yang sudah ada tidak ditimpa sumber lain. */
     @Query(
-        """UPDATE games SET coverUrl = COALESCE(:cover, coverUrl), artUrl = COALESCE(:art, artUrl),
-        releaseDate = COALESCE(:release, releaseDate), genre = COALESCE(:genre, genre),
-        developer = COALESCE(:developer, developer), publisher = COALESCE(:publisher, publisher),
-        summary = COALESCE(:summary, summary), artCheckedAt = :time WHERE id = :id""",
+        """UPDATE games SET coverUrl = COALESCE(coverUrl, :cover), artUrl = COALESCE(artUrl, :art),
+        releaseDate = COALESCE(releaseDate, :release), genre = COALESCE(genre, :genre),
+        developer = COALESCE(developer, :developer), publisher = COALESCE(publisher, :publisher),
+        summary = COALESCE(summary, :summary), videoUrl = COALESCE(videoUrl, :video),
+        launchboxPath = COALESCE(launchboxPath, :launchbox), gametdbId = COALESCE(gametdbId, :gametdb),
+        artCheckedAt = :time, artVersion = :version WHERE id = :id""",
     )
     suspend fun saveArt(
         id: Long, cover: String?, art: String?, release: Long?, genre: String?,
-        developer: String?, publisher: String?, summary: String?, time: Long,
+        developer: String?, publisher: String?, summary: String?, video: String?,
+        launchbox: String?, gametdb: String?, time: Long, version: Int,
     )
 
-    @Query("UPDATE games SET artCheckedAt = NULL")
+    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL, videoUrl = NULL")
     suspend fun resetArtAll()
 
-    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL WHERE id = :id")
+    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL, videoUrl = NULL WHERE id = :id")
     suspend fun resetArt(id: Long)
+
+    @Query("UPDATE games SET customVideo = :uri WHERE id = :id")
+    suspend fun setCustomVideo(id: Long, uri: String?)
+
+    /** Dari cadangan: tulis data pengguna ke game yang cocok. */
+    @Query(
+        """UPDATE games SET isFavorite = (isFavorite OR :favorite), lastPlayed = MAX(COALESCE(lastPlayed, 0), COALESCE(:lastPlayed, 0)),
+        playMinutes = MAX(playMinutes, :minutes), playCount = MAX(playCount, :count),
+        customCover = COALESCE(:cover, customCover), customBackground = COALESCE(:background, customBackground),
+        customVideo = COALESCE(:video, customVideo) WHERE id = :id""",
+    )
+    suspend fun restoreUserData(
+        id: Long, favorite: Boolean, lastPlayed: Long?, minutes: Long, count: Int,
+        cover: String?, background: String?, video: String?,
+    )
 
     @Query("UPDATE games SET customCover = :uri WHERE id = :id")
     suspend fun setCustomCover(id: Long, uri: String?)
@@ -59,14 +82,17 @@ interface GameDao {
     @Query("UPDATE games SET customBackground = :uri WHERE id = :id")
     suspend fun setCustomBackground(id: Long, uri: String?)
 
-    @Query("SELECT COUNT(*) FROM games WHERE artCheckedAt IS NULL")
-    fun observePendingArt(): Flow<Int>
+    @Query("SELECT COUNT(*) FROM games WHERE artCheckedAt IS NULL OR artVersion < :version")
+    fun observePendingArt(version: Int): Flow<Int>
 }
 
 @Dao
 interface FolderDao {
     @Query("SELECT * FROM rom_folders ORDER BY label COLLATE NOCASE")
     fun observeAll(): Flow<List<RomFolderEntity>>
+
+    @Query("SELECT * FROM rom_folders")
+    suspend fun getAll(): List<RomFolderEntity>
 
     @Query("SELECT * FROM rom_folders WHERE platformId = :platformId")
     suspend fun byPlatform(platformId: String): List<RomFolderEntity>
@@ -91,6 +117,9 @@ interface SettingDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(setting: PlatformSettingEntity)
+
+    @Query("SELECT * FROM platform_settings")
+    suspend fun getAll(): List<PlatformSettingEntity>
 }
 
 @Dao
@@ -100,4 +129,71 @@ interface AppChoiceDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun put(choice: AppChoiceEntity)
+}
+
+@Dao
+interface CollectionDao {
+    @Query("SELECT * FROM collections ORDER BY createdAt")
+    fun observeAll(): Flow<List<CollectionEntity>>
+
+    @Query("SELECT * FROM collection_games")
+    fun observeMembers(): Flow<List<CollectionGameEntity>>
+
+    @Query("SELECT * FROM collections ORDER BY createdAt")
+    suspend fun getAll(): List<CollectionEntity>
+
+    @Query("SELECT * FROM collection_games")
+    suspend fun getMembers(): List<CollectionGameEntity>
+
+    @Insert
+    suspend fun insert(collection: CollectionEntity): Long
+
+    @Query("UPDATE collections SET name = :name WHERE id = :id")
+    suspend fun rename(id: Long, name: String)
+
+    @Query("DELETE FROM collections WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM collection_games WHERE collectionId = :id")
+    suspend fun deleteMembers(id: Long)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun addMember(member: CollectionGameEntity)
+
+    @Query("DELETE FROM collection_games WHERE collectionId = :collectionId AND gameId = :gameId")
+    suspend fun removeMember(collectionId: Long, gameId: Long)
+
+    /** Game yang sudah hilang dari koleksi utama ikut dihapus dari koleksi buatan. */
+    @Query("DELETE FROM collection_games WHERE gameId NOT IN (SELECT id FROM games)")
+    suspend fun deleteOrphans()
+}
+
+@Dao
+interface SessionDao {
+    @Insert
+    suspend fun insert(session: PlaySessionEntity)
+
+    @Insert
+    suspend fun insertAll(sessions: List<PlaySessionEntity>)
+
+    @Query("SELECT * FROM play_sessions ORDER BY startedAt")
+    fun observeAll(): Flow<List<PlaySessionEntity>>
+
+    @Query("SELECT * FROM play_sessions ORDER BY startedAt")
+    suspend fun getAll(): List<PlaySessionEntity>
+}
+
+@Dao
+interface RaDao {
+    @Query("SELECT * FROM ra_games")
+    fun observeAll(): Flow<List<RaGameEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun putAll(rows: List<RaGameEntity>)
+
+    @Query("DELETE FROM ra_games")
+    suspend fun clear()
+
+    @Query("DELETE FROM ra_games WHERE gameId NOT IN (SELECT id FROM games)")
+    suspend fun deleteOrphans()
 }

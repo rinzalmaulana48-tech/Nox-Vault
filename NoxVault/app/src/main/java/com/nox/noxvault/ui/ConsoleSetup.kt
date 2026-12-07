@@ -211,7 +211,7 @@ private fun ConsoleDetail(vm: LauncherViewModel, platform: Platform, count: Int,
 }
 
 @Composable
-private fun NoxDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun NoxDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val c = Nox.colors
     Dialog(onDismissRequest = onDismiss) {
         Column(

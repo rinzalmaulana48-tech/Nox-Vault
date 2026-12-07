@@ -88,6 +88,9 @@ private val navItems = listOf(
     NavItem(SetupSection.ART, "Sampul", R.drawable.ic_image),
     NavItem(SetupSection.CONSOLE, "Console", R.drawable.ic_gamepad),
     NavItem(SetupSection.ANDROID, "Android", R.drawable.ic_phone),
+    NavItem(SetupSection.COLLECTIONS, "Koleksi", R.drawable.ic_collection),
+    NavItem(SetupSection.ACHIEVEMENTS, "Achievement", R.drawable.ic_trophy),
+    NavItem(SetupSection.DATA, "Data", R.drawable.ic_save),
     NavItem(SetupSection.ABOUT, "Tentang", R.drawable.ic_info),
 )
 
@@ -145,6 +148,9 @@ fun SetupScreen(vm: LauncherViewModel, section: String) {
                 SetupSection.ART -> ArtSetup(vm)
                 SetupSection.CONSOLE -> ConsoleSetup(vm, console?.id)
                 SetupSection.ANDROID -> AndroidAppsSetup(vm)
+                SetupSection.COLLECTIONS -> CollectionsSetup(vm)
+                SetupSection.ACHIEVEMENTS -> AchievementsSetup(vm)
+                SetupSection.DATA -> DataSetup(vm)
                 else -> AboutSetup()
             }
         }
@@ -174,7 +180,6 @@ internal fun Chips(content: @Composable () -> Unit) {
 @Composable
 private fun DisplaySetup(vm: LauncherViewModel) {
     val s = vm.settings
-    val dark by s.dark.flow.collectAsStateWithLifecycle()
     val view by s.view.flow.collectAsStateWithLifecycle()
     val sort by s.sort.flow.collectAsStateWithLifecycle()
     val mode by s.backgroundMode.flow.collectAsStateWithLifecycle()
@@ -188,11 +193,7 @@ private fun DisplaySetup(vm: LauncherViewModel) {
         Chips { GameView.entries.forEach { v -> ViewChip(v, view == v) { vm.setView(v) } } }
         Note("Bisa juga diganti dari tombol di bar atas beranda, atau tombol R3 di gamepad.")
         Spacer(Modifier.height(8.dp))
-        SectionLabel("Tema")
-        Chips {
-            ChoiceChip("Gelap", dark) { s.dark.set(true) }
-            ChoiceChip("Terang", !dark) { s.dark.set(false) }
-        }
+        ThemeBlock(vm)
         Spacer(Modifier.height(8.dp))
         SectionLabel("Urutan game di tab platform")
         Chips { SortOrder.entries.forEach { o -> ChoiceChip(o.label, sort == o) { s.sort.set(o) } } }
@@ -230,6 +231,10 @@ private fun DisplaySetup(vm: LauncherViewModel) {
                 PresetTile(p, p == preset) { s.backgroundPreset.set(p) }
             }
         }
+        Spacer(Modifier.height(8.dp))
+        BackgroundEffectBlock(vm)
+        Spacer(Modifier.height(8.dp))
+        VideoBlock(vm)
     }
 }
 
@@ -341,6 +346,8 @@ private fun ArtSetup(vm: LauncherViewModel) {
     val s = vm.settings
     val status by vm.artStatus.collectAsStateWithLifecycle()
     val libretro by s.libretroOn.flow.collectAsStateWithLifecycle()
+    val gametdb by s.gametdbOn.flow.collectAsStateWithLifecycle()
+    val launchbox by s.launchboxOn.flow.collectAsStateWithLifecycle()
     val sgdb by s.steamGridKey.flow.collectAsStateWithLifecycle()
     val igdbId by s.igdbClientId.flow.collectAsStateWithLifecycle()
     val igdbSecret by s.igdbSecret.flow.collectAsStateWithLifecycle()
@@ -373,12 +380,28 @@ private fun ArtSetup(vm: LauncherViewModel) {
         }
 
         Spacer(Modifier.height(8.dp))
-        SectionLabel("2. SteamGridDB")
+        SectionLabel("2. GameTDB")
+        Note("Gratis, tanpa akun. Sampul resmi untuk GameCube, Wii, NDS, dan 3DS, dicocokkan dari ID di header ROM jadi hasilnya tepat walau nama file berantakan.")
+        Chips {
+            ChoiceChip("Nyala", gametdb) { s.gametdbOn.set(true) }
+            ChoiceChip("Mati", !gametdb) { s.gametdbOn.set(false) }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        SectionLabel("3. LaunchBox Games Database")
+        Note("Gratis, tanpa akun. Sampul, fanart, screenshot, logo, tanggal rilis, developer, genre, ringkasan, dan tautan trailer YouTube untuk semua konsol. Di halaman Detail ada tombol Cari gambar online untuk memilih sendiri dari LaunchBox dan GameTDB.")
+        Chips {
+            ChoiceChip("Nyala", launchbox) { s.launchboxOn.set(true) }
+            ChoiceChip("Mati", !launchbox) { s.launchboxOn.set(false) }
+        }
+
+        Spacer(Modifier.height(8.dp))
+        SectionLabel("4. SteamGridDB")
         Note("Gratis, perlu akun Steam. Masuk ke steamgriddb.com, buka Preferences lalu API, salin API key ke sini. Bisa untuk game Android juga.")
         KeyField("API key SteamGridDB", sgdb, secret = true) { s.steamGridKey.set(it.trim()) }
 
         Spacer(Modifier.height(8.dp))
-        SectionLabel("3. IGDB")
+        SectionLabel("5. IGDB")
         Note("Gratis lewat akun Twitch. Buat aplikasi di dev.twitch.tv/console (kategori bebas, OAuth redirect http://localhost), lalu salin Client ID dan Client Secret. Memberi tanggal rilis, genre, developer, publisher, dan ringkasan.")
         KeyField("Client ID", igdbId, secret = false) {
             s.igdbClientId.set(it.trim()); s.igdbToken.set("")
@@ -388,7 +411,7 @@ private fun ArtSetup(vm: LauncherViewModel) {
         }
 
         Spacer(Modifier.height(8.dp))
-        SectionLabel("4. Gambar sendiri")
+        SectionLabel("6. Gambar sendiri")
         Note("Buka Detail sebuah game, lalu pilih Ganti sampul atau Ganti latar untuk memakai gambar dari galeri.")
         Spacer(Modifier.height(4.dp))
         Text(

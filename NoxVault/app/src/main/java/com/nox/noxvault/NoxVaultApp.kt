@@ -42,6 +42,9 @@ class AppContainer(app: Application) {
     val installedApps = InstalledApps(app)
     val repository = GameRepository(app, db, installedApps, RomScanner(app))
     val art = ArtRepository(app, db, settings)
+    val achievements = com.nox.noxvault.ra.RaRepository(db, settings, app.cacheDir.resolve("art-index"))
+    val backup = com.nox.noxvault.data.BackupManager(app, db, settings)
+    val videos = com.nox.noxvault.data.VideoIndex(app)
     val launcher = GameLauncher(installedApps)
     val icons = AppIconCache(app.packageManager)
     val sfx by lazy { SoundFx(app) }

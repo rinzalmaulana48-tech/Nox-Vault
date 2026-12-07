@@ -14,11 +14,19 @@ data class FoundArt(
     val developer: String? = null,
     val publisher: String? = null,
     val summary: String? = null,
+    /** Tautan trailer, dari LaunchBox. */
+    val video: String? = null,
+    val launchboxPath: String? = null,
+    val gametdbId: String? = null,
 ) {
     fun mergeMissing(other: FoundArt?): FoundArt = if (other == null) this else FoundArt(
         cover ?: other.cover, background ?: other.background, releaseDate ?: other.releaseDate,
         genre ?: other.genre, developer ?: other.developer, publisher ?: other.publisher, summary ?: other.summary,
+        video ?: other.video, launchboxPath ?: other.launchboxPath, gametdbId ?: other.gametdbId,
     )
+
+    /** Masih ada bagian kosong yang bisa diisi sumber berikutnya. */
+    val incomplete: Boolean get() = cover == null || background == null || summary == null || genre == null
 }
 
 /**

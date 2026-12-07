@@ -13,12 +13,14 @@ class MusicPlayer(private val context: Context) {
     private var source: Pair<MusicMode, String>? = null
     private var foreground = false
     private var volume = 0.4f
+    private var ducked = false
+    private val effective get() = if (ducked) volume * 0.15f else volume
     var lastError: String? = null
         private set
 
     fun configure(mode: MusicMode, uri: String, volume: Float) {
         this.volume = volume
-        player?.setVolume(volume, volume)
+        player?.setVolume(effective, effective)
         val wanted = mode to uri
         if (wanted == source) return
         release()
@@ -42,7 +44,7 @@ class MusicPlayer(private val context: Context) {
                         .build(),
                 )
                 isLooping = true
-                setVolume(volume, volume)
+                setVolume(effective, effective)
             }
         } catch (e: Exception) {
             lastError = "File musik tidak bisa diputar."
@@ -59,6 +61,13 @@ class MusicPlayer(private val context: Context) {
     fun onBackground() {
         foreground = false
         player?.let { if (it.isPlaying) it.pause() }
+    }
+
+    /** Kecilkan musik selama video pratinjau bersuara diputar. */
+    fun duck(on: Boolean) {
+        if (ducked == on) return
+        ducked = on
+        player?.setVolume(effective, effective)
     }
 
     private fun release() {

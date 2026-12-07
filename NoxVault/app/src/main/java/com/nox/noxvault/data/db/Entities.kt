@@ -44,6 +44,17 @@ data class GameEntity(
     // Sejak versi 3: perkiraan waktu main (dari membuka game sampai kembali ke NoxVault)
     @ColumnInfo(defaultValue = "0") val playMinutes: Long = 0,
     @ColumnInfo(defaultValue = "0") val playCount: Int = 0,
+    // Sejak versi 4
+    /** Tautan trailer (YouTube) dari LaunchBox. */
+    val videoUrl: String? = null,
+    /** Video pratinjau pilihan pengguna (URI file). */
+    val customVideo: String? = null,
+    /** Alamat game di LaunchBox, misalnya "48-kami". */
+    val launchboxPath: String? = null,
+    /** ID game di GameTDB, misalnya "RMCE01". */
+    val gametdbId: String? = null,
+    /** Versi daftar sumber gambar saat terakhir dicari. Naik kalau ada sumber baru. */
+    @ColumnInfo(defaultValue = "0") val artVersion: Int = 0,
 ) {
     val cover: String? get() = customCover ?: coverUrl
 }
@@ -69,4 +80,46 @@ data class PlatformSettingEntity(
 data class AppChoiceEntity(
     @PrimaryKey val packageName: String,
     val included: Boolean,
+)
+
+/** Koleksi buatan pengguna, tampil sebagai tab di beranda. */
+@Entity(tableName = "collections")
+data class CollectionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val createdAt: Long,
+)
+
+/** Game di dalam koleksi. Sengaja tanpa foreign key: upsert REPLACE pada games akan ikut menghapus baris ini. */
+@Entity(
+    tableName = "collection_games",
+    primaryKeys = ["collectionId", "gameId"],
+    indices = [Index("gameId")],
+)
+data class CollectionGameEntity(
+    val collectionId: Long,
+    val gameId: Long,
+    val addedAt: Long,
+)
+
+/** Satu kali main: dari game dibuka sampai kembali ke NoxVault. Untuk statistik harian. */
+@Entity(tableName = "play_sessions", indices = [Index("gameId"), Index("startedAt")])
+data class PlaySessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val gameId: Long,
+    val startedAt: Long,
+    val minutes: Long,
+)
+
+/** Game di RetroAchievements yang cocok dengan game di koleksi, dan progres achievement pengguna. */
+@Entity(tableName = "ra_games")
+data class RaGameEntity(
+    @PrimaryKey val gameId: Long,
+    val raId: Long,
+    val raTitle: String,
+    val icon: String?,
+    val total: Int,
+    val earned: Int,
+    val earnedHardcore: Int,
+    val updatedAt: Long,
 )

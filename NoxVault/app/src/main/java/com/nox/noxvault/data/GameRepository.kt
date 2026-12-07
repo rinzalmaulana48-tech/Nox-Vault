@@ -7,6 +7,10 @@ import android.provider.DocumentsContract
 import androidx.room.withTransaction
 import com.nox.noxvault.data.db.AppChoiceEntity
 import com.nox.noxvault.data.db.AppDatabase
+import com.nox.noxvault.data.db.CollectionEntity
+import com.nox.noxvault.data.db.CollectionGameEntity
+import com.nox.noxvault.data.db.PlaySessionEntity
+import com.nox.noxvault.art.ArtRepository
 import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.data.db.PlatformSettingEntity
 import com.nox.noxvault.data.db.RomFolderEntity
@@ -69,7 +73,10 @@ class GameRepository(
         if (changed.isEmpty() && gone.isEmpty()) return@withContext
         db.withTransaction {
             if (changed.isNotEmpty()) games.upsertAll(changed)
-            if (gone.isNotEmpty()) games.deleteIds(gone)
+            if (gone.isNotEmpty()) {
+                games.deleteIds(gone)
+                cleanOrphans()
+            }
         }
     }
 
@@ -128,6 +135,7 @@ class GameRepository(
         db.withTransaction {
             games.deleteByFolder(folder.platformId, folder.treeUri)
             folderDao.delete(folder)
+            cleanOrphans()
         }
         if (folderDao.countByUri(folder.treeUri) == 0) {
             runCatching {
@@ -182,7 +190,10 @@ class GameRepository(
         val changed = rows.filter { existing[it.sourceKey] != it }
         db.withTransaction {
             if (changed.isNotEmpty()) games.upsertAll(changed)
-            if (gone.isNotEmpty()) games.deleteIds(gone)
+            if (gone.isNotEmpty()) {
+                games.deleteIds(gone)
+                cleanOrphans()
+            }
             folderDao.markScanned(platformId, now)
         }
         ScanOutcome(rows.size, failed.map { it.label })
@@ -195,16 +206,62 @@ class GameRepository(
 
     suspend fun markPlayed(id: Long) = games.markPlayed(id, System.currentTimeMillis())
 
-    suspend fun addPlayMinutes(id: Long, minutes: Long) = games.addPlayMinutes(id, minutes)
+    /** Catat satu sesi main: total menit di game dan satu baris untuk statistik harian. */
+    suspend fun addPlaySession(id: Long, startedAt: Long, minutes: Long) = db.withTransaction {
+        games.addPlayMinutes(id, minutes)
+        db.sessionDao().insert(PlaySessionEntity(gameId = id, startedAt = startedAt, minutes = minutes))
+    }
 
-    val pendingArt: Flow<Int> = games.observePendingArt()
+    val sessions: Flow<List<PlaySessionEntity>> = db.sessionDao().observeAll()
 
-    /** Simpan sampul/latar pilihan pengguna. Izin baca URI dibuat permanen supaya tetap terbaca setelah restart. */
-    suspend fun setCustomImage(id: Long, uri: Uri?, background: Boolean) = withContext(Dispatchers.IO) {
-        if (uri != null) {
-            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+    val pendingArt: Flow<Int> = games.observePendingArt(ArtRepository.VERSION)
+
+    private suspend fun cleanOrphans() {
+        db.collectionDao().deleteOrphans()
+        db.raDao().deleteOrphans()
+    }
+
+    private fun persist(value: String?) {
+        if (value != null && value.startsWith("content://")) {
+            runCatching { context.contentResolver.takePersistableUriPermission(Uri.parse(value), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
         }
-        if (background) games.setCustomBackground(id, uri?.toString()) else games.setCustomCover(id, uri?.toString())
+    }
+
+    /**
+     * Simpan sampul/latar pilihan pengguna: URI galeri (izinnya dibuat permanen supaya tetap terbaca setelah restart)
+     * atau alamat gambar online yang dipilih dari LaunchBox/GameTDB.
+     */
+    suspend fun setCustomImage(id: Long, value: String?, background: Boolean) = withContext(Dispatchers.IO) {
+        persist(value)
+        if (background) games.setCustomBackground(id, value) else games.setCustomCover(id, value)
+    }
+
+    suspend fun setCustomVideo(id: Long, value: String?) = withContext(Dispatchers.IO) {
+        persist(value)
+        games.setCustomVideo(id, value)
+    }
+
+    // Koleksi
+
+    val collections: Flow<List<CollectionEntity>> = db.collectionDao().observeAll()
+    val collectionMembers: Flow<List<CollectionGameEntity>> = db.collectionDao().observeMembers()
+
+    suspend fun createCollection(name: String): Long =
+        db.collectionDao().insert(CollectionEntity(name = name.trim(), createdAt = System.currentTimeMillis()))
+
+    suspend fun renameCollection(id: Long, name: String) = db.collectionDao().rename(id, name.trim())
+
+    suspend fun deleteCollection(id: Long) = db.withTransaction {
+        db.collectionDao().deleteMembers(id)
+        db.collectionDao().delete(id)
+    }
+
+    suspend fun setInCollection(collectionId: Long, gameId: Long, inside: Boolean) {
+        if (inside) {
+            db.collectionDao().addMember(CollectionGameEntity(collectionId, gameId, System.currentTimeMillis()))
+        } else {
+            db.collectionDao().removeMember(collectionId, gameId)
+        }
     }
 
     suspend fun resetArt(id: Long) = games.resetArt(id)

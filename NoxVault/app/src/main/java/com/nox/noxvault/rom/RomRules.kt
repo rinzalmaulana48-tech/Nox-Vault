@@ -67,7 +67,7 @@ object RomRules {
     fun libretroFileName(name: String): String = name.replace(libretroUnsafe, "_")
 
     /** Kunci pembanding: tanpa tag, tanpa "the", tanpa tanda baca. "Legend of Zelda, The" = "The Legend of Zelda". */
-    fun matchKey(title: String): String = title.lowercase()
+    fun matchKey(title: String): String = stripAccents(title).lowercase()
         .replace(tagPattern, "")
         .replace(theSuffix, "")
         .replace(Regex("""^the\s+"""), "")
@@ -119,6 +119,36 @@ object RomRules {
             if (d < bestDistance || (d == bestDistance && best != null && score(n) < score(best))) {
                 bestDistance = d
                 best = n
+            }
+        }
+        return best
+    }
+
+    private val marks = Regex("""\p{Mn}+""")
+
+    /** "Ōkami" jadi "Okami", "Pokémon" jadi "Pokemon". */
+    fun stripAccents(text: String): String =
+        java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD).replace(marks, "")
+
+    /**
+     * Judul paling cocok dari daftar kandidat (misalnya hasil cari LaunchBox, daftar GameTDB, RetroAchievements).
+     * Sama persis setelah [matchKey] dulu, baru yang mirip dengan aturan jarak edit yang sama seperti sampul Libretro.
+     */
+    fun <T> bestTitleMatch(title: String, candidates: List<T>, titleOf: (T) -> String): T? {
+        val key = matchKey(title)
+        if (key.isEmpty()) return null
+        candidates.firstOrNull { matchKey(titleOf(it)) == key }?.let { return it }
+        var best: T? = null
+        var bestDistance = Int.MAX_VALUE
+        for (c in candidates) {
+            val k = matchKey(titleOf(c))
+            if (kotlin.math.abs(k.length - key.length) > 3) continue
+            val d = editDistance(key, k)
+            val longest = maxOf(key.length, k.length)
+            val allowed = maxOf(if (longest >= 6) 1 else 0, (longest * 0.14).toInt())
+            if (d <= allowed && d < bestDistance) {
+                bestDistance = d
+                best = c
             }
         }
         return best

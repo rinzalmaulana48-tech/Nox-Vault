@@ -25,8 +25,9 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         setContent {
-            val dark by vm.settings.dark.flow.collectAsStateWithLifecycle()
-            NoxTheme(dark) { LauncherApp(vm) }
+            val theme by vm.settings.theme.flow.collectAsStateWithLifecycle()
+            val accent by vm.settings.accent.flow.collectAsStateWithLifecycle()
+            NoxTheme(theme, accent) { LauncherApp(vm) }
         }
     }
 

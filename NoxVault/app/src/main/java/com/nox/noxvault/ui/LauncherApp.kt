@@ -61,10 +61,13 @@ fun LauncherApp(vm: LauncherViewModel) {
                 is Screen.Detail -> DetailScreen(vm, s.gameId)
                 is Screen.Setup -> SetupScreen(vm, s.section)
                 Screen.Search -> SearchScreen(vm)
+                Screen.Stats -> StatsScreen(vm)
             }
         }
         message?.let { MessageBar(vm, it, Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp)) }
         GameMenuHost(vm)
+        CollectionDialogHost(vm)
+        OnlineImagesHost(vm)
     }
 }
 
@@ -79,7 +82,10 @@ private fun BackgroundFor(vm: LauncherViewModel, screen: Screen) {
         else -> null
     }
     val game = remember(games, id) { id?.let { i -> games?.firstOrNull { it.id == i } } }
-    ScreenBackground(vm, game, dim = screen !is Screen.Home)
+    val preview by vm.settings.videoPreview.flow.collectAsStateWithLifecycle()
+    val index by vm.videoIndex.collectAsStateWithLifecycle()
+    val video = remember(preview, index, game) { if (preview && game != null) vm.videoFor(game) else null }
+    ScreenBackground(vm, game, dim = screen !is Screen.Home, video = video)
 }
 
 @Composable

@@ -31,72 +31,169 @@ import coil.size.Size as CoilSize
 import coil.transform.Transformation
 import kotlinx.coroutines.delay
 import com.nox.noxvault.data.db.GameEntity
+import com.nox.noxvault.settings.BackgroundEffect
 import com.nox.noxvault.settings.BackgroundMode
+import com.nox.noxvault.settings.BackgroundTone
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.graphicsLayer
 import com.nox.noxvault.settings.BackgroundPreset
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxColors
 import kotlin.random.Random
 
+/** Pilihan tampilan gambar latar yang sedang aktif. */
+data class BackgroundLook(
+    val effect: BackgroundEffect,
+    val tone: BackgroundTone,
+    val dim: Float,
+    val motion: Boolean,
+)
+
+@Composable
+fun rememberBackgroundLook(vm: LauncherViewModel): BackgroundLook {
+    val effect by vm.settings.backgroundEffect.flow.collectAsStateWithLifecycle()
+    val tone by vm.settings.backgroundTone.flow.collectAsStateWithLifecycle()
+    val dim by vm.settings.backgroundDim.flow.collectAsStateWithLifecycle()
+    val motion by vm.settings.backgroundMotion.flow.collectAsStateWithLifecycle()
+    return remember(effect, tone, dim, motion) { BackgroundLook(effect, tone, dim, motion) }
+}
+
 /**
  * Latar seluruh layar. Urutan: latar khusus game ini, lalu mode global
  * (gambar game, gambar sendiri, atau latar NoxVault). Selalu diberi lapisan gelap/terang
- * supaya teks di atasnya tetap terbaca.
+ * supaya teks di atasnya tetap terbaca. Kalau game punya video pratinjau, video diputar
+ * di atas gambar setelah game dipilih sebentar.
  */
 @Composable
-fun ScreenBackground(vm: LauncherViewModel, game: GameEntity?, dim: Boolean = false) {
+fun ScreenBackground(vm: LauncherViewModel, game: GameEntity?, dim: Boolean = false, video: String? = null) {
     val mode by vm.settings.backgroundMode.flow.collectAsStateWithLifecycle()
     val preset by vm.settings.backgroundPreset.flow.collectAsStateWithLifecycle()
     val customUri by vm.settings.backgroundUri.flow.collectAsStateWithLifecycle()
+    val look = rememberBackgroundLook(vm)
     val target: String? = game?.customBackground ?: when (mode) {
         BackgroundMode.GAME -> game?.artUrl ?: game?.cover
         BackgroundMode.CUSTOM -> customUri.ifBlank { null }
         BackgroundMode.PRESET -> null
     }
-    val sharp = target != null && (game?.customBackground == target || mode == BackgroundMode.CUSTOM)
     // Saat game digeser cepat, latar baru ganti setelah berhenti sebentar. Tanpa ini tiap game
     // yang dilewati memicu unduh gambar dan animasi pudar, dan itu yang terasa patah-patah.
-    var shown by remember { mutableStateOf(target to sharp) }
-    LaunchedEffect(target, sharp) {
-        if (shown.first != target) delay(260)
-        shown = target to sharp
+    var shown by remember { mutableStateOf(target) }
+    LaunchedEffect(target) {
+        if (shown != target) delay(260)
+        shown = target
+    }
+    // Video baru diputar kalau game tidak diganti selama 1,5 detik.
+    var playing by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(video) {
+        playing = null
+        if (video != null) {
+            delay(1500)
+            playing = video
+        }
     }
     val c = Nox.colors
-    val scrim = remember(c, dim) {
-        Brush.verticalGradient(
-            listOf(
-                c.bg.copy(alpha = if (dim) 0.80f else 0.66f),
-                c.bg.copy(alpha = if (dim) 0.88f else 0.72f),
-                c.bg.copy(alpha = 0.92f),
-            ),
-        )
-    }
     Box(Modifier.fillMaxSize().background(c.bg)) {
-        Crossfade(targetState = shown, animationSpec = tween(300), label = "latar") { (url, isSharp) ->
-            if (url == null) PresetBackground(preset, Modifier.fillMaxSize()) else BackgroundImage(url, isSharp)
+        Crossfade(targetState = shown, animationSpec = tween(300), label = "latar") { url ->
+            if (url == null) PresetBackground(preset, Modifier.fillMaxSize()) else BackgroundImage(url, look, Modifier.fillMaxSize())
         }
-        // Lapisan pembaca: lebih pekat di bawah, tempat sampul dan teks info.
-        Box(Modifier.fillMaxSize().background(scrim))
+        playing?.let { VideoLayer(vm, it, Modifier.fillMaxSize()) }
+        Scrim(look.dim, dim)
     }
 }
 
+/** Lapisan pembaca: lebih pekat di bawah, tempat sampul dan teks info. */
+@Composable
+fun Scrim(level: Float, extra: Boolean, modifier: Modifier = Modifier.fillMaxSize()) {
+    val c = Nox.colors
+    val top = (level + if (extra) 0.14f else 0f).coerceIn(0.2f, 0.95f)
+    val brush = remember(c, top) {
+        Brush.verticalGradient(
+            listOf(
+                c.bg.copy(alpha = top),
+                c.bg.copy(alpha = (top + 0.06f).coerceAtMost(0.96f)),
+                c.bg.copy(alpha = maxOf(0.92f, top)),
+            ),
+        )
+    }
+    Box(modifier.background(brush))
+}
+
 /**
- * Gambar game diperkecil ke 72 piksel lalu di-blur di CPU sekali saja (hasilnya masuk cache Coil),
- * kemudian diperbesar lagi. Jauh lebih ringan daripada blur GPU seluruh layar di tiap frame.
+ * Gambar latar dengan efek pilihan pengguna.
+ * Buram: diperkecil ke 72 piksel lalu di-blur di CPU sekali saja (hasilnya masuk cache Coil), jauh lebih ringan
+ * daripada blur GPU di tiap frame. Piksel: diperkecil ke 40 piksel lalu diperbesar tanpa penghalusan.
+ * Warna diubah dengan ColorFilter saat digambar, tanpa membuat bitmap baru.
  */
 @Composable
-private fun BackgroundImage(url: String, sharp: Boolean) {
+fun BackgroundImage(url: String, look: BackgroundLook, modifier: Modifier) {
     val context = LocalContext.current
-    val request = remember(url, sharp) {
+    val c = Nox.colors
+    val request = remember(url, look.effect) {
         ImageRequest.Builder(context).data(url).apply {
-            if (sharp) size(1280) else size(72).transformations(SoftBlur)
+            when (look.effect) {
+                BackgroundEffect.BLUR -> size(72).transformations(SoftBlur)
+                BackgroundEffect.PIXEL -> size(40)
+                BackgroundEffect.SHARP -> size(1280)
+            }
         }.build()
+    }
+    val filter = remember(look.tone, c.accent) { toneFilter(look.tone, c.accent) }
+    val zoom = if (look.motion) {
+        val t = rememberInfiniteTransition(label = "gerak")
+        t.animateFloat(0f, 1f, infiniteRepeatable(tween(24_000, easing = LinearEasing), RepeatMode.Reverse), label = "t")
+    } else {
+        null
     }
     AsyncImage(
         model = request,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        filterQuality = FilterQuality.Low,
-        modifier = Modifier.fillMaxSize(),
+        filterQuality = if (look.effect == BackgroundEffect.PIXEL) FilterQuality.None else FilterQuality.Low,
+        colorFilter = filter,
+        modifier = modifier.then(
+            if (zoom == null) {
+                Modifier
+            } else {
+                Modifier.graphicsLayer {
+                    val p = zoom.value
+                    scaleX = 1.06f + 0.06f * p
+                    scaleY = 1.06f + 0.06f * p
+                    translationX = (p - 0.5f) * size.width * 0.04f
+                }
+            },
+        ),
+    )
+}
+
+private fun toneFilter(tone: BackgroundTone, accent: Color): ColorFilter? = when (tone) {
+    BackgroundTone.ORIGINAL -> null
+    BackgroundTone.MONO -> ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+    BackgroundTone.SEPIA -> ColorFilter.colorMatrix(
+        ColorMatrix(
+            floatArrayOf(
+                0.393f, 0.769f, 0.189f, 0f, 0f,
+                0.349f, 0.686f, 0.168f, 0f, 0f,
+                0.272f, 0.534f, 0.131f, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f,
+            ),
+        ),
+    )
+    // Terang gelap gambar dipakai, warnanya diganti warna aksen.
+    BackgroundTone.ACCENT -> ColorFilter.colorMatrix(
+        ColorMatrix(
+            floatArrayOf(
+                0.299f * accent.red, 0.587f * accent.red, 0.114f * accent.red, 0f, 0f,
+                0.299f * accent.green, 0.587f * accent.green, 0.114f * accent.green, 0f, 0f,
+                0.299f * accent.blue, 0.587f * accent.blue, 0.114f * accent.blue, 0f, 0f,
+                0f, 0f, 0f, 1f, 0f,
+            ),
+        ),
     )
 }
 

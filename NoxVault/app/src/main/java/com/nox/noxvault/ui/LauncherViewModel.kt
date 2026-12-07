@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -46,6 +47,7 @@ sealed interface Screen {
     data class Detail(val gameId: Long) : Screen
     data class Setup(val section: String) : Screen
     data object Search : Screen
+    data object Stats : Screen
 }
 
 object SetupSection {
@@ -54,7 +56,37 @@ object SetupSection {
     const val ART = "sampul"
     const val CONSOLE = "console"
     const val ANDROID = Platforms.ANDROID_ID
+    const val COLLECTIONS = "koleksi"
+    const val ACHIEVEMENTS = "achievement"
+    const val DATA = "data"
     const val ABOUT = "tentang"
+}
+
+/** Tab koleksi buatan pengguna memakai ID "col:<id>". */
+object CollectionTabs {
+    private const val PREFIX = "col:"
+    fun id(collectionId: Long) = "$PREFIX$collectionId"
+    fun parse(tab: String): Long? = if (tab.startsWith(PREFIX)) tab.removePrefix(PREFIX).toLongOrNull() else null
+}
+
+sealed interface OnlineImages {
+    val gameId: Long
+    data class Loading(override val gameId: Long) : OnlineImages
+    data class Loaded(override val gameId: Long, val images: List<com.nox.noxvault.art.OnlineImage>, val page: String?) : OnlineImages
+    data class Failed(override val gameId: Long, val message: String) : OnlineImages
+}
+
+sealed interface RaDetailState {
+    data object Loading : RaDetailState
+    data class Loaded(val detail: com.nox.noxvault.ra.RaGameDetail) : RaDetailState
+    data class Failed(val message: String) : RaDetailState
+}
+
+sealed interface RaAccount {
+    data object Idle : RaAccount
+    data object Working : RaAccount
+    data class Done(val text: String) : RaAccount
+    data class Failed(val message: String) : RaAccount
 }
 
 /** Satu tab di bar atas: Terbaru, Favorit, lalu platform yang punya game. */
@@ -109,7 +141,23 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     val emulatorChoices: StateFlow<Map<String, String>> =
         repo.emulatorChoices.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    val tabs: StateFlow<List<HomeTab>> = games.map { list -> buildTabs(list.orEmpty()) }
+    val collections: StateFlow<List<com.nox.noxvault.data.db.CollectionEntity>> =
+        repo.collections.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** ID koleksi ke ID game di dalamnya. */
+    val members: StateFlow<Map<Long, Set<Long>>> = repo.collectionMembers
+        .map { list -> list.groupBy({ it.collectionId }, { it.gameId }).mapValues { it.value.toSet() } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val sessions: StateFlow<List<com.nox.noxvault.data.db.PlaySessionEntity>> =
+        repo.sessions.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    /** ID game ke progres RetroAchievements. */
+    val achievements: StateFlow<Map<Long, com.nox.noxvault.data.db.RaGameEntity>> = container.achievements.progress
+        .map { list -> list.associateBy { it.gameId } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    val tabs: StateFlow<List<HomeTab>> = combine(games, collections) { list, cols -> buildTabs(list.orEmpty(), cols) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, listOf(HomeTab(Platforms.RECENT_ID, "Terbaru")))
 
     private val _focused = MutableStateFlow<Long?>(null)
@@ -155,6 +203,46 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             combine(settings.musicMode.flow, settings.musicUri.flow, settings.musicVolume.flow) { m, u, v -> Triple(m, u, v) }
                 .collect { (mode, uri, volume) -> container.music.configure(mode, uri, volume) }
         }
+        viewModelScope.launch {
+            settings.videoFolder.flow.collect { folder -> _videoIndex.value = container.videos.build(folder) }
+        }
+    }
+
+    // Video pratinjau
+
+    private val _videoIndex = MutableStateFlow<Map<String, String>>(emptyMap())
+    val videoIndex = _videoIndex.asStateFlow()
+
+    fun videoFor(game: GameEntity?): String? =
+        game?.let { com.nox.noxvault.data.VideoIndex.find(_videoIndex.value, it) }
+
+    fun duckMusic(on: Boolean) = container.music.duck(on)
+
+    fun setVideoFolder(uri: Uri?) {
+        if (uri != null) persist(uri)
+        settings.videoFolder.set(uri?.toString() ?: "")
+        if (uri != null) {
+            viewModelScope.launch {
+                kotlinx.coroutines.delay(300)
+                val n = container.videos.build(uri.toString()).values.distinct().size
+                notify(if (n == 0) "Tidak ada file video di folder itu." else "$n video ditemukan.", isError = n == 0)
+            }
+        }
+    }
+
+    fun setCustomVideo(game: GameEntity, uri: Uri?) {
+        viewModelScope.launch {
+            repo.setCustomVideo(game.id, uri?.toString())
+            notify(if (uri == null) "Video pratinjau ${game.title} dihapus." else "Video pratinjau ${game.title} dipasang.")
+        }
+    }
+
+    fun openUrl(url: String, context: Context) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (_: android.content.ActivityNotFoundException) {
+            notify("Tidak ada aplikasi untuk membuka tautan ini.", isError = true)
+        }
     }
 
     fun onResume() {
@@ -163,6 +251,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             runCatching { repo.refreshAndroidGames() }
             refreshEmulators()
+        }
+        // Progres achievement diperbarui paling sering tiap 6 jam, sesudah koleksi selesai dibaca.
+        if (System.currentTimeMillis() - settings.raLastSync.value > TimeUnit.HOURS.toMillis(6)) {
+            viewModelScope.launch {
+                games.first { it != null }
+                syncRa(quiet = true)
+            }
         }
         // Pindai ulang folder ROM kalau sudah lebih dari 30 menit sejak terakhir.
         if (System.currentTimeMillis() - settings.lastScanAt.value > TimeUnit.MINUTES.toMillis(30)) {
@@ -180,7 +275,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (id == 0L) return
         val minutes = (System.currentTimeMillis() - settings.sessionStart.value) / 60_000
         settings.sessionGame.set(0L)
-        if (minutes in 1..720) viewModelScope.launch { repo.addPlayMinutes(id, minutes) }
+        if (minutes in 1..720) viewModelScope.launch { repo.addPlaySession(id, settings.sessionStart.value, minutes) }
     }
 
     private fun refreshEmulators() {
@@ -195,9 +290,10 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     // Tab dan daftar game
 
-    private fun buildTabs(all: List<GameEntity>): List<HomeTab> {
+    private fun buildTabs(all: List<GameEntity>, cols: List<com.nox.noxvault.data.db.CollectionEntity>): List<HomeTab> {
         val tabs = mutableListOf(HomeTab(Platforms.RECENT_ID, "Terbaru"))
         if (all.any { it.isFavorite }) tabs += HomeTab(Platforms.FAVORITES_ID, "Favorit")
+        if (all.isNotEmpty()) cols.forEach { tabs += HomeTab(CollectionTabs.id(it.id), it.name) }
         val present = all.map { it.platformId }.toSet()
         Platforms.all.filter { it.id in present }.forEach { tabs += HomeTab(it.id, it.shortName) }
         return tabs
@@ -207,12 +303,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun activeTab(tabs: List<HomeTab>, stored: String): String =
         if (tabs.any { it.id == stored }) stored else Platforms.RECENT_ID
 
-    fun visibleGames(all: List<GameEntity>, tab: String, sort: SortOrder): List<GameEntity> {
-        val filtered = when (tab) {
-            Platforms.RECENT_ID -> return all.sortedWith(
+    fun visibleGames(all: List<GameEntity>, tab: String, sort: SortOrder, members: Map<Long, Set<Long>> = emptyMap()): List<GameEntity> {
+        val collection = CollectionTabs.parse(tab)
+        val filtered = when {
+            tab == Platforms.RECENT_ID -> return all.sortedWith(
                 compareByDescending<GameEntity> { it.lastPlayed ?: 0L }.thenByDescending { it.addedAt }.thenBy { it.title.lowercase() },
             )
-            Platforms.FAVORITES_ID -> all.filter { it.isFavorite }
+            tab == Platforms.FAVORITES_ID -> all.filter { it.isFavorite }
+            collection != null -> members[collection].orEmpty().let { ids -> all.filter { it.id in ids } }
             else -> all.filter { it.platformId == tab }
         }
         return when (sort) {
@@ -269,7 +367,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         sfx(Sfx.SELECT)
     }
 
-    fun toggleTheme() = settings.dark.set(!settings.dark.value)
+    fun openCollectionTab(collectionId: Long) {
+        settings.tab.set(CollectionTabs.id(collectionId))
+        _screen.value = Screen.Home
+        sfx(Sfx.SELECT)
+    }
 
     fun setView(view: GameView) {
         if (settings.view.value == view) return
@@ -311,8 +413,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         sfx(Sfx.SELECT)
     }
 
-    fun setupTargetFor(tab: String): String = when (tab) {
-        Platforms.RECENT_ID, Platforms.FAVORITES_ID -> SetupSection.DISPLAY
+    fun setupTargetFor(tab: String): String = when {
+        tab == Platforms.RECENT_ID || tab == Platforms.FAVORITES_ID -> SetupSection.DISPLAY
+        CollectionTabs.parse(tab) != null -> SetupSection.COLLECTIONS
         else -> tab
     }
 
@@ -416,12 +519,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     // Gambar
 
-    fun setCustomImage(game: GameEntity, uri: Uri?, background: Boolean) {
+    fun setCustomImage(game: GameEntity, uri: Uri?, background: Boolean) = setImage(game, uri?.toString(), background)
+
+    /** [value] berupa URI galeri, alamat gambar online, atau null untuk kembali ke gambar otomatis. */
+    fun setImage(game: GameEntity, value: String?, background: Boolean) {
         viewModelScope.launch {
-            repo.setCustomImage(game.id, uri, background)
+            repo.setCustomImage(game.id, value, background)
             notify(
                 when {
-                    uri == null -> if (background) "Latar game dikembalikan." else "Sampul dikembalikan."
+                    value == null -> if (background) "Latar game dikembalikan." else "Sampul dikembalikan."
                     background -> "Latar ${game.title} diganti."
                     else -> "Sampul ${game.title} diganti."
                 },
@@ -512,6 +618,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val status = try {
                 val r = block()
+                val restored = runCatching { container.backup.applyPending() }.getOrDefault(0)
+                if (restored > 0) notify("Data cadangan dipasang untuk $restored game.")
                 Jobs.fetchArt(getApplication())
                 ScanStatus.Done(r.found, r.failedFolders)
             } catch (e: SecurityException) {
@@ -566,5 +674,189 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun setEmulator(platformId: String, emulatorId: String) {
         sfx(Sfx.SELECT)
         viewModelScope.launch { repo.setEmulator(platformId, emulatorId) }
+    }
+
+    // Gambar online (LaunchBox, GameTDB)
+
+    private val _online = MutableStateFlow<OnlineImages?>(null)
+    val onlineImages = _online.asStateFlow()
+
+    fun openOnlineImages(game: GameEntity) {
+        _online.value = OnlineImages.Loading(game.id)
+        sfx(Sfx.SELECT)
+        viewModelScope.launch {
+            val r = container.art.onlineImages(game)
+            if (_online.value?.gameId != game.id) return@launch
+            _online.value = when {
+                r.images.isNotEmpty() -> OnlineImages.Loaded(game.id, r.images, r.launchboxPage)
+                r.networkError -> OnlineImages.Failed(game.id, "Tidak bisa terhubung ke LaunchBox atau GameTDB. Cek internet lalu coba lagi.")
+                else -> OnlineImages.Failed(game.id, "Tidak ada gambar untuk judul ini di LaunchBox atau GameTDB.")
+            }
+        }
+    }
+
+    fun closeOnlineImages() {
+        if (_online.value != null) sfx(Sfx.BACK)
+        _online.value = null
+    }
+
+    fun useOnlineImage(game: GameEntity, image: com.nox.noxvault.art.OnlineImage, background: Boolean) {
+        _online.value = null
+        sfx(Sfx.SELECT)
+        setImage(game, image.url, background)
+    }
+
+    // Koleksi
+
+    /** Game yang dialog koleksinya sedang terbuka. */
+    private val _collectionGame = MutableStateFlow<Long?>(null)
+    val collectionGame = _collectionGame.asStateFlow()
+
+    fun openCollections(gameId: Long) {
+        _menuGame.value = null
+        _collectionGame.value = gameId
+        sfx(Sfx.SELECT)
+    }
+
+    fun closeCollections() {
+        if (_collectionGame.value != null) sfx(Sfx.BACK)
+        _collectionGame.value = null
+    }
+
+    fun createCollection(name: String, withGame: Long? = null) {
+        val clean = name.trim()
+        if (clean.isEmpty()) return
+        if (collections.value.any { it.name.equals(clean, ignoreCase = true) }) {
+            notify("Koleksi \"$clean\" sudah ada.", isError = true)
+            return
+        }
+        viewModelScope.launch {
+            val id = repo.createCollection(clean)
+            if (withGame != null) repo.setInCollection(id, withGame, true)
+            sfx(Sfx.FAVORITE)
+            notify("Koleksi \"$clean\" dibuat.")
+        }
+    }
+
+    fun renameCollection(id: Long, name: String) {
+        val clean = name.trim()
+        if (clean.isEmpty()) return
+        viewModelScope.launch { repo.renameCollection(id, clean) }
+    }
+
+    fun deleteCollection(id: Long) {
+        val name = collections.value.firstOrNull { it.id == id }?.name ?: return
+        if (settings.tab.value == CollectionTabs.id(id)) settings.tab.set(Platforms.RECENT_ID)
+        viewModelScope.launch {
+            repo.deleteCollection(id)
+            sfx(Sfx.BACK)
+            notify("Koleksi \"$name\" dihapus. Game di dalamnya tidak ikut terhapus.")
+        }
+    }
+
+    fun setInCollection(collectionId: Long, gameId: Long, inside: Boolean) {
+        sfx(if (inside) Sfx.FAVORITE else Sfx.MOVE)
+        viewModelScope.launch { repo.setInCollection(collectionId, gameId, inside) }
+    }
+
+    // Cadangan
+
+    private val _backupBusy = MutableStateFlow(false)
+    val backupBusy = _backupBusy.asStateFlow()
+
+    fun exportBackup(uri: Uri) {
+        _backupBusy.value = true
+        viewModelScope.launch {
+            try {
+                val r = container.backup.export(uri)
+                notify("Cadangan tersimpan: ${r.games} game, ${r.collections} koleksi, ${r.images} gambar.")
+            } catch (e: Exception) {
+                notify("Cadangan gagal disimpan: ${e.message ?: "kesalahan tidak dikenal"}", isError = true)
+            } finally {
+                _backupBusy.value = false
+            }
+        }
+    }
+
+    fun restoreBackup(uri: Uri) {
+        _backupBusy.value = true
+        viewModelScope.launch {
+            try {
+                val r = container.backup.restore(uri)
+                notify(
+                    buildString {
+                        append("Dipulihkan untuk ${r.matched} game")
+                        if (r.waiting > 0) append(". ${r.waiting} game lagi dipasang setelah folder ROM-nya ditambahkan")
+                        append(".")
+                    },
+                )
+            } catch (e: Exception) {
+                notify(e.message ?: "File cadangan tidak bisa dibaca.", isError = true)
+            } finally {
+                _backupBusy.value = false
+            }
+        }
+    }
+
+    val hasPendingRestore: Boolean get() = container.backup.hasPending
+
+    // RetroAchievements
+
+    private val _raAccount = MutableStateFlow<RaAccount>(RaAccount.Idle)
+    val raAccount = _raAccount.asStateFlow()
+
+    fun connectRa() {
+        _raAccount.value = RaAccount.Working
+        viewModelScope.launch {
+            _raAccount.value = try {
+                val name = container.achievements.verify()
+                if (name != settings.raUser.value) settings.raUser.set(name)
+                val n = container.achievements.sync(games.value.orEmpty())
+                RaAccount.Done("Terhubung sebagai $name. $n game cocok dengan RetroAchievements.")
+            } catch (e: IllegalStateException) {
+                RaAccount.Failed(e.message ?: "Gagal terhubung.")
+            } catch (e: Exception) {
+                RaAccount.Failed("Tidak bisa terhubung ke RetroAchievements. Cek internet lalu coba lagi.")
+            }
+        }
+    }
+
+    fun syncRa(quiet: Boolean = false) {
+        // Tanpa daftar game, sinkron akan menghapus semua kecocokan.
+        if (!container.achievements.configured || games.value.isNullOrEmpty()) return
+        if (!quiet) _raAccount.value = RaAccount.Working
+        viewModelScope.launch {
+            val result = runCatching { container.achievements.sync(games.value.orEmpty()) }
+            if (!quiet) {
+                _raAccount.value = result.fold(
+                    { RaAccount.Done("Diperbarui. $it game cocok dengan RetroAchievements.") },
+                    { RaAccount.Failed("Gagal memperbarui. Cek internet lalu coba lagi.") },
+                )
+            }
+        }
+    }
+
+    fun disconnectRa() {
+        viewModelScope.launch {
+            container.achievements.disconnect()
+            _raAccount.value = RaAccount.Idle
+            notify("Akun RetroAchievements dilepas.")
+        }
+    }
+
+    private val _raDetail = MutableStateFlow<Pair<Long, RaDetailState>?>(null)
+    val raDetail = _raDetail.asStateFlow()
+
+    fun loadRaDetail(raId: Long) {
+        if (_raDetail.value?.first == raId && _raDetail.value?.second is RaDetailState.Loaded) return
+        _raDetail.value = raId to RaDetailState.Loading
+        viewModelScope.launch {
+            val state = try {
+                RaDetailState.Loaded(container.achievements.detail(raId))
+            } catch (e: Exception) {
+                RaDetailState.Failed("Daftar achievement tidak bisa dimuat.")
+            }
+            if (_raDetail.value?.first == raId) _raDetail.value = raId to state
+        }
     }
 }
