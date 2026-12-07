@@ -1,9 +1,3 @@
-# Project-Port
-
-Portingan game, dan launcher untuk memainkannya.
-
----
-
 # NoxVault
 
 **NoxVault adalah launcher game untuk Android yang dibuat khusus untuk layar landscape.** Semua game kamu, baik game Android yang terpasang maupun game konsol lama (PS1, PS2, PSP, SNES, GBA, NDS, N64, GameCube, Wii, Dreamcast, 3DS), dikumpulkan di satu beranda yang rapi, lengkap dengan sampul, gambar latar, dan info game yang dicari otomatis dari internet.
