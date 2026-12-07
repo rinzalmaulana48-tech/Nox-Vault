@@ -19,8 +19,8 @@ data class FoundRom(
 /** Menelusuri folder SAF lewat DocumentsContract (lebih cepat dari DocumentFile.listFiles). */
 class RomScanner(private val context: Context) {
 
-    fun scan(treeUri: Uri, platform: Platform, maxDepth: Int = 4): List<FoundRom> {
-        val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+    fun scan(treeUri: Uri, platform: Platform, startDocumentId: String? = null, maxDepth: Int = 4): List<FoundRom> {
+        val rootId = startDocumentId ?: DocumentsContract.getTreeDocumentId(treeUri)
         val out = mutableListOf<FoundRom>()
         walk(treeUri, rootId, null, 0, maxDepth, platform, out)
         if (!platform.usesM3u) return out
@@ -33,6 +33,25 @@ class RomScanner(private val context: Context) {
             }.getOrDefault(emptySet())
         }.toSet()
         return out.filter { RomRules.extensionOf(it.fileName) == "m3u" || it.fileName !in listed }
+    }
+
+    /** Subfolder langsung di bawah tree (untuk deteksi konsol dari nama folder). */
+    fun childFolders(treeUri: Uri): List<Pair<String, String>> {
+        val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId)
+        val projection = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
+        val cursor = context.contentResolver.query(children, projection, null, null, null)
+            ?: throw IOException("Folder tidak bisa dibaca")
+        val out = mutableListOf<Pair<String, String>>()
+        cursor.use { c ->
+            while (c.moveToNext()) {
+                if (c.getString(2) != Document.MIME_TYPE_DIR) continue
+                val id = c.getString(0) ?: continue
+                val name = c.getString(1) ?: continue
+                out += id to name
+            }
+        }
+        return out
     }
 
     private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {

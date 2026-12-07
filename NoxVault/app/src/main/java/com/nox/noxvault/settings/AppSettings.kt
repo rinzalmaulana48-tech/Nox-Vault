@@ -11,6 +11,11 @@ enum class BackgroundMode(val label: String) { GAME("Gambar game"), PRESET("Lata
 
 enum class BackgroundPreset(val label: String) { VAULT("Pintu brankas"), NIGHT("Langit malam"), SCANLINE("Garis CRT"), PLAIN("Polos") }
 
+/** Cara game ditampilkan di beranda. */
+enum class GameView(val label: String) {
+    GALLERY("Galeri"), GRID("Grid"), BUBBLES("Gelembung"), LIST("Daftar"), SHELF("Rak"),
+}
+
 enum class MusicMode(val label: String) { OFF("Mati"), BUILTIN("Nox Ambient (bawaan)"), CUSTOM("File musik sendiri") }
 
 /** Semua pilihan pengguna, disimpan di SharedPreferences dan dibuka sebagai StateFlow. */
@@ -39,13 +44,14 @@ class AppSettings(context: Context) {
     val dark = bool("dark", true)
     val tab = string("tab", "recent")
     val sort = enum("sort", SortOrder.RECENT)
+    val view = enum("view", GameView.GALLERY)
 
     val backgroundMode = enum("bg_mode", BackgroundMode.GAME)
     val backgroundPreset = enum("bg_preset", BackgroundPreset.VAULT)
     val backgroundUri = string("bg_uri", "")
 
     val sfxOn = bool("sfx_on", true)
-    val sfxVolume = float("sfx_volume", 0.7f)
+    val sfxVolume = float("sfx_volume", 0.9f)
     val musicMode = enum("music_mode", MusicMode.OFF)
     val musicUri = string("music_uri", "")
     val musicName = string("music_name", "")
@@ -59,4 +65,8 @@ class AppSettings(context: Context) {
     val igdbTokenExpiry = long("art_igdb_token_exp", 0L)
 
     val lastScanAt = long("last_scan_at", 0L)
+
+    /** Game yang sedang dimainkan dan kapan dibuka, untuk menghitung waktu main saat kembali. */
+    val sessionGame = long("session_game", 0L)
+    val sessionStart = long("session_start", 0L)
 }

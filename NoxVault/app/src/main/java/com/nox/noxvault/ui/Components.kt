@@ -5,6 +5,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -212,11 +213,40 @@ fun sizeText(bytes: Long?): String {
 
 /** Sampul game. Tanpa gambar (atau gagal dimuat): kartu judul untuk konsol, ikon aplikasi untuk Android. */
 @Composable
-fun GameCover(vm: LauncherViewModel, game: com.nox.noxvault.data.db.GameEntity, modifier: Modifier = Modifier, compact: Boolean = false) {
+fun GameCover(
+    vm: LauncherViewModel,
+    game: com.nox.noxvault.data.db.GameEntity,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+    /** Ukuran unduhan gambar dalam piksel. Isi kalau sampul nanti diperbesar dengan graphicsLayer. */
+    loadSizePx: Int = 0,
+    /** Untuk sampul bulat: judul di tengah, tanpa label platform dan lencana favorit di pojok. */
+    round: Boolean = false,
+    /** Untuk gambar mini di samping judul: tanpa sampul cukup label platform di tengah. */
+    thumb: Boolean = false,
+) {
     val c = Nox.colors
     Box(modifier.background(c.surface2)) {
         val platform = com.nox.noxvault.model.Platforms.byId(game.platformId)
-        if (game.packageName != null) {
+        if (thumb && game.packageName == null) {
+            Text(
+                platform?.shortName ?: "",
+                fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = c.muted, maxLines = 1,
+                modifier = Modifier.align(Alignment.Center),
+            )
+        } else if (round) {
+            if (game.packageName != null) {
+                Box(Modifier.align(Alignment.Center)) { AppIconImage(vm.icons, game.packageName, 48.dp) }
+            } else {
+                Text(
+                    game.title,
+                    fontFamily = NoxFonts.display, fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp, lineHeight = 14.sp, maxLines = 3, overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.align(Alignment.Center).padding(horizontal = 14.dp),
+                )
+            }
+        } else if (game.packageName != null) {
             Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Spacer(Modifier.weight(1f))
                 AppIconImage(vm.icons, game.packageName, if (compact) 40.dp else 56.dp)
@@ -241,14 +271,18 @@ fun GameCover(vm: LauncherViewModel, game: com.nox.noxvault.data.db.GameEntity, 
         }
         val cover = game.cover
         if (cover != null) {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val model = remember(cover, loadSizePx) {
+                if (loadSizePx <= 0) cover else coil.request.ImageRequest.Builder(context).data(cover).size(loadSizePx).build()
+            }
             coil.compose.AsyncImage(
-                model = cover,
+                model = model,
                 contentDescription = "Sampul ${game.title}",
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
         }
-        if (game.isFavorite) {
+        if (game.isFavorite && !round && !thumb) {
             Box(
                 Modifier.align(Alignment.TopEnd).padding(5.dp).size(20.dp).background(c.bg.copy(alpha = 0.75f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center,
@@ -338,4 +372,41 @@ fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
 
 fun releaseText(seconds: Long?): String? = seconds?.let {
     java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale("id", "ID")).format(Date(it * 1000))
+}
+
+/**
+ * Klik untuk tile game: ketuk sekali langsung main, tahan untuk membuka menu game.
+ * Fokus D-pad memanggil [onFocus] supaya game itu jadi game terpilih.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+fun Modifier.gameTile(
+    shape: Shape,
+    title: String,
+    onFocus: () -> Unit,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
+): Modifier = composed {
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    this
+        .onFocusChanged { if (it.isFocused) onFocus() }
+        .clip(shape)
+        .combinedClickable(
+            onClickLabel = "Main $title",
+            onLongClickLabel = "Menu $title",
+            onLongClick = {
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                onLongClick()
+            },
+            onClick = onClick,
+        )
+}
+
+fun playTimeText(minutes: Long): String? = when {
+    minutes <= 0 -> null
+    minutes < 60 -> "$minutes menit"
+    else -> {
+        val h = minutes / 60
+        val m = minutes % 60
+        if (m == 0L || h >= 10) "$h jam" else "$h jam $m menit"
+    }
 }

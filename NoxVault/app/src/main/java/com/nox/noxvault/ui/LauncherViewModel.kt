@@ -12,6 +12,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.nox.noxvault.NoxVaultApp
 import com.nox.noxvault.audio.Sfx
+import com.nox.noxvault.data.DetectedFolder
 import com.nox.noxvault.data.InstalledApp
 import com.nox.noxvault.data.ScanOutcome
 import com.nox.noxvault.data.db.GameEntity
@@ -24,7 +25,10 @@ import com.nox.noxvault.model.Emulator
 import com.nox.noxvault.model.Emulators
 import com.nox.noxvault.model.Platform
 import com.nox.noxvault.model.Platforms
+import com.nox.noxvault.settings.GameView
 import com.nox.noxvault.settings.SortOrder
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import com.nox.noxvault.work.Jobs
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -48,6 +52,9 @@ object SetupSection {
     const val DISPLAY = "tampilan"
     const val AUDIO = "audio"
     const val ART = "sampul"
+    const val CONSOLE = "console"
+    const val ANDROID = Platforms.ANDROID_ID
+    const val ABOUT = "tentang"
 }
 
 /** Satu tab di bar atas: Terbaru, Favorit, lalu platform yang punya game. */
@@ -76,6 +83,13 @@ sealed interface AppsState {
     data object Loading : AppsState
     data class Loaded(val apps: List<InstalledApp>, val included: Set<String>) : AppsState
     data class Error(val message: String) : AppsState
+}
+
+sealed interface Detection {
+    data object Running : Detection
+    data class Found(val tree: Uri, val folders: List<DetectedFolder>) : Detection
+    data object Empty : Detection
+    data class Error(val message: String) : Detection
 }
 
 data class ArtStatus(val pending: Int, val running: Boolean, val done: Int, val total: Int)
@@ -113,6 +127,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     val apps = _apps.asStateFlow()
     val query = MutableStateFlow("")
 
+    /** Game yang menunya sedang terbuka (tekan lama atau tombol X). */
+    private val _menuGame = MutableStateFlow<Long?>(null)
+    val menuGame = _menuGame.asStateFlow()
+
+    /** Permintaan agar tampilan menggulir ke game tertentu (misalnya dari tombol Acak). */
+    private val _scrollTo = MutableSharedFlow<Long>(extraBufferCapacity = 1)
+    val scrollTo = _scrollTo.asSharedFlow()
+
     val artStatus: StateFlow<ArtStatus> = combine(
         repo.pendingArt,
         WorkManager.getInstance(app).getWorkInfosForUniqueWorkFlow(Jobs.ART),
@@ -127,6 +149,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, ArtStatus(0, false, 0, 0))
 
     init {
+        container.sfx // muat efek suara sejak awal supaya ketukan pertama sudah berbunyi
         Jobs.schedulePeriodicScan(app)
         viewModelScope.launch {
             combine(settings.musicMode.flow, settings.musicUri.flow, settings.musicVolume.flow) { m, u, v -> Triple(m, u, v) }
@@ -136,6 +159,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun onResume() {
         container.music.onForeground()
+        settlePlaySession()
         viewModelScope.launch {
             runCatching { repo.refreshAndroidGames() }
             refreshEmulators()
@@ -149,6 +173,15 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun onPause() = container.music.onBackground()
+
+    /** Waktu main = dari game dibuka sampai kembali ke NoxVault. Lebih dari 12 jam dianggap lupa ditutup. */
+    private fun settlePlaySession() {
+        val id = settings.sessionGame.value
+        if (id == 0L) return
+        val minutes = (System.currentTimeMillis() - settings.sessionStart.value) / 60_000
+        settings.sessionGame.set(0L)
+        if (minutes in 1..720) viewModelScope.launch { repo.addPlayMinutes(id, minutes) }
+    }
 
     private fun refreshEmulators() {
         _installed.value = Emulators.list.associate { it.id to launcher.installedPackage(it) }
@@ -238,6 +271,46 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
 
     fun toggleTheme() = settings.dark.set(!settings.dark.value)
 
+    fun setView(view: GameView) {
+        if (settings.view.value == view) return
+        settings.view.set(view)
+        sfx(Sfx.TAB)
+    }
+
+    private fun cycleView() {
+        val all = GameView.entries
+        setView(all[(settings.view.value.ordinal + 1) % all.size])
+        notify("Tampilan: ${settings.view.value.label}")
+    }
+
+    fun openMenu(id: Long) {
+        _focused.value = id
+        _menuGame.value = id
+        sfx(Sfx.SELECT)
+    }
+
+    /** Dari menu game ke layar lain, tanpa bunyi tutup menu. */
+    fun menuOpen(screen: Screen) {
+        _menuGame.value = null
+        open(screen)
+    }
+
+    fun closeMenu() {
+        if (_menuGame.value == null) return
+        _menuGame.value = null
+        sfx(Sfx.BACK)
+    }
+
+    /** Pilih game acak dari daftar yang sedang tampil. */
+    fun randomGame(visible: List<GameEntity>) {
+        if (visible.isEmpty()) return
+        val pool = visible.filter { it.id != _focused.value }.ifEmpty { visible }
+        val pick = pool.random()
+        _focused.value = pick.id
+        _scrollTo.tryEmit(pick.id)
+        sfx(Sfx.SELECT)
+    }
+
     fun setupTargetFor(tab: String): String = when (tab) {
         Platforms.RECENT_ID, Platforms.FAVORITES_ID -> SetupSection.DISPLAY
         else -> tab
@@ -257,10 +330,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         if (_screen.value != Screen.Home) return
         val focused = _focused.value
         when (keyCode) {
-            KeyEvent.KEYCODE_BUTTON_X -> if (focused != null) open(Screen.Detail(focused))
+            KeyEvent.KEYCODE_BUTTON_X -> if (focused != null) openMenu(focused)
             KeyEvent.KEYCODE_BUTTON_Y -> if (focused != null) toggleFavorite(focused)
             KeyEvent.KEYCODE_BUTTON_L1 -> cycleTab(-1)
             KeyEvent.KEYCODE_BUTTON_R1 -> cycleTab(1)
+            KeyEvent.KEYCODE_BUTTON_THUMBR -> cycleView()
         }
     }
 
@@ -279,6 +353,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun play(game: GameEntity, context: Context) {
+        _menuGame.value = null
         val result = if (game.platformId == Platforms.ANDROID_ID) {
             launcher.launchApp(context, game.packageName ?: return)
         } else {
@@ -307,6 +382,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         when (result) {
             LaunchResult.Started -> {
                 if (game.platformId == Platforms.ANDROID_ID) sfx(Sfx.LAUNCH)
+                settings.sessionGame.set(game.id)
+                settings.sessionStart.set(System.currentTimeMillis())
                 viewModelScope.launch { repo.markPlayed(game.id) }
                 _message.value = UiMessage("Membuka ${game.title}")
             }
@@ -444,6 +521,46 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             }
             _scan.update { it + (platformId to status) }
         }
+    }
+
+    // Deteksi konsol dari folder ROMs
+
+    private val _detection = MutableStateFlow<Detection?>(null)
+    val detection = _detection.asStateFlow()
+
+    fun detectFolders(uri: Uri) {
+        _detection.value = Detection.Running
+        viewModelScope.launch {
+            _detection.value = try {
+                val found = repo.detectConsoleFolders(uri)
+                if (found.isEmpty()) {
+                    repo.releaseIfUnused(uri)
+                    Detection.Empty
+                } else {
+                    Detection.Found(uri, found)
+                }
+            } catch (e: SecurityException) {
+                Detection.Error("Izin folder ditolak. Coba pilih lagi.")
+            } catch (e: Exception) {
+                Detection.Error("Folder tidak bisa dibaca.")
+            }
+        }
+    }
+
+    fun confirmDetection() {
+        val found = _detection.value as? Detection.Found ?: return
+        _detection.value = null
+        sfx(Sfx.SELECT)
+        viewModelScope.launch {
+            repo.addDetected(found.tree, found.folders)
+            found.folders.map { it.platformId }.distinct().forEach { id -> runScan(id) { repo.scanPlatform(id) } }
+        }
+    }
+
+    fun dismissDetection() {
+        val found = _detection.value as? Detection.Found
+        _detection.value = null
+        if (found != null) viewModelScope.launch { repo.releaseIfUnused(found.tree) }
     }
 
     fun setEmulator(platformId: String, emulatorId: String) {

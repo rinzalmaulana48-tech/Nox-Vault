@@ -3,6 +3,7 @@ package com.nox.noxvault.ui
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import com.nox.noxvault.audio.Sfx
 import com.nox.noxvault.settings.BackgroundMode
+import com.nox.noxvault.settings.GameView
 import com.nox.noxvault.settings.BackgroundPreset
 import com.nox.noxvault.settings.MusicMode
 import com.nox.noxvault.settings.SortOrder
@@ -37,6 +39,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,80 +80,79 @@ import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
 
-private data class SetupTab(val id: String, val label: String)
+private data class NavItem(val id: String, val label: String, @DrawableRes val icon: Int)
 
+private val navItems = listOf(
+    NavItem(SetupSection.DISPLAY, "Tampilan", R.drawable.ic_display),
+    NavItem(SetupSection.AUDIO, "Audio", R.drawable.ic_volume),
+    NavItem(SetupSection.ART, "Sampul", R.drawable.ic_image),
+    NavItem(SetupSection.CONSOLE, "Console", R.drawable.ic_gamepad),
+    NavItem(SetupSection.ANDROID, "Android", R.drawable.ic_phone),
+    NavItem(SetupSection.ABOUT, "Tentang", R.drawable.ic_info),
+)
+
+/** [section] boleh berisi ID konsol: halaman Console terbuka dengan konsol itu terpilih. */
 @Composable
 fun SetupScreen(vm: LauncherViewModel, section: String) {
     val c = Nox.colors
-    val general = remember {
-        listOf(
-            SetupTab(SetupSection.DISPLAY, "Tampilan"),
-            SetupTab(SetupSection.AUDIO, "Audio"),
-            SetupTab(SetupSection.ART, "Sampul"),
-        )
+    val console = Platforms.consoles.firstOrNull { it.id == section }
+    val current = when {
+        console != null -> SetupSection.CONSOLE
+        navItems.any { it.id == section } -> section
+        else -> SetupSection.DISPLAY
     }
-    val platformTabs = remember { Platforms.all.map { SetupTab(it.id, it.shortName) } }
-    val current = (general + platformTabs).firstOrNull { it.id == section } ?: general.first()
-    val tabState = rememberLazyListState()
-    LaunchedEffect(current.id) {
-        val i = platformTabs.indexOf(current)
-        if (i >= 0) tabState.animateScrollToItem((i - 1).coerceAtLeast(0))
-    }
-    Column(Modifier.fillMaxSize()) {
-        Row(
+    Row(Modifier.fillMaxSize()) {
+        Column(
             Modifier
-                .fillMaxWidth()
-                .drawBehind { drawLine(c.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                .width(200.dp)
+                .fillMaxHeight()
+                .background(c.surface.copy(alpha = 0.7f))
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            NoxIconButton(R.drawable.ic_back, "Kembali", onClick = { vm.back() })
-            Text("Pengaturan", fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            Spacer(Modifier.size(10.dp))
-            general.forEach { t -> SetupTabButton(vm, t, t.id == current.id) }
-            // Pemisah antara pengaturan umum dan pengaturan per platform.
-            Box(Modifier.padding(horizontal = 8.dp).size(1.dp, 24.dp).background(c.line))
-            LazyRow(state = tabState, modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                items(platformTabs, key = { it.id }) { t -> SetupTabButton(vm, t, t.id == current.id) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NoxIconButton(R.drawable.ic_back, "Kembali", onClick = { vm.back() })
+                Text("Pengaturan", fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 19.sp)
             }
-        }
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            when (current.id) {
-                SetupSection.DISPLAY -> DisplaySetup(vm)
-                SetupSection.AUDIO -> AudioSetup(vm)
-                SetupSection.ART -> ArtSetup(vm)
-                else -> {
-                    val platform = Platforms.byId(current.id) ?: Platforms.android
-                    if (platform.isAndroid) AndroidAppsSetup(vm) else ConsoleSetup(vm, platform)
+            Spacer(Modifier.height(6.dp))
+            navItems.forEach { item ->
+                val selected = item.id == current
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 46.dp)
+                        .semantics { this.selected = selected }
+                        .noxClickable(role = Role.Tab, onClick = { vm.open(Screen.Setup(item.id)) })
+                        .background(if (selected) c.surface2 else Color.Transparent)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    NoxIcon(item.icon, null, tint = if (selected) c.ring else c.muted)
+                    Text(
+                        item.label, fontSize = 15.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        color = if (selected) c.ink else c.muted,
+                    )
                 }
             }
         }
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            when (current) {
+                SetupSection.DISPLAY -> DisplaySetup(vm)
+                SetupSection.AUDIO -> AudioSetup(vm)
+                SetupSection.ART -> ArtSetup(vm)
+                SetupSection.CONSOLE -> ConsoleSetup(vm, console?.id)
+                SetupSection.ANDROID -> AndroidAppsSetup(vm)
+                else -> AboutSetup()
+            }
+        }
     }
 }
 
 @Composable
-private fun SetupTabButton(vm: LauncherViewModel, t: SetupTab, selected: Boolean) {
-    val c = Nox.colors
-    Box(
-        Modifier
-            .heightIn(min = 44.dp)
-            .semantics { this.selected = selected }
-            .noxClickable(role = Role.Tab, onClick = { vm.open(Screen.Setup(t.id)) })
-            .background(if (selected) c.surface2 else Color.Transparent)
-            .padding(horizontal = 12.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            t.label,
-            fontFamily = NoxFonts.display, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
-            color = if (selected) c.ink else c.muted,
-        )
-    }
-}
-
-@Composable
-private fun SettingsColumn(content: @Composable ColumnScope.() -> Unit) {
+internal fun SettingsColumn(content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 28.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -159,13 +161,13 @@ private fun SettingsColumn(content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-private fun Note(text: String) {
+internal fun Note(text: String) {
     Text(text, fontSize = 13.sp, lineHeight = 18.sp, color = Nox.colors.muted, modifier = Modifier.widthIn(max = 640.dp))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Chips(content: @Composable () -> Unit) {
+internal fun Chips(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
 }
 
@@ -173,6 +175,7 @@ private fun Chips(content: @Composable () -> Unit) {
 private fun DisplaySetup(vm: LauncherViewModel) {
     val s = vm.settings
     val dark by s.dark.flow.collectAsStateWithLifecycle()
+    val view by s.view.flow.collectAsStateWithLifecycle()
     val sort by s.sort.flow.collectAsStateWithLifecycle()
     val mode by s.backgroundMode.flow.collectAsStateWithLifecycle()
     val preset by s.backgroundPreset.flow.collectAsStateWithLifecycle()
@@ -181,6 +184,10 @@ private fun DisplaySetup(vm: LauncherViewModel) {
         if (uri != null) vm.setBackgroundImage(uri)
     }
     SettingsColumn {
+        SectionLabel("Tampilan game di beranda")
+        Chips { GameView.entries.forEach { v -> ViewChip(v, view == v) { vm.setView(v) } } }
+        Note("Bisa juga diganti dari tombol di bar atas beranda, atau tombol R3 di gamepad.")
+        Spacer(Modifier.height(8.dp))
         SectionLabel("Tema")
         Chips {
             ChoiceChip("Gelap", dark) { s.dark.set(true) }
@@ -223,6 +230,24 @@ private fun DisplaySetup(vm: LauncherViewModel) {
                 PresetTile(p, p == preset) { s.backgroundPreset.set(p) }
             }
         }
+    }
+}
+
+@Composable
+private fun ViewChip(view: GameView, selected: Boolean, onClick: () -> Unit) {
+    val c = Nox.colors
+    Row(
+        Modifier
+            .heightIn(min = 44.dp)
+            .semantics { this.selected = selected }
+            .noxClickable(role = Role.RadioButton, onClick = onClick)
+            .background(if (selected) c.ink else c.surface2)
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        NoxIcon(view.icon(), null, tint = if (selected) c.bg else c.ink, size = 18.dp)
+        Text(view.label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) c.bg else c.ink)
     }
 }
 
@@ -403,87 +428,7 @@ private fun KeyField(label: String, value: String, secret: Boolean, onChange: (S
 }
 
 @Composable
-private fun ConsoleSetup(vm: LauncherViewModel, platform: Platform) {
-    val c = Nox.colors
-    val context = LocalContext.current
-    val allFolders by vm.folders.collectAsStateWithLifecycle()
-    val scanMap by vm.scanStatus.collectAsStateWithLifecycle()
-    val installed by vm.installedEmulators.collectAsStateWithLifecycle()
-    vm.emulatorChoices.collectAsStateWithLifecycle().value
-    val folders = allFolders.filter { it.platformId == platform.id }
-    val scan = scanMap[platform.id]
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri != null) vm.addFolder(uri, platform.id)
-    }
-
-    Row(Modifier.fillMaxSize().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-        Column(Modifier.weight(1.1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionLabel("Folder ROM ${platform.shortName}")
-            if (folders.isEmpty()) {
-                Text(
-                    "Belum ada folder. Pilih folder tempat file ${platform.shortName} disimpan, misalnya ROMs/${platform.id}.",
-                    fontSize = 14.sp, color = c.muted,
-                )
-            }
-            folders.forEach { folder ->
-                Row(
-                    Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(8.dp)).padding(start = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    NoxIcon(R.drawable.ic_folder, null, tint = c.muted, size = 18.dp)
-                    Text(folder.label, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                    NoxIconButton(R.drawable.ic_close, "Hapus folder ${folder.label}", onClick = { vm.removeFolder(folder) }, tint = c.muted)
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NoxButton(
-                    "Tambah folder",
-                    onClick = {
-                        try {
-                            picker.launch(null)
-                        } catch (_: ActivityNotFoundException) {
-                            vm.notify("Perangkat ini tidak punya pemilih folder.", isError = true)
-                        }
-                    },
-                    primary = folders.isEmpty(),
-                    icon = R.drawable.ic_plus,
-                )
-                NoxButton(
-                    "Pindai ulang",
-                    onClick = { vm.rescan(platform.id) },
-                    icon = R.drawable.ic_refresh,
-                    enabled = folders.isNotEmpty() && scan !is ScanStatus.Scanning,
-                )
-            }
-            ScanLine(scan)
-            Text(
-                "Format yang dikenali: " + platform.extensions.joinToString(", ") { ".$it" },
-                fontSize = 12.sp, color = c.muted,
-            )
-        }
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            SectionLabel("Emulator")
-            val selectedId = vm.emulatorFor(platform).id
-            platform.emulatorIds.mapNotNull(Emulators::byId).forEach { emulator ->
-                EmulatorRow(
-                    emulator = emulator,
-                    installedPackage = installed[emulator.id],
-                    selected = emulator.id == selectedId,
-                    onSelect = { vm.setEmulator(platform.id, emulator.id) },
-                    onInstall = { emulator.packages.firstOrNull()?.let { vm.openStore(it, context) } },
-                )
-            }
-            Text(
-                "Cara membuka game di tiap emulator belum diuji di semua versi. Kalau gagal, pilih \"Pilih aplikasi tiap kali main\".",
-                fontSize = 12.sp, color = c.muted,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ScanLine(scan: ScanStatus?) {
+internal fun ScanLine(scan: ScanStatus?) {
     val c = Nox.colors
     when (scan) {
         null -> Unit
@@ -502,7 +447,7 @@ private fun ScanLine(scan: ScanStatus?) {
 }
 
 @Composable
-private fun EmulatorRow(
+internal fun EmulatorRow(
     emulator: Emulator,
     installedPackage: String?,
     selected: Boolean,
@@ -543,7 +488,7 @@ private fun EmulatorRow(
 }
 
 @Composable
-private fun AndroidAppsSetup(vm: LauncherViewModel) {
+internal fun AndroidAppsSetup(vm: LauncherViewModel) {
     val c = Nox.colors
     val state by vm.apps.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.loadApps() }

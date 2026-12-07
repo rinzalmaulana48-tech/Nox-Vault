@@ -13,12 +13,24 @@ android {
         applicationId = "com.nox.noxvault"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
+    }
+
+    // Kunci debug milik proyek (kata sandi bawaan Android "android"), bukan kunci rilis Play Store.
+    // Disimpan di repo supaya APK dari mesin mana pun bisa dipasang menimpa versi sebelumnya.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = rootProject.file("signing/noxvault-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -59,6 +71,7 @@ dependencies {
 
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")

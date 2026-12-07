@@ -12,6 +12,9 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
+import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.data.db.RomFolderEntity
@@ -56,14 +59,14 @@ class ScreenshotTest {
         fun rom(
             id: Long, p: String, title: String, file: String, played: Long?, fav: Boolean = false,
             cover: String? = null, art: String? = null, release: Long? = null, genre: String? = null,
-            dev: String? = null, pub: String? = null, summary: String? = null,
+            dev: String? = null, pub: String? = null, summary: String? = null, minutes: Long = 0,
         ) = GameEntity(
             id = id, platformId = p, sourceKey = "doc:$file", title = title,
             romUri = "content://com.android.externalstorage.documents/tree/x/document/primary%3A$file",
             romDocId = "primary:ROMs/$file", fileName = file, sizeBytes = 512L * 1024 * 1024,
             folderUri = folder, isFavorite = fav, lastPlayed = played, addedAt = now,
             coverUrl = cover, artUrl = art, releaseDate = release, genre = genre, developer = dev, publisher = pub,
-            summary = summary, artCheckedAt = now,
+            summary = summary, artCheckedAt = now, playMinutes = minutes, playCount = if (minutes > 0) 3 else 0,
         )
         val okamiCover = fakeArt("okami", 300, 400, 0xFFB23A2E.toInt(), 0xFF2B1B3D.toInt(), "OKAMI")
         val okamiArt = fakeArt("okami-art", 640, 360, 0xFFE0A96D.toInt(), 0xFF7A2E2E.toInt(), "")
@@ -76,7 +79,7 @@ class ScreenshotTest {
                     release = 1_158_710_400L, genre = "Petualangan", dev = "Clover Studio", pub = "Capcom",
                     summary = "Dewi matahari Amaterasu turun ke bumi dalam wujud serigala putih untuk memulihkan Nippon dari kutukan.",
                 ),
-                rom(2, "ps2", "Shadow of the Colossus", "Shadow of the Colossus (USA).iso", now - 4 * day, cover = sotcCover),
+                rom(2, "ps2", "Shadow of the Colossus", "Shadow of the Colossus (USA).iso", now - 4 * day, cover = sotcCover, minutes = 135),
                 rom(3, "ps2", "Ratchet & Clank", "Ratchet & Clank (USA).iso", null),
                 rom(4, "psp", "Patapon", "Patapon (USA).iso", now - 2 * day, cover = pataponCover),
                 rom(5, "psp", "LocoRoco", "LocoRoco (Europe).cso", null),
@@ -95,41 +98,81 @@ class ScreenshotTest {
         }
         rule.waitForIdle()
         val dir = File("build/screenshots").apply { mkdirs() }
-        val view = rule.activity.window.decorView
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+        val main = rule.activity.window.decorView
+        val bitmap = Bitmap.createBitmap(main.width, main.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        // Gambar semua jendela (termasuk dialog menu game) sesuai urutan dan posisinya.
+        for (view in rootViews().ifEmpty { listOf(main) }) {
+            if (view.width == 0 || !view.isShown) continue
+            val loc = IntArray(2).also { view.getLocationOnScreen(it) }
+            if (view !== main) canvas.drawColor(0x99000000.toInt())
+            canvas.save()
+            canvas.translate(loc[0].toFloat(), loc[1].toFloat())
+            view.draw(canvas)
+            canvas.restore()
+        }
         File(dir, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun rootViews(): List<View> = runCatching {
+        val cls = Class.forName("android.view.WindowManagerGlobal")
+        val global = cls.getMethod("getInstance").invoke(null)
+        val field = cls.getDeclaredField("mViews").apply { isAccessible = true }
+        (field.get(global) as List<View>).toList()
+    }.getOrDefault(emptyList())
 
     // Tab dirender lebih dulu dari sampul, jadi node pertama yang cocok adalah tabnya.
     private fun click(text: String) =
         rule.onAllNodes(hasText(text) and hasClickAction()).onFirst().performClick()
 
+    private fun clickDesc(desc: String) =
+        rule.onAllNodes(hasContentDescription(desc) and hasClickAction()).onFirst().performClick()
+
     @Test fun screens() {
         File("build/screenshots").deleteRecursively()
-        shot("0-kosong")
+        shot("00-kosong")
         seed()
-        shot("1-beranda-terbaru")
+        shot("01-galeri-terbaru")
         click("PS2")
-        shot("2-beranda-ps2")
-        click("Detail")
-        shot("3-detail")
+        shot("02-galeri-ps2")
+        rule.onAllNodes(hasContentDescription("Sampul Okami") and hasClickAction()).onFirst().performTouchInput { longClick() }
+        shot("03-menu-game")
+        click("Detail dan gambar")
+        shot("04-detail")
         click("Ganti emulator")
-        shot("4-pengaturan-ps2")
+        shot("05-pengaturan-console")
         click("Tampilan")
-        shot("5-pengaturan-tampilan")
+        shot("06-pengaturan-tampilan")
         click("Audio")
-        shot("6-pengaturan-audio")
+        shot("07-pengaturan-audio")
         click("Sampul")
-        shot("7-pengaturan-sampul")
+        shot("08-pengaturan-sampul")
+        click("Tentang")
+        shot("09-pengaturan-tentang")
         click("Tampilan")
+        click("Grid")
+        clickDesc("Kembali")
+        click("TERBARU")
+        shot("10-grid")
+        clickDesc("Tampilan: Grid. Ganti tampilan")
+        click("Gelembung")
+        shot("11-gelembung")
+        clickDesc("Tampilan: Gelembung. Ganti tampilan")
+        click("Daftar")
+        shot("12-daftar")
+        clickDesc("Tampilan: Daftar. Ganti tampilan")
+        click("Rak")
+        shot("13-rak")
+        click("Pengaturan")
         click("Terang")
+        click("Galeri")
         click("Latar NoxVault")
-        rule.onNode(hasContentDescription("Kembali") and hasClickAction()).performClick()
+        clickDesc("Kembali")
         click("PSP")
-        shot("8-beranda-terang-psp")
-        rule.onNode(hasContentDescription("Cari game") and hasClickAction()).performClick()
+        shot("14-galeri-terang-psp")
+        clickDesc("Cari game")
         rule.onNode(hasContentDescription("Kolom pencarian")).performTextInput("o")
-        shot("9-cari")
+        shot("15-cari")
     }
 }

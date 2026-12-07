@@ -76,4 +76,14 @@ class RomRulesTest {
         val text = "# daftar disk\nFinal Fantasy VII (Disc 1).chd\r\ndisc/Final Fantasy VII (Disc 2).chd\n\n"
         assertEquals(setOf("Final Fantasy VII (Disc 1).chd", "Final Fantasy VII (Disc 2).chd"), RomRules.m3uEntries(text))
     }
+
+    @Test fun detectsConsoleFromFolderName() {
+        assertEquals("psp", RomRules.platformForFolder("PSP"))
+        assertEquals("psx", RomRules.platformForFolder("PlayStation 1"))
+        assertEquals("gba", RomRules.platformForFolder("Nintendo - Game Boy Advance"))
+        assertEquals("gc", RomRules.platformForFolder("GameCube"))
+        assertEquals("3ds", RomRules.platformForFolder("3ds"))
+        assertNull(RomRules.platformForFolder("Download"))
+        assertNull(RomRules.platformForFolder("bios"))
+    }
 }

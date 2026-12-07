@@ -150,4 +150,25 @@ object RomRules {
         .filter { it.isNotEmpty() && !it.startsWith("#") }
         .map { it.substringAfterLast('/').substringAfterLast('\\') }
         .toSet()
+
+    // Deteksi konsol dari nama folder
+
+    private val folderAliases: Map<String, String> = HashMap<String, String>().apply {
+        fun alias(id: String, vararg names: String) = names.forEach { this[it] = id }
+        alias("psx", "psx", "ps1", "psone", "playstation", "playstation1", "sonyplaystation")
+        alias("ps2", "ps2", "playstation2", "sonyplaystation2")
+        alias("psp", "psp", "playstationportable", "sonyplaystationportable")
+        alias("snes", "snes", "sfc", "supernintendo", "superfamicom", "supernes")
+        alias("gba", "gba", "gameboyadvance", "nintendogameboyadvance")
+        alias("nds", "nds", "ds", "nintendods")
+        alias("n64", "n64", "nintendo64")
+        alias("gc", "gc", "ngc", "gamecube", "nintendogamecube")
+        alias("wii", "wii", "nintendowii")
+        alias("dc", "dc", "dreamcast", "segadreamcast")
+        alias("3ds", "3ds", "n3ds", "nintendo3ds")
+    }
+
+    /** Nama folder seperti "psp", "PS2", "GameCube", atau "Nintendo - Game Boy Advance" menjadi ID platform. */
+    fun platformForFolder(name: String): String? =
+        folderAliases[name.lowercase().replace(Regex("[^a-z0-9]"), "")]
 }

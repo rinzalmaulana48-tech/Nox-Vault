@@ -20,6 +20,9 @@ import kotlinx.coroutines.withContext
 
 data class ScanOutcome(val found: Int, val failedFolders: List<String>)
 
+/** Subfolder yang namanya cocok dengan satu konsol, hasil deteksi otomatis. */
+data class DetectedFolder(val platformId: String, val documentId: String, val name: String)
+
 class GameRepository(
     private val context: Context,
     private val db: AppDatabase,
@@ -61,8 +64,11 @@ class GameRepository(
         }
         val keep = rows.map { it.sourceKey }.toSet()
         val gone = existing.values.filter { it.sourceKey !in keep }.map { it.id }
+        // Hanya tulis yang berubah. Tiap tulisan memicu daftar game dibaca ulang dan layar digambar ulang.
+        val changed = rows.filter { existing[it.sourceKey] != it }
+        if (changed.isEmpty() && gone.isEmpty()) return@withContext
         db.withTransaction {
-            if (rows.isNotEmpty()) games.upsertAll(rows)
+            if (changed.isNotEmpty()) games.upsertAll(changed)
             if (gone.isNotEmpty()) games.deleteIds(gone)
         }
     }
@@ -79,6 +85,43 @@ class GameRepository(
             folderDao.put(RomFolderEntity(treeUri.toString(), platformId, label))
         }
         return scanPlatform(platformId)
+    }
+
+    /**
+     * Baca subfolder langsung di bawah folder yang dipilih, lalu cocokkan namanya dengan konsol.
+     * Kalau folder yang dipilih sendiri bernama konsol (misalnya ROMs/psp), folder itu yang dipakai.
+     */
+    suspend fun detectConsoleFolders(treeUri: Uri): List<DetectedFolder> = withContext(Dispatchers.IO) {
+        context.contentResolver.takePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+        val rootName = rootId.substringAfterLast('/').substringAfterLast(':')
+        RomRules.platformForFolder(rootName)?.let { return@withContext listOf(DetectedFolder(it, rootId, rootName)) }
+        scanner.childFolders(treeUri)
+            .mapNotNull { (id, name) -> RomRules.platformForFolder(name)?.let { DetectedFolder(it, id, name) } }
+            .distinctBy { it.platformId }
+            .sortedBy { d -> Platforms.consoles.indexOfFirst { it.id == d.platformId } }
+    }
+
+    /** Simpan folder hasil deteksi. Pemindaiannya dijalankan pemanggil per konsol. */
+    suspend fun addDetected(treeUri: Uri, found: List<DetectedFolder>) {
+        withContext(Dispatchers.IO) {
+            val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+            found.forEach { d ->
+                folderDao.put(
+                    RomFolderEntity(
+                        treeUri.toString(), d.platformId, RomRules.folderLabel(d.documentId),
+                        documentId = d.documentId.takeIf { it != rootId },
+                    ),
+                )
+            }
+        }
+    }
+
+    /** Lepas izin folder yang tidak dipakai lagi (misalnya hasil deteksi yang tidak berisi konsol). */
+    suspend fun releaseIfUnused(treeUri: Uri) = withContext(Dispatchers.IO) {
+        if (folderDao.countByUri(treeUri.toString()) == 0) {
+            runCatching { context.contentResolver.releasePersistableUriPermission(treeUri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        }
     }
 
     suspend fun removeFolder(folder: RomFolderEntity) = withContext(Dispatchers.IO) {
@@ -106,7 +149,7 @@ class GameRepository(
         val found = mutableListOf<Pair<RomFolderEntity, FoundRom>>()
         for (folder in folders) {
             try {
-                scanner.scan(Uri.parse(folder.treeUri), platform).forEach { found += folder to it }
+                scanner.scan(Uri.parse(folder.treeUri), platform, folder.documentId).forEach { found += folder to it }
             } catch (e: Exception) {
                 failed += folder
             }
@@ -136,8 +179,9 @@ class GameRepository(
         val gone = existing.values
             .filter { it.sourceKey !in keep && (it.folderUri in readable || it.folderUri !in known) }
             .map { it.id }
+        val changed = rows.filter { existing[it.sourceKey] != it }
         db.withTransaction {
-            if (rows.isNotEmpty()) games.upsertAll(rows)
+            if (changed.isNotEmpty()) games.upsertAll(changed)
             if (gone.isNotEmpty()) games.deleteIds(gone)
             folderDao.markScanned(platformId, now)
         }
@@ -150,6 +194,8 @@ class GameRepository(
     suspend fun toggleFavorite(id: Long) = games.toggleFavorite(id)
 
     suspend fun markPlayed(id: Long) = games.markPlayed(id, System.currentTimeMillis())
+
+    suspend fun addPlayMinutes(id: Long, minutes: Long) = games.addPlayMinutes(id, minutes)
 
     val pendingArt: Flow<Int> = games.observePendingArt()
 

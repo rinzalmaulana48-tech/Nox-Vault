@@ -1,6 +1,7 @@
 package com.nox.noxvault.art
 
 import android.content.Context
+import androidx.room.withTransaction
 import com.nox.noxvault.data.db.AppDatabase
 import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.model.Platforms
@@ -19,15 +20,29 @@ class ArtRepository(context: Context, private val db: AppDatabase, private val s
     suspend fun fetchPending(onProgress: suspend (done: Int, total: Int) -> Unit): Int {
         val pending = db.gameDao().needingArt()
         var found = 0
+        val batch = mutableListOf<Pair<GameEntity, FoundArt?>>()
+        // Simpan per 8 game dalam satu transaksi: layar cukup digambar ulang sekali per kelompok.
+        suspend fun flush() {
+            if (batch.isEmpty()) return
+            val now = System.currentTimeMillis()
+            db.withTransaction {
+                batch.forEach { (game, art) ->
+                    db.gameDao().saveArt(
+                        game.id, art?.cover, art?.background, art?.releaseDate, art?.genre,
+                        art?.developer, art?.publisher, art?.summary, now,
+                    )
+                }
+            }
+            batch.clear()
+        }
         pending.forEachIndexed { i, game ->
             onProgress(i, pending.size)
             val art = fetch(game)
             if (art?.cover != null) found++
-            db.gameDao().saveArt(
-                game.id, art?.cover, art?.background, art?.releaseDate, art?.genre,
-                art?.developer, art?.publisher, art?.summary, System.currentTimeMillis(),
-            )
+            batch += game to art
+            if (batch.size >= 8) flush()
         }
+        flush()
         onProgress(pending.size, pending.size)
         return found
     }

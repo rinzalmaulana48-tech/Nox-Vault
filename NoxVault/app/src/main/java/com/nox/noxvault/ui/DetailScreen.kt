@@ -125,6 +125,7 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
                 }
             }
             InfoRow("Riwayat", lastPlayedText(game.lastPlayed))
+            playTimeText(game.playMinutes)?.let { InfoRow("Waktu main", "$it, dibuka ${game.playCount} kali") }
             game.summary?.takeIf { it.isNotBlank() }?.let {
                 Spacer(Modifier.height(10.dp))
                 Text(it, fontSize = 14.sp, lineHeight = 20.sp, color = c.ink, maxLines = 6, overflow = TextOverflow.Ellipsis)

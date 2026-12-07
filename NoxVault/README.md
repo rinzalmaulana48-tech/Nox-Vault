@@ -2,7 +2,17 @@
 
 Launcher game Android untuk layar landscape. Satu tempat untuk game Android yang terpasang dan game konsol yang dijalankan lewat emulator.
 
-Versi: 0.2.0
+Versi: 0.3.0
+
+## Yang baru di 0.3
+
+- **Lebih lancar.** APK yang dibagikan sekarang build rilis (R8, tanpa kode debug). Carousel memperbesar sampul lewat lapisan grafis tanpa menghitung ulang tata letak, latar diburamkan dari gambar kecil 72 px dan baru berganti setelah fokus berhenti, gambar disimpan di cache disk 300 MB, dan database hanya ditulis untuk baris yang berubah.
+- **Efek suara terdengar.** Efek suara sekarang memakai volume media (sebelumnya memakai jalur suara sistem yang di banyak HP dibisukan), dimuat sejak aplikasi dibuka, dan file-nya dinaikkan volumenya.
+- **Geser dan ketuk.** Daftar game bisa digeser dan berhenti pas di satu sampul. Ketuk sekali untuk main, tahan untuk membuka menu game (Main, Detail dan gambar, Favorit, Ganti emulator). Di gamepad, X membuka menu yang sama.
+- **Lima tampilan.** Galeri, Grid, Gelembung, Daftar, dan Rak (dikelompokkan per konsol, atau Favorit / Pernah dimainkan / Belum dimainkan). Ganti dari ikon di bar atas, dari Pengaturan > Tampilan, atau tombol R3.
+- **Pengaturan dirapikan.** Menu di kiri: Tampilan, Audio, Sampul, Console, Android, Tentang. Semua konsol jadi satu halaman Console: tombol Tambah ROM untuk memilih konsol lalu foldernya, dan Deteksi otomatis yang membaca nama subfolder (misal `ROMs/ps2`, `ROMs/snes`) lalu menambahkan semua konsol sekaligus.
+- **Waktu main.** Lama bermain dicatat kira-kira, dari saat game dibuka sampai kembali ke NoxVault, dan tampil di detail dan daftar.
+- **Acak.** Tombol di bar bawah untuk memilih game secara acak dari tab yang sedang dibuka.
 
 ## Yang baru di 0.2
 
@@ -52,14 +62,15 @@ Cara membuka tiap emulator mengikuti aturan peluncuran Android di [ES-DE](https:
 
 ## Kontrol gamepad
 
-D-pad pindah fokus, A pilih, B kembali, X detail, Y favorit, L1/R1 ganti tab, Start pengaturan, Select cari. Semua petunjuk di bar bawah juga bisa diketuk.
+D-pad pindah fokus, A main, B kembali, X menu game, Y favorit, L1/R1 ganti tab, R3 ganti tampilan, Start pengaturan, Select cari. Semua petunjuk di bar bawah juga bisa diketuk.
 
 ## Build
 
 Butuh JDK 17 atau lebih baru dan Android SDK 35.
 
 ```bash
-./gradlew assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease        # APK: app/build/outputs/apk/release/app-release.apk
+./gradlew assembleDebug          # APK debug, lebih lambat, untuk pengembangan
 ./gradlew testDebugUnitTest      # unit test + screenshot Robolectric
 ```
 
@@ -83,7 +94,8 @@ app/src/main/java/com/nox/noxvault/
 ## Batasan
 
 - Pencarian sampul butuh internet dan berjalan di latar belakang, jadi sampul muncul bertahap.
-- APK debug ditandatangani kunci debug. Untuk rilis perlu keystore sendiri.
+- APK ditandatangani `signing/noxvault-debug.keystore`, kunci debug dengan kata sandi publik `android`. Kunci yang sama dengan 0.2 supaya bisa dipasang menimpa versi lama. Ini bukan kunci untuk Play Store: untuk rilis publik pakai keystore sendiri yang tidak disimpan di repo.
+- Waktu main dihitung dari jam, bukan dari emulator, jadi kalau game ditinggal terbuka tetap terhitung (maksimal 12 jam per sesi).
 
 ## Lisensi pihak ketiga
 

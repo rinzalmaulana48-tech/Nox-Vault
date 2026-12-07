@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -47,21 +48,13 @@ import kotlinx.coroutines.delay
 fun LauncherApp(vm: LauncherViewModel) {
     val screen by vm.screen.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
-    val games by vm.games.collectAsStateWithLifecycle()
-    val focusedId by vm.focusedGameId.collectAsStateWithLifecycle()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onPause() }
     BackHandler(enabled = screen != Screen.Home) { vm.back() }
 
-    val bgGame = when (val s = screen) {
-        Screen.Home -> games?.firstOrNull { it.id == focusedId }
-        is Screen.Detail -> games?.firstOrNull { it.id == s.gameId }
-        else -> null
-    }
-
     Box(Modifier.fillMaxSize()) {
-        ScreenBackground(vm, bgGame, dim = screen !is Screen.Home)
+        BackgroundFor(vm, screen)
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
             when (val s = screen) {
                 Screen.Home -> HomeScreen(vm)
@@ -71,7 +64,30 @@ fun LauncherApp(vm: LauncherViewModel) {
             }
         }
         message?.let { MessageBar(vm, it, Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp)) }
+        GameMenuHost(vm)
     }
+}
+
+/** Dipisah supaya pergantian game terpilih hanya menggambar ulang latar, bukan seluruh layar. */
+@Composable
+private fun BackgroundFor(vm: LauncherViewModel, screen: Screen) {
+    val games by vm.games.collectAsStateWithLifecycle()
+    val focusedId by vm.focusedGameId.collectAsStateWithLifecycle()
+    val id = when (screen) {
+        Screen.Home -> focusedId
+        is Screen.Detail -> screen.gameId
+        else -> null
+    }
+    val game = remember(games, id) { id?.let { i -> games?.firstOrNull { it.id == i } } }
+    ScreenBackground(vm, game, dim = screen !is Screen.Home)
+}
+
+@Composable
+private fun GameMenuHost(vm: LauncherViewModel) {
+    val games by vm.games.collectAsStateWithLifecycle()
+    val menuId by vm.menuGame.collectAsStateWithLifecycle()
+    val game = menuId?.let { id -> games?.firstOrNull { it.id == id } } ?: return
+    GameMenu(vm, game)
 }
 
 /** Bar atas untuk layar selain beranda: tombol kembali dan judul. */

@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Tombol gamepad: A = pilih, B = kembali, X = detail, Y = favorit, L1/R1 = ganti tab, Start = pengaturan, Select = cari. */
+    /** Tombol gamepad: A = pilih, B = kembali, X = menu game, Y = favorit, L1/R1 = ganti tab, R3 = ganti tampilan, Start = pengaturan, Select = cari. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_BUTTON_A -> return super.dispatchKeyEvent(
@@ -45,7 +45,8 @@ class MainActivity : ComponentActivity() {
             }
             KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y,
             KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1,
-            KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT -> {
+            KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT,
+            KeyEvent.KEYCODE_BUTTON_THUMBR -> {
                 if (event.action == KeyEvent.ACTION_UP) vm.onGamepadButton(event.keyCode)
                 return true
             }

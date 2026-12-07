@@ -1,5 +1,6 @@
 package com.nox.noxvault.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -40,6 +41,9 @@ data class GameEntity(
     val summary: String? = null,
     /** Kapan terakhir sampul dicari. Null = belum pernah. */
     val artCheckedAt: Long? = null,
+    // Sejak versi 3: perkiraan waktu main (dari membuka game sampai kembali ke NoxVault)
+    @ColumnInfo(defaultValue = "0") val playMinutes: Long = 0,
+    @ColumnInfo(defaultValue = "0") val playCount: Int = 0,
 ) {
     val cover: String? get() = customCover ?: coverUrl
 }
@@ -50,6 +54,8 @@ data class RomFolderEntity(
     val platformId: String,
     val label: String,
     val lastScan: Long? = null,
+    /** Subfolder di dalam treeUri tempat pemindaian dimulai (versi 3, dari deteksi otomatis). Null = akar tree. */
+    val documentId: String? = null,
 )
 
 @Entity(tableName = "platform_settings")

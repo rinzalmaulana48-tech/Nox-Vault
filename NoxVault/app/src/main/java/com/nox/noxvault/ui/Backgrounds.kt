@@ -1,6 +1,6 @@
 package com.nox.noxvault.ui
 
-import android.os.Build
+import android.graphics.Bitmap
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -9,12 +9,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -24,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import coil.size.Size as CoilSize
+import coil.transform.Transformation
+import kotlinx.coroutines.delay
 import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.settings.BackgroundMode
 import com.nox.noxvault.settings.BackgroundPreset
@@ -41,50 +47,94 @@ fun ScreenBackground(vm: LauncherViewModel, game: GameEntity?, dim: Boolean = fa
     val mode by vm.settings.backgroundMode.flow.collectAsStateWithLifecycle()
     val preset by vm.settings.backgroundPreset.flow.collectAsStateWithLifecycle()
     val customUri by vm.settings.backgroundUri.flow.collectAsStateWithLifecycle()
-    val image: String? = game?.customBackground ?: when (mode) {
+    val target: String? = game?.customBackground ?: when (mode) {
         BackgroundMode.GAME -> game?.artUrl ?: game?.cover
         BackgroundMode.CUSTOM -> customUri.ifBlank { null }
         BackgroundMode.PRESET -> null
     }
+    val sharp = target != null && (game?.customBackground == target || mode == BackgroundMode.CUSTOM)
+    // Saat game digeser cepat, latar baru ganti setelah berhenti sebentar. Tanpa ini tiap game
+    // yang dilewati memicu unduh gambar dan animasi pudar, dan itu yang terasa patah-patah.
+    var shown by remember { mutableStateOf(target to sharp) }
+    LaunchedEffect(target, sharp) {
+        if (shown.first != target) delay(260)
+        shown = target to sharp
+    }
     val c = Nox.colors
-    Box(Modifier.fillMaxSize().background(c.bg)) {
-        Crossfade(targetState = image, animationSpec = tween(350), label = "latar") { url ->
-            if (url == null) {
-                PresetBackground(preset, Modifier.fillMaxSize())
-            } else {
-                BlurredImage(url, game?.customBackground == url || mode == BackgroundMode.CUSTOM)
-            }
-        }
-        // Lapisan pembaca: lebih pekat di bawah, tempat sampul dan teks info.
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(
-                    listOf(
-                        c.bg.copy(alpha = if (dim) 0.80f else 0.66f),
-                        c.bg.copy(alpha = if (dim) 0.88f else 0.72f),
-                        c.bg.copy(alpha = 0.92f),
-                    ),
-                ),
+    val scrim = remember(c, dim) {
+        Brush.verticalGradient(
+            listOf(
+                c.bg.copy(alpha = if (dim) 0.80f else 0.66f),
+                c.bg.copy(alpha = if (dim) 0.88f else 0.72f),
+                c.bg.copy(alpha = 0.92f),
             ),
         )
     }
+    Box(Modifier.fillMaxSize().background(c.bg)) {
+        Crossfade(targetState = shown, animationSpec = tween(300), label = "latar") { (url, isSharp) ->
+            if (url == null) PresetBackground(preset, Modifier.fillMaxSize()) else BackgroundImage(url, isSharp)
+        }
+        // Lapisan pembaca: lebih pekat di bawah, tempat sampul dan teks info.
+        Box(Modifier.fillMaxSize().background(scrim))
+    }
 }
 
-/** Gambar game diperkecil lalu diperbesar lagi (dan di-blur di Android 12+), seperti latar konsol. */
+/**
+ * Gambar game diperkecil ke 72 piksel lalu di-blur di CPU sekali saja (hasilnya masuk cache Coil),
+ * kemudian diperbesar lagi. Jauh lebih ringan daripada blur GPU seluruh layar di tiap frame.
+ */
 @Composable
-private fun BlurredImage(url: String, sharp: Boolean) {
+private fun BackgroundImage(url: String, sharp: Boolean) {
     val context = LocalContext.current
     val request = remember(url, sharp) {
-        ImageRequest.Builder(context).data(url).apply { if (!sharp) size(96) }.crossfade(false).build()
+        ImageRequest.Builder(context).data(url).apply {
+            if (sharp) size(1280) else size(72).transformations(SoftBlur)
+        }.build()
     }
     AsyncImage(
         model = request,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = Modifier
-            .fillMaxSize()
-            .then(if (!sharp && Build.VERSION.SDK_INT >= 31) Modifier.blur(18.dp) else Modifier),
+        filterQuality = FilterQuality.Low,
+        modifier = Modifier.fillMaxSize(),
     )
+}
+
+/** Blur kotak tiga kali pada bitmap kecil: hasilnya mirip blur gaussian. */
+private object SoftBlur : Transformation {
+    override val cacheKey = "soft-blur-3"
+
+    override suspend fun transform(input: Bitmap, size: CoilSize): Bitmap {
+        val src = if (input.config == Bitmap.Config.ARGB_8888 && input.isMutable) input else input.copy(Bitmap.Config.ARGB_8888, true)
+        val w = src.width
+        val h = src.height
+        val px = IntArray(w * h)
+        src.getPixels(px, 0, w, 0, 0, w, h)
+        val tmp = IntArray(w * h)
+        repeat(3) {
+            boxPass(px, tmp, w, h, 3, horizontal = true)
+            boxPass(tmp, px, w, h, 3, horizontal = false)
+        }
+        src.setPixels(px, 0, w, 0, 0, w, h)
+        return src
+    }
+
+    private fun boxPass(from: IntArray, to: IntArray, w: Int, h: Int, r: Int, horizontal: Boolean) {
+        val lines = if (horizontal) h else w
+        val len = if (horizontal) w else h
+        for (line in 0 until lines) {
+            for (i in 0 until len) {
+                var a = 0; var rr = 0; var g = 0; var b = 0; var n = 0
+                for (k in -r..r) {
+                    val j = (i + k).coerceIn(0, len - 1)
+                    val p = if (horizontal) from[line * w + j] else from[j * w + line]
+                    a += p ushr 24; rr += (p shr 16) and 0xFF; g += (p shr 8) and 0xFF; b += p and 0xFF; n++
+                }
+                val out = ((a / n) shl 24) or ((rr / n) shl 16) or ((g / n) shl 8) or (b / n)
+                if (horizontal) to[line * w + i] = out else to[i * w + line] = out
+            }
+        }
+    }
 }
 
 @Composable

@@ -27,8 +27,11 @@ interface GameDao {
     @Query("UPDATE games SET isFavorite = NOT isFavorite WHERE id = :id")
     suspend fun toggleFavorite(id: Long)
 
-    @Query("UPDATE games SET lastPlayed = :time WHERE id = :id")
+    @Query("UPDATE games SET lastPlayed = :time, playCount = playCount + 1 WHERE id = :id")
     suspend fun markPlayed(id: Long, time: Long)
+
+    @Query("UPDATE games SET playMinutes = playMinutes + :minutes WHERE id = :id")
+    suspend fun addPlayMinutes(id: Long, minutes: Long)
 
     @Query("SELECT * FROM games WHERE artCheckedAt IS NULL")
     suspend fun needingArt(): List<GameEntity>

@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,7 +30,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.style.TextOverflow
+import com.nox.noxvault.data.db.GameEntity
+import com.nox.noxvault.model.Platforms
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -82,7 +89,7 @@ fun SearchScreen(vm: LauncherViewModel) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
                 all == null -> CenterMessage("Memuat koleksi", loading = true)
-                query.isBlank() -> CenterMessage("Cari di semua platform", "Hasilnya muncul sambil kamu mengetik.")
+                query.isBlank() -> CenterMessage("Cari di semua platform", "Hasilnya muncul sambil kamu mengetik. Ketuk game untuk main, tahan untuk menu.")
                 results.isEmpty() -> CenterMessage("Tidak ada yang cocok", "Tidak ada game dengan judul \"${query.trim()}\".")
                 else -> Column {
                     Text(
@@ -97,11 +104,27 @@ fun SearchScreen(vm: LauncherViewModel) {
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         items(results, key = { it.id }) { game ->
-                            SmallCover(vm, game, onClick = { vm.showInHome(game) })
+                            SearchResult(vm, game)
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** Hasil pencarian: ketuk untuk main, tahan untuk menu game. */
+@Composable
+private fun SearchResult(vm: LauncherViewModel, game: GameEntity) {
+    val context = LocalContext.current
+    val shape = RoundedCornerShape(8.dp)
+    Column(Modifier.width(108.dp)) {
+        GameCover(
+            vm, game, compact = true,
+            modifier = Modifier.size(108.dp, 144.dp).gameTile(shape, game.title, { vm.focus(game.id) }, { vm.play(game, context) }, { vm.openMenu(game.id) }),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(game.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(Platforms.byId(game.platformId)?.shortName ?: "", fontSize = 12.sp, color = Nox.colors.muted, maxLines = 1)
     }
 }
