@@ -29,29 +29,27 @@ class GameLauncher(private val apps: InstalledApps) {
         val uri = spec.grantUri?.let(Uri::parse)
         val mime = uri?.let { context.contentResolver.getType(it) } ?: "application/octet-stream"
 
-        fun build(withClass: Boolean): Intent = Intent(spec.action).apply {
+        fun build(className: String?): Intent = Intent(spec.action).apply {
             val data = spec.dataUri?.let(Uri::parse)
             if (data != null) setDataAndType(data, mime)
+            spec.categories.forEach { addCategory(it) }
             spec.stringExtras.forEach { (k, v) -> putExtra(k, v) }
+            spec.boolExtras.forEach { (k, v) -> putExtra(k, v) }
             if (uri != null) {
                 // ClipData ikut membawa izin baca, juga untuk emulator yang menerima URI lewat extra.
                 clipData = ClipData.newRawUri("rom", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             if (spec.packageName != null) {
-                if (withClass && spec.className != null) setClassName(spec.packageName, spec.className)
-                else setPackage(spec.packageName)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                if (className != null) setClassName(spec.packageName, className) else setPackage(spec.packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
         }
 
         if (spec.useChooser) {
-            return start(context, listOf(Intent.createChooser(build(false), "Buka game dengan")))
+            return start(context, listOf(Intent.createChooser(build(null), "Buka game dengan")))
         }
-        val attempts = buildList {
-            add(build(true))
-            if (spec.className != null) add(build(false))
-        }
+        val attempts = spec.classNames.map { build(it) } + build(null)
         return start(context, attempts)
     }
 

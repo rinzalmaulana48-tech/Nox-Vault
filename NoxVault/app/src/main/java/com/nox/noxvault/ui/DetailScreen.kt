@@ -1,15 +1,19 @@
 package com.nox.noxvault.ui
 
-import androidx.compose.foundation.background
+import android.content.ActivityNotFoundException
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,8 +23,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -34,6 +38,7 @@ import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
     val games by vm.games.collectAsStateWithLifecycle()
@@ -44,11 +49,23 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
     val context = LocalContext.current
 
     val list = games
+    val game = list?.firstOrNull { it.id == gameId }
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && game != null) vm.setCustomImage(game, uri, background = false)
+    }
+    val backgroundPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && game != null) vm.setCustomImage(game, uri, background = true)
+    }
+    fun pick(launch: () -> Unit) = try {
+        launch()
+    } catch (_: ActivityNotFoundException) {
+        vm.notify("Perangkat ini tidak punya pemilih gambar.", isError = true)
+    }
+
     if (list == null) {
         CenterMessage("Memuat", loading = true)
         return
     }
-    val game = list.firstOrNull { it.id == gameId }
     if (game == null) {
         CenterMessage("Game tidak ditemukan", "File atau aplikasinya mungkin sudah dihapus.") {
             NoxButton("Kembali", onClick = { vm.back() }, primary = true)
@@ -59,43 +76,25 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
     val playFocus = remember { FocusRequester() }
     LaunchedEffect(gameId) { runCatching { playFocus.requestFocus() } }
 
-    Row(Modifier.fillMaxSize().padding(20.dp), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-        Box(
-            Modifier.size(150.dp, 200.dp).background(c.surface2, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (game.packageName != null) {
-                AppIconImage(vm.icons, game.packageName, 96.dp)
-            } else {
-                Text(platform?.shortName ?: "", fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = c.muted)
-            }
+    Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)) {
+        Column {
+            NoxIconButton(R.drawable.ic_back, "Kembali", onClick = { vm.back() })
+            Spacer(Modifier.height(4.dp))
         }
+        Spacer(Modifier.width(8.dp))
+        GameCover(
+            vm, game,
+            modifier = Modifier.fillMaxHeight(0.92f).aspectRatio(0.75f).clip(RoundedCornerShape(12.dp)),
+        )
+        Spacer(Modifier.width(24.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Text(platform?.name ?: game.platformId, fontSize = 13.sp, color = c.muted)
             Text(
                 game.title, fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold,
-                fontSize = 28.sp, lineHeight = 30.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                fontSize = 30.sp, lineHeight = 32.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(10.dp))
-            if (game.packageName != null) {
-                InfoRow("Paket", game.packageName)
-            } else {
-                InfoRow("File", game.fileName ?: "")
-                InfoRow("Ukuran", sizeText(game.sizeBytes))
-                InfoRow("Folder", folders.firstOrNull { it.treeUri == game.folderUri && it.platformId == game.platformId }?.label ?: "Tidak diketahui")
-                if (platform != null) {
-                    val emulator = vm.emulatorFor(platform)
-                    val status = when {
-                        emulator.packages.isEmpty() -> ""
-                        installed[emulator.id] != null -> ""
-                        else -> " (belum terpasang)"
-                    }
-                    InfoRow("Emulator", emulator.name + status)
-                }
-            }
-            InfoRow("Riwayat", lastPlayedText(game.lastPlayed))
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoxButton("Main", onClick = { vm.play(game, context) }, primary = true, icon = R.drawable.ic_play, modifier = Modifier.focusRequester(playFocus))
                 NoxButton(
                     if (game.isFavorite) "Hapus favorit" else "Favorit",
@@ -107,7 +106,52 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
                 } else {
                     NoxButton("Ganti emulator", onClick = { vm.open(Screen.Setup(game.platformId)) })
                 }
-                NoxButton("Kembali", onClick = { vm.back() }, icon = R.drawable.ic_back)
+            }
+            Spacer(Modifier.height(14.dp))
+            releaseText(game.releaseDate)?.let { InfoRow("Rilis", it) }
+            game.genre?.let { InfoRow("Genre", it) }
+            game.developer?.let { InfoRow("Developer", it) }
+            game.publisher?.let { InfoRow("Publisher", it) }
+            if (game.packageName != null) {
+                InfoRow("Paket", game.packageName)
+            } else {
+                InfoRow("File", game.fileName ?: "")
+                InfoRow("Ukuran", sizeText(game.sizeBytes))
+                InfoRow("Folder", folders.firstOrNull { it.treeUri == game.folderUri && it.platformId == game.platformId }?.label ?: "Tidak diketahui")
+                if (platform != null) {
+                    val emulator = vm.emulatorFor(platform)
+                    val missing = emulator.packages.isNotEmpty() && installed[emulator.id] == null
+                    InfoRow("Emulator", emulator.name + if (missing) " (belum terpasang)" else "")
+                }
+            }
+            InfoRow("Riwayat", lastPlayedText(game.lastPlayed))
+            game.summary?.takeIf { it.isNotBlank() }?.let {
+                Spacer(Modifier.height(10.dp))
+                Text(it, fontSize = 14.sp, lineHeight = 20.sp, color = c.ink, maxLines = 6, overflow = TextOverflow.Ellipsis)
+            }
+
+            Spacer(Modifier.height(18.dp))
+            SectionLabel("Gambar")
+            Text(
+                when {
+                    game.customCover != null -> "Sampul dipilih sendiri."
+                    game.coverUrl != null -> "Sampul ditemukan otomatis."
+                    game.artCheckedAt != null -> "Sampul tidak ditemukan. Kamu bisa pilih gambar sendiri."
+                    else -> "Sampul sedang dicari."
+                },
+                fontSize = 13.sp, color = c.muted,
+            )
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                NoxButton("Ganti sampul", onClick = { pick { coverPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
+                NoxButton("Ganti latar", onClick = { pick { backgroundPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
+                if (game.customCover != null) {
+                    NoxButton("Pakai sampul otomatis", onClick = { vm.setCustomImage(game, null, background = false) })
+                }
+                if (game.customBackground != null) {
+                    NoxButton("Pakai latar otomatis", onClick = { vm.setCustomImage(game, null, background = true) })
+                }
+                NoxButton("Cari ulang gambar", onClick = { vm.refetchArt(game) }, icon = R.drawable.ic_refresh)
             }
         }
     }
@@ -117,7 +161,7 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
 private fun InfoRow(label: String, value: String) {
     val c = Nox.colors
     Row(Modifier.padding(vertical = 3.dp)) {
-        Text(label, fontSize = 13.sp, color = c.muted, modifier = Modifier.width(80.dp))
+        Text(label, fontSize = 13.sp, color = c.muted, modifier = Modifier.width(88.dp))
         Text(value, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

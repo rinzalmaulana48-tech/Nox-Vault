@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -205,4 +206,136 @@ fun sizeText(bytes: Long?): String {
     if (bytes == null || bytes <= 0) return "Tidak diketahui"
     val mb = bytes / (1024.0 * 1024.0)
     return if (mb >= 1024) String.format("%.1f GB", mb / 1024) else String.format("%.0f MB", mb.coerceAtLeast(1.0))
+}
+
+// Komponen versi 0.2
+
+/** Sampul game. Tanpa gambar (atau gagal dimuat): kartu judul untuk konsol, ikon aplikasi untuk Android. */
+@Composable
+fun GameCover(vm: LauncherViewModel, game: com.nox.noxvault.data.db.GameEntity, modifier: Modifier = Modifier, compact: Boolean = false) {
+    val c = Nox.colors
+    Box(modifier.background(c.surface2)) {
+        val platform = com.nox.noxvault.model.Platforms.byId(game.platformId)
+        if (game.packageName != null) {
+            Column(Modifier.fillMaxSize().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Spacer(Modifier.weight(1f))
+                AppIconImage(vm.icons, game.packageName, if (compact) 40.dp else 56.dp)
+                Spacer(Modifier.weight(1f))
+                Text(
+                    game.title, fontSize = if (compact) 11.sp else 13.sp, lineHeight = 14.sp, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                )
+            }
+        } else {
+            Text(
+                platform?.shortName ?: "", fontSize = 10.sp, color = c.muted, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+            )
+            Text(
+                game.title,
+                fontFamily = NoxFonts.display, fontWeight = FontWeight.SemiBold,
+                fontSize = if (compact) 12.sp else 15.sp, lineHeight = if (compact) 13.sp else 16.sp,
+                maxLines = 4, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
+            )
+        }
+        val cover = game.cover
+        if (cover != null) {
+            coil.compose.AsyncImage(
+                model = cover,
+                contentDescription = "Sampul ${game.title}",
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+        if (game.isFavorite) {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(5.dp).size(20.dp).background(c.bg.copy(alpha = 0.75f), RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center,
+            ) { NoxIcon(R.drawable.ic_star_filled, "Favorit", tint = c.ring, size = 13.dp) }
+        }
+    }
+}
+
+/** Jam dan baterai di pojok kanan atas, seperti layar utama konsol. */
+@Composable
+fun ClockBattery() {
+    val c = Nox.colors
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val now by produceState(System.currentTimeMillis()) {
+        while (true) {
+            value = System.currentTimeMillis()
+            kotlinx.coroutines.delay(15_000)
+        }
+    }
+    val battery by produceState(-1, now) {
+        value = runCatching {
+            val i = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+            val level = i?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+            val scale = i?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, 100) ?: 100
+            if (level < 0) -1 else level * 100 / scale
+        }.getOrDefault(-1)
+    }
+    val time = remember(now) { java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(Date(now)) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(time, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        if (battery >= 0) {
+            Text("·", color = c.muted)
+            NoxIcon(R.drawable.ic_battery, null, tint = c.ink, size = 18.dp)
+            Text("$battery%", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+        }
+    }
+}
+
+/** Glyph tombol gamepad (A, B, X, Y, L1, R1). */
+@Composable
+fun PadGlyph(key: String, filled: Boolean = false) {
+    val c = Nox.colors
+    val shape = if (key.length == 1) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(7.dp)
+    Box(
+        Modifier
+            .height(24.dp)
+            .widthIn(min = 24.dp)
+            .then(if (filled) Modifier.background(c.ink, shape) else Modifier.border(1.5.dp, c.ink.copy(alpha = 0.8f), shape))
+            .padding(horizontal = 5.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(key, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = if (filled) c.bg else c.ink)
+    }
+}
+
+/** Satu petunjuk di bar bawah. Bisa diketuk, jadi pengguna layar sentuh tetap bisa memakainya. */
+@Composable
+fun HintButton(key: String, label: String, onClick: (() -> Unit)?, @DrawableRes icon: Int? = null) {
+    val content: @Composable () -> Unit = {
+        Row(
+            Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (icon != null) NoxIcon(icon, null, size = 20.dp) else PadGlyph(key)
+            Text(label, fontSize = 15.sp, fontWeight = FontWeight.Medium)
+        }
+    }
+    if (onClick == null) Box { content() } else Box(Modifier.heightIn(min = 44.dp).noxClickable(onClick = onClick), contentAlignment = Alignment.Center) { content() }
+}
+
+/** Pilihan berbentuk chip untuk pengaturan. */
+@Composable
+fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
+    val c = Nox.colors
+    Box(
+        Modifier
+            .heightIn(min = 40.dp)
+            .noxClickable(role = Role.RadioButton, onClick = onClick)
+            .background(if (selected) c.ink else c.surface2)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = if (selected) c.bg else c.ink)
+    }
+}
+
+fun releaseText(seconds: Long?): String? = seconds?.let {
+    java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale("id", "ID")).format(Date(it * 1000))
 }

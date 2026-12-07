@@ -19,7 +19,7 @@ class LaunchPlannerTest {
     @Test fun ppssppUsesViewWithData() {
         val plan = LaunchPlanner.plan(Emulators.byId("ppsspp")!!, "org.ppsspp.ppsspp", rom) as LaunchPlan.Ready
         assertEquals(LaunchPlanner.ACTION_VIEW, plan.spec.action)
-        assertEquals("org.ppsspp.ppsspp.PpssppActivity", plan.spec.className)
+        assertEquals(listOf("org.ppsspp.ppsspp.PpssppActivity"), plan.spec.classNames)
         assertEquals(rom.documentUri, plan.spec.dataUri)
         assertEquals(rom.documentUri, plan.spec.grantUri)
     }
@@ -50,5 +50,46 @@ class LaunchPlannerTest {
         val plan = LaunchPlanner.plan(Emulators.byId("chooser")!!, null, rom) as LaunchPlan.Ready
         assertTrue(plan.spec.useChooser)
         assertEquals(null, plan.spec.packageName)
+    }
+
+    @Test fun armsx2OpensWithData() {
+        val plan = LaunchPlanner.plan(Emulators.byId("armsx2")!!, "come.nanodata.armsx2", rom) as LaunchPlan.Ready
+        assertEquals(LaunchPlanner.ACTION_VIEW, plan.spec.action)
+        assertEquals("come.nanodata.armsx2", plan.spec.packageName)
+        assertTrue("com.armsx2.MainActivity" in plan.spec.classNames)
+        assertEquals(rom.documentUri, plan.spec.dataUri)
+    }
+
+    @Test fun armsx2NightlyUsesItsOwnActivity() {
+        val plan = LaunchPlanner.plan(Emulators.byId("armsx2")!!, "com.armsx2.nightly", rom) as LaunchPlan.Ready
+        assertEquals(listOf("com.armsx2.MainActivity"), plan.spec.classNames)
+    }
+
+    @Test fun pizzaBoySendsRomUriExtra() {
+        val plan = LaunchPlanner.plan(Emulators.byId("pizzaboy")!!, "it.dbtecno.pizzaboygba", rom) as LaunchPlan.Ready
+        assertEquals(LaunchPlanner.ACTION_MAIN, plan.spec.action)
+        assertEquals(null, plan.spec.dataUri)
+        assertEquals(rom.documentUri, plan.spec.stringExtras["rom_uri"])
+        assertEquals(rom.documentUri, plan.spec.grantUri)
+    }
+
+    @Test fun duckstationDisablesResume() {
+        val plan = LaunchPlanner.plan(Emulators.byId("duckstation")!!, "com.github.stenzek.duckstation", rom) as LaunchPlan.Ready
+        assertEquals(rom.documentUri, plan.spec.stringExtras["bootPath"])
+        assertEquals(false, plan.spec.boolExtras["resumeState"])
+    }
+
+    @Test fun dolphinUsesLeanbackCategory() {
+        val plan = LaunchPlanner.plan(Emulators.byId("dolphin")!!, "org.dolphinemu.dolphinemu", rom) as LaunchPlan.Ready
+        assertEquals(rom.documentUri, plan.spec.stringExtras["AutoStartFile"])
+        assertTrue(plan.spec.categories.any { it.endsWith("LEANBACK_LAUNCHER") })
+    }
+
+    @Test fun everyPlatformHasAKnownEmulatorAndChooser() {
+        com.nox.noxvault.model.Platforms.consoles.forEach { p ->
+            assertTrue(p.id, p.emulatorIds.all { Emulators.byId(it) != null })
+            assertEquals(p.id, "chooser", p.emulatorIds.last())
+        }
+        assertTrue("armsx2" in com.nox.noxvault.model.Platforms.byId("ps2")!!.emulatorIds)
     }
 }

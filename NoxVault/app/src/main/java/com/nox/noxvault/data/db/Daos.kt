@@ -29,6 +29,35 @@ interface GameDao {
 
     @Query("UPDATE games SET lastPlayed = :time WHERE id = :id")
     suspend fun markPlayed(id: Long, time: Long)
+
+    @Query("SELECT * FROM games WHERE artCheckedAt IS NULL")
+    suspend fun needingArt(): List<GameEntity>
+
+    @Query(
+        """UPDATE games SET coverUrl = COALESCE(:cover, coverUrl), artUrl = COALESCE(:art, artUrl),
+        releaseDate = COALESCE(:release, releaseDate), genre = COALESCE(:genre, genre),
+        developer = COALESCE(:developer, developer), publisher = COALESCE(:publisher, publisher),
+        summary = COALESCE(:summary, summary), artCheckedAt = :time WHERE id = :id""",
+    )
+    suspend fun saveArt(
+        id: Long, cover: String?, art: String?, release: Long?, genre: String?,
+        developer: String?, publisher: String?, summary: String?, time: Long,
+    )
+
+    @Query("UPDATE games SET artCheckedAt = NULL")
+    suspend fun resetArtAll()
+
+    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL WHERE id = :id")
+    suspend fun resetArt(id: Long)
+
+    @Query("UPDATE games SET customCover = :uri WHERE id = :id")
+    suspend fun setCustomCover(id: Long, uri: String?)
+
+    @Query("UPDATE games SET customBackground = :uri WHERE id = :id")
+    suspend fun setCustomBackground(id: Long, uri: String?)
+
+    @Query("SELECT COUNT(*) FROM games WHERE artCheckedAt IS NULL")
+    fun observePendingArt(): Flow<Int>
 }
 
 @Dao

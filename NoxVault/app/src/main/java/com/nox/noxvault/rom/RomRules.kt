@@ -56,4 +56,98 @@ object RomRules {
         }
         return listOf(where, relative).filter { it.isNotBlank() }.joinToString(" / ").ifEmpty { treeDocumentId }
     }
+
+    // Sampul Libretro
+
+    private val libretroUnsafe = Regex("""[&*/:`<>?\\|"]""")
+    private val theSuffix = Regex(""",\s*the\b""")
+    private val nonAlnum = Regex("[^a-z0-9]")
+
+    // Libretro mengganti karakter & * / : ` < > ? \ | " dengan garis bawah pada nama file gambar.
+    fun libretroFileName(name: String): String = name.replace(libretroUnsafe, "_")
+
+    /** Kunci pembanding: tanpa tag, tanpa "the", tanpa tanda baca. "Legend of Zelda, The" = "The Legend of Zelda". */
+    fun matchKey(title: String): String = title.lowercase()
+        .replace(tagPattern, "")
+        .replace(theSuffix, "")
+        .replace(Regex("""^the\s+"""), "")
+        .replace("&", "and")
+        .replace(nonAlnum, "")
+
+    private val regionRank = listOf("usa", "world", "europe", "japan")
+
+    private fun tagsOf(name: String): List<String> =
+        Regex("""\(([^)]*)\)""").findAll(name).map { it.groupValues[1].lowercase() }.toList()
+
+    /**
+     * Pilih nama gambar Libretro terbaik untuk satu ROM.
+     * Urutan: nama file persis, lalu judul yang sama (utamakan region file, lalu USA, World, Europe, Japan),
+     * lalu judul yang paling mirip kalau kemiripannya tinggi.
+     */
+    fun bestLibretroMatch(fileName: String, cleanTitle: String, names: Collection<String>): String? {
+        if (names.isEmpty()) return null
+        val base = fileName.substringBeforeLast('.', fileName)
+        val exact = libretroFileName(base)
+        if (exact in names) return exact
+
+        val key = matchKey(cleanTitle)
+        if (key.isEmpty()) return null
+        val wantedTags = tagsOf(base)
+        fun score(name: String): Int {
+            val tags = tagsOf(name)
+            var s = 0
+            if (tags.any { t -> wantedTags.any { it == t } }) s -= 100
+            val region = tags.firstOrNull { t -> regionRank.any { t.contains(it) } }
+            s += region?.let { r -> regionRank.indexOfFirst { r.contains(it) } } ?: regionRank.size
+            s += tags.size // tanpa tag tambahan seperti (Rev 1) lebih diutamakan
+            return s
+        }
+        val same = names.filter { matchKey(it) == key }
+        if (same.isNotEmpty()) return same.minWith(compareBy<String>(::score).thenBy { it.length })
+
+        // Mirip, misalnya "Okami" dan "Ookami": jarak edit kecil dibanding panjang judul.
+        // Satu huruf beda hanya diterima untuk judul 6 huruf ke atas, supaya "Mario" tidak jadi "Wario".
+        var best: String? = null
+        var bestDistance = Int.MAX_VALUE
+        for (n in names) {
+            val k = matchKey(n)
+            if (kotlin.math.abs(k.length - key.length) > 3) continue
+            val d = editDistance(key, k)
+            val longest = maxOf(key.length, k.length)
+            val allowed = maxOf(if (longest >= 6) 1 else 0, (longest * 0.14).toInt())
+            if (d > allowed) continue
+            if (d < bestDistance || (d == bestDistance && best != null && score(n) < score(best))) {
+                bestDistance = d
+                best = n
+            }
+        }
+        return best
+    }
+
+    fun similarity(a: String, b: String): Double =
+        if (a.isEmpty() && b.isEmpty()) 1.0 else 1.0 - editDistance(a, b).toDouble() / maxOf(a.length, b.length)
+
+    private fun editDistance(a: String, b: String): Int {
+        if (a == b) return 0
+        if (a.isEmpty()) return b.length
+        if (b.isEmpty()) return a.length
+        var prev = IntArray(b.length + 1) { it }
+        var cur = IntArray(b.length + 1)
+        for (i in 1..a.length) {
+            cur[0] = i
+            for (j in 1..b.length) {
+                val cost = if (a[i - 1] == b[j - 1]) 0 else 1
+                cur[j] = minOf(cur[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost)
+            }
+            val t = prev; prev = cur; cur = t
+        }
+        return prev[b.length]
+    }
+
+    /** Nama file disk yang disebut di dalam playlist .m3u (baris komentar diabaikan). */
+    fun m3uEntries(text: String): Set<String> = text.lineSequence()
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && !it.startsWith("#") }
+        .map { it.substringAfterLast('/').substringAfterLast('\\') }
+        .toSet()
 }

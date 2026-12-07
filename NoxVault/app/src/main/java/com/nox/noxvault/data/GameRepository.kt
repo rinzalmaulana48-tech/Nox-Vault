@@ -51,16 +51,12 @@ class GameRepository(
         val existing = games.byPlatform(Platforms.ANDROID_ID).associateBy { it.sourceKey }
         val now = System.currentTimeMillis()
         val rows = wanted.map { app ->
-            val old = existing[app.packageName]
-            GameEntity(
-                id = old?.id ?: 0,
+            existing[app.packageName]?.copy(title = app.label) ?: GameEntity(
                 platformId = Platforms.ANDROID_ID,
                 sourceKey = app.packageName,
                 title = app.label,
                 packageName = app.packageName,
-                isFavorite = old?.isFavorite ?: false,
-                lastPlayed = old?.lastPlayed,
-                addedAt = old?.addedAt ?: now,
+                addedAt = now,
             )
         }
         val keep = rows.map { it.sourceKey }.toSet()
@@ -120,20 +116,20 @@ class GameRepository(
         val existing = games.byPlatform(platformId).associateBy { it.sourceKey }
         val now = System.currentTimeMillis()
         val rows = found.distinctBy { it.second.documentUri }.map { (folder, rom) ->
-            val old = existing[rom.documentUri]
-            GameEntity(
-                id = old?.id ?: 0,
+            val title = RomRules.cleanTitle(rom.fileName, rom.parentName)
+            existing[rom.documentUri]?.copy(
+                title = title, romDocId = rom.documentId, fileName = rom.fileName,
+                sizeBytes = rom.sizeBytes, folderUri = folder.treeUri,
+            ) ?: GameEntity(
                 platformId = platformId,
                 sourceKey = rom.documentUri,
-                title = RomRules.cleanTitle(rom.fileName, rom.parentName),
+                title = title,
                 romUri = rom.documentUri,
                 romDocId = rom.documentId,
                 fileName = rom.fileName,
                 sizeBytes = rom.sizeBytes,
                 folderUri = folder.treeUri,
-                isFavorite = old?.isFavorite ?: false,
-                lastPlayed = old?.lastPlayed,
-                addedAt = old?.addedAt ?: now,
+                addedAt = now,
             )
         }
         val keep = rows.map { it.sourceKey }.toSet()
@@ -154,4 +150,20 @@ class GameRepository(
     suspend fun toggleFavorite(id: Long) = games.toggleFavorite(id)
 
     suspend fun markPlayed(id: Long) = games.markPlayed(id, System.currentTimeMillis())
+
+    val pendingArt: Flow<Int> = games.observePendingArt()
+
+    /** Simpan sampul/latar pilihan pengguna. Izin baca URI dibuat permanen supaya tetap terbaca setelah restart. */
+    suspend fun setCustomImage(id: Long, uri: Uri?, background: Boolean) = withContext(Dispatchers.IO) {
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        }
+        if (background) games.setCustomBackground(id, uri?.toString()) else games.setCustomCover(id, uri?.toString())
+    }
+
+    suspend fun resetArt(id: Long) = games.resetArt(id)
+
+    suspend fun resetArtAll() = games.resetArtAll()
+
+    suspend fun platformsWithFolders(): List<String> = Platforms.consoles.map { it.id }.filter { folderDao.byPlatform(it).isNotEmpty() }
 }

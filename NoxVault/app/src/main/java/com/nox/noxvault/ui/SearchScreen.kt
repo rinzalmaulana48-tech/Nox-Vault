@@ -1,0 +1,107 @@
+package com.nox.noxvault.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nox.noxvault.R
+import com.nox.noxvault.ui.theme.Nox
+import com.nox.noxvault.ui.theme.NoxFonts
+
+@Composable
+fun SearchScreen(vm: LauncherViewModel) {
+    val c = Nox.colors
+    val all by vm.games.collectAsStateWithLifecycle()
+    val query by vm.query.collectAsStateWithLifecycle()
+    val results = remember(all, query) { vm.search(all.orEmpty(), query) }
+    val field = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
+
+    Column(Modifier.fillMaxSize()) {
+        ScreenHeader(vm, "Cari game")
+        Row(
+            Modifier
+                .padding(horizontal = 24.dp)
+                .fillMaxWidth()
+                .height(48.dp)
+                .background(c.surface2, RoundedCornerShape(10.dp))
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            NoxIcon(R.drawable.ic_search, null, tint = c.muted)
+            Box(Modifier.weight(1f)) {
+                if (query.isEmpty()) Text("Ketik judul atau nama file", color = c.muted, fontSize = 16.sp)
+                BasicTextField(
+                    value = query,
+                    onValueChange = { vm.query.value = it },
+                    singleLine = true,
+                    textStyle = TextStyle(color = c.ink, fontSize = 16.sp, fontFamily = NoxFonts.body),
+                    cursorBrush = SolidColor(c.ring),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+                    modifier = Modifier.fillMaxWidth().focusRequester(field).semantics { contentDescription = "Kolom pencarian" },
+                )
+            }
+            if (query.isNotEmpty()) {
+                NoxIconButton(R.drawable.ic_close, "Hapus teks", onClick = { vm.query.value = "" }, tint = c.muted)
+            }
+        }
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when {
+                all == null -> CenterMessage("Memuat koleksi", loading = true)
+                query.isBlank() -> CenterMessage("Cari di semua platform", "Hasilnya muncul sambil kamu mengetik.")
+                results.isEmpty() -> CenterMessage("Tidak ada yang cocok", "Tidak ada game dengan judul \"${query.trim()}\".")
+                else -> Column {
+                    Text(
+                        "${results.size} game ditemukan",
+                        color = c.muted, fontSize = 13.sp,
+                        modifier = Modifier.padding(start = 24.dp, top = 12.dp),
+                    )
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(116.dp),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        items(results, key = { it.id }) { game ->
+                            SmallCover(vm, game, onClick = { vm.showInHome(game) })
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

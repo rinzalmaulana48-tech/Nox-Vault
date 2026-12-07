@@ -23,7 +23,26 @@ data class GameEntity(
     val isFavorite: Boolean = false,
     val lastPlayed: Long? = null,
     val addedAt: Long,
-)
+    // Sejak versi 2: gambar dan info game
+    /** Sampul yang ditemukan otomatis (URL). */
+    val coverUrl: String? = null,
+    /** Gambar latar yang ditemukan otomatis (URL). */
+    val artUrl: String? = null,
+    /** Sampul pilihan pengguna (URI galeri), mengalahkan coverUrl. */
+    val customCover: String? = null,
+    /** Latar pilihan pengguna untuk game ini (URI galeri). */
+    val customBackground: String? = null,
+    /** Tanggal rilis, detik Unix. */
+    val releaseDate: Long? = null,
+    val genre: String? = null,
+    val developer: String? = null,
+    val publisher: String? = null,
+    val summary: String? = null,
+    /** Kapan terakhir sampul dicari. Null = belum pernah. */
+    val artCheckedAt: Long? = null,
+) {
+    val cover: String? get() = customCover ?: coverUrl
+}
 
 @Entity(tableName = "rom_folders", primaryKeys = ["treeUri", "platformId"])
 data class RomFolderEntity(

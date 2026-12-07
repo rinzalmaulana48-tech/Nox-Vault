@@ -14,9 +14,12 @@ data class RomRef(
 data class LaunchSpec(
     val action: String,
     val packageName: String?,
-    val className: String?,
+    /** Activity yang dicoba berurutan. Kalau semua gagal, coba lagi dengan nama paket saja. */
+    val classNames: List<String>,
     val dataUri: String?,
     val stringExtras: Map<String, String> = emptyMap(),
+    val boolExtras: Map<String, Boolean> = emptyMap(),
+    val categories: List<String> = emptyList(),
     val grantUri: String? = null,
     val useChooser: Boolean = false,
 )
@@ -27,25 +30,28 @@ sealed interface LaunchPlan {
 }
 
 object LaunchPlanner {
-    const val ACTION_VIEW = "android.intent.action.VIEW"
-    const val ACTION_MAIN = "android.intent.action.MAIN"
+    const val ACTION_VIEW = LaunchStyle.ACTION_VIEW
+    const val ACTION_MAIN = LaunchStyle.ACTION_MAIN
 
     fun plan(emulator: Emulator, installedPackage: String?, rom: RomRef): LaunchPlan {
         val style = emulator.style
         if (style is LaunchStyle.Chooser) {
             return LaunchPlan.Ready(
-                LaunchSpec(ACTION_VIEW, null, null, rom.documentUri, grantUri = rom.documentUri, useChooser = true),
+                LaunchSpec(ACTION_VIEW, null, emptyList(), rom.documentUri, grantUri = rom.documentUri, useChooser = true),
             )
         }
         if (installedPackage == null) return LaunchPlan.Failed("${emulator.name} belum terpasang.")
+        val classes = emulator.targets.firstOrNull { it.packageName == installedPackage }?.activities.orEmpty()
         return when (style) {
-            is LaunchStyle.ViewUri -> LaunchPlan.Ready(
-                LaunchSpec(ACTION_VIEW, installedPackage, style.activityClass, rom.documentUri, grantUri = rom.documentUri),
-            )
-            is LaunchStyle.UriExtra -> LaunchPlan.Ready(
+            is LaunchStyle.Direct -> LaunchPlan.Ready(
                 LaunchSpec(
-                    ACTION_MAIN, installedPackage, style.activityClass, null,
-                    stringExtras = mapOf(style.extraKey to rom.documentUri),
+                    action = style.action,
+                    packageName = installedPackage,
+                    classNames = classes,
+                    dataUri = if (style.sendData) rom.documentUri else null,
+                    stringExtras = style.uriExtra?.let { mapOf(it to rom.documentUri) }.orEmpty(),
+                    boolExtras = style.boolExtras,
+                    categories = style.categories,
                     grantUri = rom.documentUri,
                 ),
             )
@@ -56,7 +62,10 @@ object LaunchPlanner {
                     )
                 LaunchPlan.Ready(
                     LaunchSpec(
-                        ACTION_MAIN, installedPackage, style.activityClass, null,
+                        action = ACTION_MAIN,
+                        packageName = installedPackage,
+                        classNames = classes,
+                        dataUri = null,
                         stringExtras = mapOf(
                             "ROM" to path,
                             "LIBRETRO" to "/data/data/$installedPackage/cores/${style.core}_libretro_android.so",

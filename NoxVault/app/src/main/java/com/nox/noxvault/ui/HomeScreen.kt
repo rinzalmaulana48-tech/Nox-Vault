@@ -1,6 +1,7 @@
 package com.nox.noxvault.ui
 
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,12 +18,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,162 +31,182 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nox.noxvault.R
 import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.model.Platforms
+import com.nox.noxvault.ui.theme.DarkNox
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
 
 @Composable
 fun HomeScreen(vm: LauncherViewModel) {
     val all by vm.games.collectAsStateWithLifecycle()
-    val platformId by vm.platform.collectAsStateWithLifecycle()
+    val tabs by vm.tabs.collectAsStateWithLifecycle()
+    val storedTab by vm.settings.tab.flow.collectAsStateWithLifecycle()
+    val sort by vm.settings.sort.flow.collectAsStateWithLifecycle()
     val focusedId by vm.focusedGameId.collectAsStateWithLifecycle()
+    val tab = vm.activeTab(tabs, storedTab)
+    val context = LocalContext.current
 
-    Row(Modifier.fillMaxSize()) {
-        PlatformRail(all.orEmpty(), platformId, vm::selectPlatform)
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            val list = all
-            if (list == null) {
-                CenterMessage("Memuat koleksi", loading = true)
-            } else {
-                val visible = remember(list, platformId) { vm.visibleGames(list, platformId) }
-                if (visible.isEmpty()) {
-                    EmptyHome(vm, platformId)
-                } else {
-                    val focused = visible.firstOrNull { it.id == focusedId } ?: visible.first()
-                    LaunchedEffect(focused.id) { if (focusedId != focused.id) vm.focus(focused.id) }
-                    Column(Modifier.fillMaxSize()) {
-                        Hero(vm, focused, Modifier.weight(1f))
-                        CoverRow(vm, visible, focused.id)
-                    }
+    val list = all
+    val visible = remember(list, tab, sort) { list?.let { vm.visibleGames(it, tab, sort) }.orEmpty() }
+    val focused = visible.firstOrNull { it.id == focusedId } ?: visible.firstOrNull()
+    LaunchedEffect(focused?.id) { focused?.let { if (focusedId != it.id) vm.focus(it.id) } }
+
+    Column(Modifier.fillMaxSize()) {
+        TopTabs(vm, tabs, tab)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            when {
+                list == null -> CenterMessage("Memuat koleksi", loading = true)
+                list.isEmpty() -> EmptyCollection(vm)
+                focused == null -> CenterMessage("Belum ada game di sini", "Pilih tab lain dengan L1 atau R1.")
+                else -> Showcase(vm, visible, focused, tab)
+            }
+        }
+        HintBar {
+            if (focused != null) {
+                HintButton("X", "Detail", onClick = { vm.open(Screen.Detail(focused.id)) })
+                HintButton("Y", if (focused.isFavorite) "Hapus favorit" else "Favorit", onClick = { vm.toggleFavorite(focused.id) })
+            }
+            HintButton("Select", "Cari", onClick = { vm.open(Screen.Search) }, icon = R.drawable.ic_search)
+            HintButton("Start", "Pengaturan", onClick = { vm.open(Screen.Setup(vm.setupTargetFor(tab))) }, icon = R.drawable.ic_settings)
+            Spacer(Modifier.weight(1f))
+            if (focused != null) {
+                NoxButton("Main", onClick = { vm.play(focused, context) }, primary = true, icon = R.drawable.ic_play)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TopTabs(vm: LauncherViewModel, tabs: List<HomeTab>, active: String) {
+    val c = Nox.colors
+    val state = rememberLazyListState()
+    val index = tabs.indexOfFirst { it.id == active }.coerceAtLeast(0)
+    LaunchedEffect(index) { state.animateScrollToItem((index - 1).coerceAtLeast(0)) }
+    fun step(d: Int) = vm.selectTab(tabs[(index + d + tabs.size) % tabs.size].id)
+
+    Row(
+        Modifier.fillMaxWidth().height(60.dp).padding(start = 16.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(Modifier.heightIn(min = 44.dp).noxClickable(onClick = { step(-1) }).padding(6.dp), contentAlignment = Alignment.Center) {
+            PadGlyph("L1")
+        }
+        LazyRow(
+            state = state,
+            modifier = Modifier.weight(1f, fill = false),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            itemsIndexed(tabs, key = { _, t -> t.id }) { _, t ->
+                val selected = t.id == active
+                Box(
+                    Modifier
+                        .heightIn(min = 44.dp)
+                        .semantics { this.selected = selected }
+                        .noxClickable(role = Role.Tab, onClick = { vm.selectTab(t.id) })
+                        .drawBehind {
+                            if (selected) {
+                                val y = size.height - 6.dp.toPx()
+                                drawLine(c.ring, Offset(14.dp.toPx(), y), Offset(size.width - 14.dp.toPx(), y), 3.dp.toPx())
+                            }
+                        }
+                        .padding(horizontal = 14.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        t.label.uppercase(),
+                        fontFamily = NoxFonts.display,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        letterSpacing = 0.6.sp,
+                        color = if (selected) c.ink else c.muted,
+                        maxLines = 1,
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun PlatformRail(games: List<GameEntity>, selectedId: String, onSelect: (String) -> Unit) {
-    val c = Nox.colors
-    val counts = remember(games) { games.groupingBy { it.platformId }.eachCount() }
-    val entries = listOf(Triple(Platforms.ALL_ID, "Semua", games.size)) +
-        Platforms.all.map { Triple(it.id, it.shortName, counts[it.id] ?: 0) }
-    Column(
-        Modifier
-            .width(96.dp)
-            .fillMaxHeight()
-            .background(c.surface)
-            .verticalScroll(rememberScrollState())
-            .padding(6.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        entries.forEach { (id, label, count) ->
-            val selected = id == selectedId
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .semantics { this.selected = selected }
-                    .noxClickable(onClick = { onSelect(id) })
-                    .background(if (selected) c.surface2 else c.surface)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    label,
-                    fontFamily = NoxFonts.display,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-                    fontSize = 15.sp,
-                    color = if (selected) c.ink else c.muted,
-                    maxLines = 1,
-                )
-                Text("$count game", fontSize = 11.sp, color = c.muted)
-            }
+        Box(Modifier.heightIn(min = 44.dp).noxClickable(onClick = { step(1) }).padding(6.dp), contentAlignment = Alignment.Center) {
+            PadGlyph("R1")
         }
+        Spacer(Modifier.weight(0.001f))
+        NoxIconButton(R.drawable.ic_search, "Cari game", onClick = { vm.open(Screen.Search) })
+        Spacer(Modifier.width(4.dp))
+        ClockBattery()
     }
 }
 
 @Composable
-private fun Hero(vm: LauncherViewModel, game: GameEntity, modifier: Modifier) {
+private fun Showcase(vm: LauncherViewModel, games: List<GameEntity>, focused: GameEntity, tab: String) {
     val c = Nox.colors
-    val context = LocalContext.current
-    val platform = Platforms.byId(game.platformId)
-    val meta = buildString {
-        append(platform?.shortName ?: game.platformId)
-        if (game.fileName != null) append("  ·  ").append(game.fileName)
-        if (game.isFavorite) append("  ·  Favorit")
-    }
-    // Layar landscape yang pendek (sekitar 360dp) hanya muat judul satu baris.
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-    val compact = maxHeight < 170.dp
-    Row(
-        Modifier.fillMaxSize().padding(start = 20.dp, end = 20.dp, top = if (compact) 8.dp else 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(meta, fontSize = 13.sp, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val titleColor = if (c == DarkNox) c.ring else c.ink
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Tinggi sampul menyesuaikan layar: ponsel landscape yang pendek tetap muat judul dan baris info.
+        val big = (maxHeight - 112.dp).coerceIn(128.dp, 250.dp)
+        val short = maxHeight < 300.dp
+        Column(Modifier.fillMaxSize().padding(top = 2.dp)) {
             Text(
-                game.title,
+                focused.title,
+                color = titleColor,
                 fontFamily = NoxFonts.display,
                 fontWeight = FontWeight.Bold,
-                fontSize = if (compact) 26.sp else 30.sp,
-                lineHeight = 32.sp,
-                maxLines = if (compact) 1 else 2,
+                fontSize = if (short) 26.sp else 32.sp,
+                lineHeight = 34.sp,
+                maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(horizontal = 32.dp),
             )
-            if (!compact) Text(lastPlayedText(game.lastPlayed), fontSize = 13.sp, color = c.muted)
-            Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NoxButton("Main", onClick = { vm.play(game, context) }, primary = true, icon = R.drawable.ic_play)
-                NoxButton("Detail", onClick = { vm.open(Screen.Detail(game.id)) })
-                NoxButton(
-                    if (game.isFavorite) "Hapus favorit" else "Favorit",
-                    onClick = { vm.toggleFavorite(game.id) },
-                    icon = if (game.isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star,
-                )
-            }
+            Spacer(Modifier.height(8.dp))
+            CoverCarousel(vm, games, focused.id, tab, big)
+            Spacer(Modifier.weight(1f))
+            MetaRow(vm, focused)
+            Spacer(Modifier.height(6.dp))
         }
-        if (game.packageName != null) {
-            Spacer(Modifier.width(16.dp))
-            AppIconImage(vm.icons, game.packageName, if (compact) 72.dp else 96.dp, contentDescription = null)
-        }
-    }
     }
 }
 
 @Composable
-private fun CoverRow(vm: LauncherViewModel, games: List<GameEntity>, selectedId: Long) {
+private fun CoverCarousel(vm: LauncherViewModel, games: List<GameEntity>, selectedId: Long, tab: String, bigHeight: Dp) {
     val context = LocalContext.current
     val state = rememberLazyListState()
     val requester = remember { FocusRequester() }
-    LaunchedEffect(Unit) {
-        val index = games.indexOfFirst { it.id == selectedId }
-        if (index > 0) state.scrollToItem(index)
+    val selectedIndex = games.indexOfFirst { it.id == selectedId }.coerceAtLeast(0)
+    LaunchedEffect(tab) {
+        state.scrollToItem(selectedIndex)
         runCatching { requester.requestFocus() }
     }
+    // Game terpilih selalu duduk paling kiri, seperti layar utama konsol.
+    LaunchedEffect(selectedIndex) { state.animateScrollToItem(selectedIndex) }
+    val smallHeight = bigHeight * 0.72f
     LazyRow(
         state = state,
-        modifier = Modifier.fillMaxWidth().height(150.dp),
-        contentPadding = PaddingValues(horizontal = 17.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().height(bigHeight + 8.dp),
+        contentPadding = PaddingValues(start = 28.dp, end = 400.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top,
     ) {
-        items(games, key = { it.id }) { game ->
+        itemsIndexed(games, key = { _, g -> g.id }) { _, game ->
             val selected = game.id == selectedId
-            Cover(
-                vm, game, selected,
+            val h by animateDpAsState(if (selected) bigHeight else smallHeight, tween(180), label = "tinggi sampul")
+            CarouselCover(
+                vm, game, selected, h,
                 modifier = if (selected) Modifier.focusRequester(requester) else Modifier,
                 onFocus = { vm.focus(game.id) },
                 onClick = { if (selected) vm.play(game, context) else vm.focus(game.id) },
@@ -197,99 +216,99 @@ private fun CoverRow(vm: LauncherViewModel, games: List<GameEntity>, selectedId:
 }
 
 @Composable
-private fun Cover(
+private fun CarouselCover(
     vm: LauncherViewModel,
     game: GameEntity,
     selected: Boolean,
+    height: Dp,
     modifier: Modifier,
     onFocus: () -> Unit,
     onClick: () -> Unit,
 ) {
     val c = Nox.colors
-    val outer = RoundedCornerShape(11.dp)
-    val inner = RoundedCornerShape(8.dp)
+    val outer = RoundedCornerShape(12.dp)
+    val inner = RoundedCornerShape(9.dp)
+    // Rasio 3:4 seperti kotak game.
     Box(
         Modifier
-            .size(98.dp, 128.dp)
+            .size(height * 0.75f, height)
             .then(if (selected) Modifier.border(3.dp, c.ring, outer) else Modifier)
-            .padding(3.dp),
+            .padding(4.dp),
     ) {
-        Box(
-            modifier
+        GameCover(
+            vm, game,
+            compact = !selected,
+            modifier = modifier
                 .fillMaxSize()
                 .semantics { this.selected = selected }
                 .onFocusChanged { if (it.isFocused) onFocus() }
                 .clip(inner)
-                .clickable(onClickLabel = if (selected) "Main" else "Pilih", onClick = onClick)
-                .background(c.surface2),
-        ) {
-            if (game.packageName != null) {
-                Column(
-                    Modifier.fillMaxSize().padding(8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Spacer(Modifier.weight(1f))
-                    AppIconImage(vm.icons, game.packageName, 52.dp)
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        game.title, fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2,
-                        overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                    )
-                }
-            } else {
-                Text(
-                    Platforms.byId(game.platformId)?.shortName ?: "",
-                    fontSize = 10.sp, color = c.muted, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-                )
-                Text(
-                    game.title,
-                    fontFamily = NoxFonts.display, fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp, lineHeight = 15.sp, maxLines = 4, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
-                )
-            }
-            if (game.isFavorite) {
-                Box(Modifier.align(Alignment.TopEnd).padding(6.dp)) {
-                    NoxIcon(R.drawable.ic_star_filled, "Favorit", tint = c.ring, size = 14.dp)
-                }
+                .clickable(onClickLabel = if (selected) "Main" else "Pilih", onClick = onClick),
+        )
+    }
+}
+
+@Composable
+private fun MetaRow(vm: LauncherViewModel, game: GameEntity) {
+    val c = Nox.colors
+    val items = remember(game) { metaItems(vm, game) }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 32.dp),
+        horizontalArrangement = Arrangement.spacedBy(28.dp),
+    ) {
+        items.forEach { (label, value) ->
+            Column(Modifier.widthIn(max = 220.dp)) {
+                Text(label, fontSize = 12.sp, color = c.muted, maxLines = 1)
+                Text(value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
 
+/** Info yang ada dari database gambar dulu, lalu info lokal untuk mengisi sampai empat kolom. */
+private fun metaItems(vm: LauncherViewModel, game: GameEntity): List<Pair<String, String>> {
+    val out = mutableListOf<Pair<String, String>>()
+    releaseText(game.releaseDate)?.let { out += "Rilis" to it }
+    game.genre?.takeIf { it.isNotBlank() }?.let { out += "Genre" to it }
+    game.developer?.takeIf { it.isNotBlank() }?.let { out += "Developer" to it }
+    game.publisher?.takeIf { it.isNotBlank() }?.let { out += "Publisher" to it }
+    val platform = Platforms.byId(game.platformId)
+    if (out.size < 4) out += "Platform" to (platform?.name ?: game.platformId)
+    if (out.size < 4) {
+        val played = lastPlayedText(game.lastPlayed).removePrefix("Terakhir dimainkan ").replaceFirstChar { it.uppercase() }
+        out += "Terakhir main" to played
+    }
+    if (out.size < 4 && game.packageName == null) out += "Ukuran" to sizeText(game.sizeBytes)
+    if (out.size < 4 && platform != null && !platform.isAndroid) out += "Emulator" to vm.emulatorFor(platform).name
+    return out.take(4)
+}
+
 @Composable
-private fun EmptyHome(vm: LauncherViewModel, platformId: String) {
-    val folders by vm.folders.collectAsStateWithLifecycle()
+private fun EmptyCollection(vm: LauncherViewModel) {
     val scan by vm.scanStatus.collectAsStateWithLifecycle()
-    val platform = Platforms.byId(platformId)
-    when {
-        platform == null -> CenterMessage(
-            "Koleksi masih kosong",
-            "Tambahkan folder ROM untuk game konsol, atau pilih game Android yang ingin ditampilkan.",
-        ) {
-            NoxButton("Atur folder ROM", onClick = { vm.open(Screen.Setup(Platforms.psp.id)) }, primary = true, icon = R.drawable.ic_folder)
-            NoxButton("Pilih game Android", onClick = { vm.open(Screen.Setup(Platforms.ANDROID_ID)) })
-        }
-        platform.isAndroid -> CenterMessage(
-            "Tidak ada game Android terdeteksi",
-            "Sebagian game tidak menandai dirinya sebagai game. Pilih sendiri dari daftar aplikasi.",
-        ) {
-            NoxButton("Pilih aplikasi", onClick = { vm.open(Screen.Setup(Platforms.ANDROID_ID)) }, primary = true)
-        }
-        scan[platform.id] is ScanStatus.Scanning -> CenterMessage("Memindai folder ${platform.shortName}", loading = true)
-        folders.none { it.platformId == platform.id } -> CenterMessage(
-            "Belum ada game ${platform.shortName}",
-            "Pilih folder tempat file ${platform.shortName} kamu disimpan. NoxVault akan memindainya.",
-        ) {
-            NoxButton("Atur folder ROM", onClick = { vm.open(Screen.Setup(platform.id)) }, primary = true, icon = R.drawable.ic_folder)
-        }
-        else -> CenterMessage(
-            "Tidak ada file ${platform.shortName} di folder ini",
-            "Format yang dikenali: " + platform.extensions.joinToString(", ") { ".$it" } + ".",
-        ) {
-            NoxButton("Pindai ulang", onClick = { vm.rescan(platform.id) }, primary = true, icon = R.drawable.ic_refresh)
-            NoxButton("Atur folder", onClick = { vm.open(Screen.Setup(platform.id)) })
-        }
+    if (scan.values.any { it is ScanStatus.Scanning }) {
+        CenterMessage("Memindai folder ROM", loading = true)
+        return
+    }
+    CenterMessage(
+        "Koleksi masih kosong",
+        "Tambahkan folder ROM untuk game konsol, atau pilih game Android yang ingin ditampilkan. Tab platform muncul sendiri begitu ada game-nya.",
+    ) {
+        NoxButton("Atur folder ROM", onClick = { vm.open(Screen.Setup(Platforms.consoles.first().id)) }, primary = true, icon = R.drawable.ic_folder)
+        NoxButton("Pilih game Android", onClick = { vm.open(Screen.Setup(Platforms.ANDROID_ID)) })
+    }
+}
+
+/** Dipakai layar pencarian juga: satu sampul kecil yang bisa diketuk. */
+@Composable
+fun SmallCover(vm: LauncherViewModel, game: GameEntity, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.width(108.dp)) {
+        GameCover(
+            vm, game, compact = true,
+            modifier = Modifier.size(108.dp, 144.dp).noxClickable(shape = RoundedCornerShape(8.dp), onClick = onClick),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(game.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(Platforms.byId(game.platformId)?.shortName ?: "", fontSize = 12.sp, color = Nox.colors.muted, maxLines = 1)
     }
 }

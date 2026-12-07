@@ -25,12 +25,12 @@ class MainActivity : ComponentActivity() {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         setContent {
-            val dark by vm.isDark.collectAsStateWithLifecycle()
+            val dark by vm.settings.dark.flow.collectAsStateWithLifecycle()
             NoxTheme(dark) { LauncherApp(vm) }
         }
     }
 
-    /** Tombol gamepad: A = pilih, B = kembali, X = detail, Y = favorit, L1/R1 = ganti platform. */
+    /** Tombol gamepad: A = pilih, B = kembali, X = detail, Y = favorit, L1/R1 = ganti tab, Start = pengaturan, Select = cari. */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         when (event.keyCode) {
             KeyEvent.KEYCODE_BUTTON_A -> return super.dispatchKeyEvent(
@@ -44,7 +44,8 @@ class MainActivity : ComponentActivity() {
                 return true
             }
             KeyEvent.KEYCODE_BUTTON_X, KeyEvent.KEYCODE_BUTTON_Y,
-            KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1 -> {
+            KeyEvent.KEYCODE_BUTTON_L1, KeyEvent.KEYCODE_BUTTON_R1,
+            KeyEvent.KEYCODE_BUTTON_START, KeyEvent.KEYCODE_BUTTON_SELECT -> {
                 if (event.action == KeyEvent.ACTION_UP) vm.onGamepadButton(event.keyCode)
                 return true
             }

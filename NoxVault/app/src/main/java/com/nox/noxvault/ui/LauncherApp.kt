@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,10 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -48,98 +47,64 @@ import kotlinx.coroutines.delay
 fun LauncherApp(vm: LauncherViewModel) {
     val screen by vm.screen.collectAsStateWithLifecycle()
     val message by vm.message.collectAsStateWithLifecycle()
-    val c = Nox.colors
+    val games by vm.games.collectAsStateWithLifecycle()
+    val focusedId by vm.focusedGameId.collectAsStateWithLifecycle()
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onPause() }
     BackHandler(enabled = screen != Screen.Home) { vm.back() }
 
-    Box(
-        Modifier
-            .fillMaxSize()
-            .background(c.bg)
-            .windowInsetsPadding(WindowInsets.displayCutout),
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            Header(vm)
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (val s = screen) {
-                    Screen.Home -> HomeScreen(vm)
-                    is Screen.Detail -> DetailScreen(vm, s.gameId)
-                    is Screen.Setup -> SetupScreen(vm, s.platformId)
-                }
+    val bgGame = when (val s = screen) {
+        Screen.Home -> games?.firstOrNull { it.id == focusedId }
+        is Screen.Detail -> games?.firstOrNull { it.id == s.gameId }
+        else -> null
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        ScreenBackground(vm, bgGame, dim = screen !is Screen.Home)
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
+            when (val s = screen) {
+                Screen.Home -> HomeScreen(vm)
+                is Screen.Detail -> DetailScreen(vm, s.gameId)
+                is Screen.Setup -> SetupScreen(vm, s.section)
+                Screen.Search -> SearchScreen(vm)
             }
-            FooterHints(screen)
         }
-        message?.let { MessageBar(vm, it, Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp)) }
+        message?.let { MessageBar(vm, it, Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp)) }
     }
 }
 
+/** Bar atas untuk layar selain beranda: tombol kembali dan judul. */
 @Composable
-private fun Header(vm: LauncherViewModel) {
-    val c = Nox.colors
-    val dark by vm.isDark.collectAsStateWithLifecycle()
-    val platform by vm.platform.collectAsStateWithLifecycle()
+fun ScreenHeader(vm: LauncherViewModel, title: String, trailing: @Composable RowScope.() -> Unit = {}) {
     Row(
-        Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .drawBehind { drawLine(c.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx()) }
-            .padding(horizontal = 12.dp),
+        Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            LogoMark()
-            Text(
-                buildAnnotatedString {
-                    append("Nox")
-                    withStyle(SpanStyle(color = c.ring)) { append("Vault") }
-                },
-                fontFamily = NoxFonts.display,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-            )
-        }
-        NoxIconButton(
-            if (dark) R.drawable.ic_sun else R.drawable.ic_moon,
-            if (dark) "Ganti ke tema terang" else "Ganti ke tema gelap",
-            onClick = vm::toggleTheme,
-        )
-        NoxIconButton(R.drawable.ic_settings, "Pengaturan", onClick = {
-            vm.open(Screen.Setup(vm.setupTargetFor(platform)))
-        })
+        NoxIconButton(R.drawable.ic_back, "Kembali", onClick = { vm.back() })
+        Text(title, fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+        Spacer(Modifier.weight(1f))
+        trailing()
+        ClockBattery()
+        Spacer(Modifier.size(8.dp))
     }
 }
 
+/** Bar bawah berisi petunjuk tombol. */
 @Composable
-private fun FooterHints(screen: Screen) {
+fun HintBar(content: @Composable RowScope.() -> Unit) {
     val c = Nox.colors
-    val hints = when (screen) {
-        Screen.Home -> listOf("A" to "Main", "X" to "Detail", "Y" to "Favorit", "L1 R1" to "Platform")
-        else -> listOf("A" to "Pilih", "B" to "Kembali")
-    }
     Row(
         Modifier
             .fillMaxWidth()
-            .height(28.dp)
-            .drawBehind { drawLine(c.line, Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+            .height(56.dp)
+            .drawBehind { drawLine(c.line, Offset(24.dp.toPx(), 0f), Offset(size.width - 24.dp.toPx(), 0f), 1.dp.toPx()) }
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        hints.forEach { (key, label) ->
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(
-                    Modifier
-                        .height(18.dp)
-                        .widthIn(min = 18.dp)
-                        .border(1.5.dp, c.muted, if (key.length == 1) CircleShape else RoundedCornerShape(9.dp))
-                        .padding(horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) { Text(key, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = c.muted) }
-                Text(label, fontSize = 12.sp, color = c.muted)
-            }
-        }
-    }
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        content = content,
+    )
 }
 
 @Composable

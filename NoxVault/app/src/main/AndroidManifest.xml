@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Mengunduh sampul dan latar game. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <!-- Cukup untuk melihat aplikasi yang punya ikon di laci aplikasi, tanpa QUERY_ALL_PACKAGES. -->
     <queries>
         <intent>
@@ -11,15 +15,31 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:mimeType="*/*" />
         </intent>
+        <package android:name="com.android.vending" />
+        <package android:name="com.armsx2" />
+        <package android:name="com.armsx2.nightly" />
+        <package android:name="com.dsemu.drastic" />
+        <package android:name="com.explusalpha.Snes9xPlus" />
+        <package android:name="com.fastemulator.gba" />
+        <package android:name="com.flycast.emulator" />
+        <package android:name="com.github.stenzek.duckstation" />
+        <package android:name="com.retroarch" />
+        <package android:name="com.retroarch.aarch64" />
+        <package android:name="com.retroarch.ra32" />
+        <package android:name="come.nanodata.armsx2" />
+        <package android:name="io.github.lime3ds.android" />
+        <package android:name="io.recompiled.redream" />
+        <package android:name="it.dbtecno.pizzaboygba" />
+        <package android:name="it.dbtecno.pizzaboygbapro" />
+        <package android:name="me.magnum.melonds" />
+        <package android:name="me.magnum.melondualds" />
+        <package android:name="org.azahar_emu.azahar" />
+        <package android:name="org.dolphinemu.dolphinemu" />
+        <package android:name="org.mupen64plusae.v3.fzurita" />
+        <package android:name="org.mupen64plusae.v3.fzurita.pro" />
         <package android:name="org.ppsspp.ppsspp" />
         <package android:name="org.ppsspp.ppssppgold" />
         <package android:name="xyz.aethersx2.android" />
-        <package android:name="com.retroarch" />
-        <package android:name="com.retroarch.aarch64" />
-        <package android:name="com.explusalpha.Snes9xPlus" />
-        <package android:name="it.dbtecno.pizzaboygba" />
-        <package android:name="it.dbtecno.pizzaboygbapro" />
-        <package android:name="com.android.vending" />
     </queries>
 
     <application

@@ -23,7 +23,27 @@ class RomScanner(private val context: Context) {
         val rootId = DocumentsContract.getTreeDocumentId(treeUri)
         val out = mutableListOf<FoundRom>()
         walk(treeUri, rootId, null, 0, maxDepth, platform, out)
-        return out
+        if (!platform.usesM3u) return out
+        // Game multi-disk: kalau ada playlist .m3u, file disk yang disebut di dalamnya tidak ditampilkan terpisah.
+        val listed = out.filter { RomRules.extensionOf(it.fileName) == "m3u" }.flatMap { m3u ->
+            runCatching {
+                context.contentResolver.openInputStream(Uri.parse(m3u.documentUri))?.use { input ->
+                    RomRules.m3uEntries(String(input.readNBytesCompat(64 * 1024)))
+                }.orEmpty()
+            }.getOrDefault(emptySet())
+        }.toSet()
+        return out.filter { RomRules.extensionOf(it.fileName) == "m3u" || it.fileName !in listed }
+    }
+
+    private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+        val buf = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(8192)
+        while (buf.size() < max) {
+            val n = read(chunk)
+            if (n < 0) break
+            buf.write(chunk, 0, n)
+        }
+        return buf.toByteArray()
     }
 
     private fun walk(
