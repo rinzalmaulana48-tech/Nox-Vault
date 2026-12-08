@@ -193,6 +193,8 @@ private fun DisplaySetup(vm: LauncherViewModel) {
         Chips { GameView.entries.forEach { v -> ViewChip(v, view == v) { vm.setView(v) } } }
         Note("Bisa juga diganti dari tombol di bar atas beranda, atau tombol R3 di gamepad.")
         Spacer(Modifier.height(8.dp))
+        TitleBlock(vm)
+        Spacer(Modifier.height(8.dp))
         ThemeBlock(vm)
         Spacer(Modifier.height(8.dp))
         SectionLabel("Urutan game di tab platform")

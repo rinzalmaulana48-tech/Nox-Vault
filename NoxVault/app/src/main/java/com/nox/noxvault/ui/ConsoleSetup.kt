@@ -234,7 +234,7 @@ private fun ConsolePicker(counts: Map<String, Int>, onPick: (String) -> Unit, on
     NoxDialog("ROM konsol apa?", onDismiss) {
         Text("Setelah memilih, tentukan folder tempat file game-nya disimpan.", fontSize = 14.sp, color = c.muted)
         FlowRow(
-            Modifier.verticalScroll(rememberScrollState()),
+            Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

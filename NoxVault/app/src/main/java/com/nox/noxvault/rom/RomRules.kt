@@ -196,6 +196,16 @@ object RomRules {
         alias("wii", "wii", "nintendowii")
         alias("dc", "dc", "dreamcast", "segadreamcast")
         alias("3ds", "3ds", "n3ds", "nintendo3ds")
+        alias("ps3", "ps3", "playstation3", "sonyplaystation3")
+        alias("nes", "nes", "famicom", "fc", "nintendoentertainmentsystem", "nintendonintendoentertainmentsystem", "nintendofamicom")
+        alias("gb", "gb", "gameboy", "nintendogameboy")
+        alias("gbc", "gbc", "gameboycolor", "nintendogameboycolor")
+        alias("wiiu", "wiiu", "nintendowiiu")
+        alias("switch", "switch", "ns", "nsw", "nintendoswitch")
+        alias("mastersystem", "mastersystem", "sms", "segamastersystem", "segamastersystemmarkiii", "markiii")
+        alias("megadrive", "megadrive", "md", "genesis", "segagenesis", "segamegadrive", "megadrivegenesis", "segamegadrivegenesis")
+        alias("gamegear", "gamegear", "gg", "segagamegear")
+        alias("saturn", "saturn", "segasaturn")
     }
 
     /** Nama folder seperti "psp", "PS2", "GameCube", atau "Nintendo - Game Boy Advance" menjadi ID platform. */

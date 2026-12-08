@@ -96,16 +96,21 @@ object LaunchBoxParser {
 
     private val coverRegions = listOf("North America", "United States", "World", "", "Europe", "United Kingdom")
 
+    private fun regionRank(img: OnlineImage): Int {
+        val region = Regex("""\(([^()]*)\)$""").find(img.caption)?.groupValues?.get(1) ?: ""
+        return coverRegions.indexOf(region).let { if (it < 0) coverRegions.size else it }
+    }
+
     /** Sampul depan terbaik: utamakan Amerika Utara dan World, lalu tanpa region, lalu Eropa. */
     fun bestCover(images: List<OnlineImage>): OnlineImage? {
         val covers = images.filter { it.kind == ImageKind.COVER && !it.caption.startsWith("Fanart") }
             .ifEmpty { images.filter { it.kind == ImageKind.COVER } }
-        return covers.minByOrNull { img ->
-            val region = Regex("""\(([^()]*)\)$""").find(img.caption)?.groupValues?.get(1) ?: ""
-            val rank = coverRegions.indexOf(region).let { if (it < 0) coverRegions.size else it }
-            rank * 10 + if (img.caption.contains("Reconstructed")) 1 else 0
-        }
+        return covers.minByOrNull { img -> regionRank(img) * 10 + if (img.caption.contains("Reconstructed")) 1 else 0 }
     }
+
+    /** Clear Logo terbaik, dengan urutan region yang sama seperti sampul. */
+    fun bestLogo(images: List<OnlineImage>): OnlineImage? =
+        images.filter { it.kind == ImageKind.LOGO }.minByOrNull(::regionRank)
 
     fun parseDetails(html: String): LaunchBoxDetails {
         fun links(kind: String) = Regex("""href="https://gamesdb\.launchbox-app\.com/$kind/games/[^"]+"[^>]*>([^<]+)</a>""")
@@ -167,6 +172,7 @@ class LaunchBox {
             summary = info?.overview,
             video = info?.videoUrl,
             launchboxPath = path,
+            logo = LaunchBoxParser.bestLogo(imgs)?.url,
         )
     }
 
@@ -190,6 +196,16 @@ class LaunchBox {
             "wii" to "Nintendo Wii",
             "dc" to "Sega Dreamcast",
             "3ds" to "Nintendo 3DS",
+            "ps3" to "Sony Playstation 3",
+            "nes" to "Nintendo Entertainment System",
+            "gb" to "Nintendo Game Boy",
+            "gbc" to "Nintendo Game Boy Color",
+            "wiiu" to "Nintendo Wii U",
+            "switch" to "Nintendo Switch",
+            "mastersystem" to "Sega Master System",
+            "megadrive" to "Sega Genesis",
+            "gamegear" to "Sega Game Gear",
+            "saturn" to "Sega Saturn",
         )
     }
 }

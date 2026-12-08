@@ -15,6 +15,7 @@ import java.io.File
 /**
  * Mencari sampul, latar, info, dan tautan trailer untuk game yang belum pernah dicari.
  * Urutan sumber: Libretro, GameTDB (GameCube, Wii, DS, 3DS), LaunchBox, SteamGridDB (kunci), IGDB (kunci).
+ * Logo judul diambil dari LaunchBox (Clear Logo) atau SteamGridDB.
  * Tiap sumber hanya mengisi bagian yang masih kosong.
  */
 class ArtRepository(private val context: Context, private val db: AppDatabase, private val settings: AppSettings) {
@@ -36,7 +37,7 @@ class ArtRepository(private val context: Context, private val db: AppDatabase, p
                     db.gameDao().saveArt(
                         game.id, art?.cover, art?.background, art?.releaseDate, art?.genre,
                         art?.developer, art?.publisher, art?.summary, art?.video,
-                        art?.launchboxPath, art?.gametdbId, now, VERSION,
+                        art?.launchboxPath, art?.gametdbId, art?.logo, now, VERSION,
                     )
                 }
             }
@@ -57,7 +58,7 @@ class ArtRepository(private val context: Context, private val db: AppDatabase, p
     private fun existing(game: GameEntity) = FoundArt(
         cover = game.coverUrl, background = game.artUrl, releaseDate = game.releaseDate, genre = game.genre,
         developer = game.developer, publisher = game.publisher, summary = game.summary, video = game.videoUrl,
-        launchboxPath = game.launchboxPath, gametdbId = game.gametdbId,
+        launchboxPath = game.launchboxPath, gametdbId = game.gametdbId, logo = game.logoUrl,
     )
 
     private fun fetch(game: GameEntity): FoundArt? {
@@ -70,12 +71,15 @@ class ArtRepository(private val context: Context, private val db: AppDatabase, p
             val id = art.gametdbId ?: headerId(game)
             art = art.mergeMissing(runCatching { gametdb.find(game.platformId, game.title, id) }.getOrNull())
         }
-        if (settings.launchboxOn.value && (art.incomplete || art.video == null)) {
+        if (settings.launchboxOn.value && (art.incomplete || art.video == null || art.logo == null)) {
             art = art.mergeMissing(runCatching { launchbox.find(game.title, game.platformId, art.launchboxPath) }.getOrNull())
         }
         val sgdbKey = settings.steamGridKey.value.trim()
-        if (sgdbKey.isNotEmpty() && (art.cover == null || art.background == null)) {
-            art = art.mergeMissing(runCatching { SteamGridDb(sgdbKey).find(game.title) }.getOrNull())
+        if (sgdbKey.isNotEmpty() && (art.cover == null || art.background == null || art.logo == null)) {
+            val sgdb = SteamGridDb(sgdbKey)
+            art = art.mergeMissing(
+                runCatching { sgdb.find(game.title, art.cover == null, art.background == null, art.logo == null) }.getOrNull(),
+            )
         }
         if (settings.igdbClientId.value.isNotBlank() && settings.igdbSecret.value.isNotBlank() && art.incomplete) {
             art = art.mergeMissing(runCatching { igdb.find(game.title, game.platformId) }.getOrNull())
@@ -137,7 +141,7 @@ class ArtRepository(private val context: Context, private val db: AppDatabase, p
 
     companion object {
         /** Naikkan kalau ada sumber baru, supaya game lama ikut dicari ulang (hanya bagian yang kosong). */
-        const val VERSION = 2
+        const val VERSION = 3
     }
 }
 

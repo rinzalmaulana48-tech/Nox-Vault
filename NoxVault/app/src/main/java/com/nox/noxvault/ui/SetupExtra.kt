@@ -144,6 +144,26 @@ internal fun LabeledSlider(label: String, value: Float, valueText: String, onCha
     }
 }
 
+/** Judul game: teks biasa atau logo game. */
+@Composable
+internal fun TitleBlock(vm: LauncherViewModel) {
+    val s = vm.settings
+    val logo by s.titleLogo.flow.collectAsStateWithLifecycle()
+    SectionLabel("Judul game")
+    Chips {
+        ChoiceChip("Logo game", logo) { s.titleLogo.set(true) }
+        ChoiceChip("Teks", !logo) { s.titleLogo.set(false) }
+    }
+    Note(
+        if (logo) {
+            "Judul di Galeri dan Detail memakai logo dari LaunchBox atau SteamGridDB. Game tanpa logo tetap memakai teks. " +
+                "Logo tiap game bisa diganti dari halaman Detail, atau dipilih dari Cari gambar online."
+        } else {
+            "Judul game memakai teks biasa."
+        },
+    )
+}
+
 /** Video pratinjau: nyala/mati, suara, dan folder video. */
 @Composable
 internal fun VideoBlock(vm: LauncherViewModel) {

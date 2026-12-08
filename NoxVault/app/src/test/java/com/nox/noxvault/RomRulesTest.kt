@@ -83,6 +83,10 @@ class RomRulesTest {
         assertEquals("gba", RomRules.platformForFolder("Nintendo - Game Boy Advance"))
         assertEquals("gc", RomRules.platformForFolder("GameCube"))
         assertEquals("3ds", RomRules.platformForFolder("3ds"))
+        assertEquals("switch", RomRules.platformForFolder("Nintendo Switch"))
+        assertEquals("megadrive", RomRules.platformForFolder("Sega - Mega Drive - Genesis"))
+        assertEquals("nes", RomRules.platformForFolder("NES"))
+        assertEquals("gbc", RomRules.platformForFolder("Game Boy Color"))
         assertNull(RomRules.platformForFolder("Download"))
         assertNull(RomRules.platformForFolder("bios"))
     }

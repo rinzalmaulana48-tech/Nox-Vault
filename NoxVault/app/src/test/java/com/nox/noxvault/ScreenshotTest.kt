@@ -5,17 +5,20 @@ import android.graphics.Canvas
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Shader
+import android.view.View
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.longClick
-import android.view.View
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.nox.noxvault.data.db.CollectionEntity
 import com.nox.noxvault.data.db.CollectionGameEntity
@@ -23,13 +26,13 @@ import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.data.db.PlaySessionEntity
 import com.nox.noxvault.data.db.RaGameEntity
 import com.nox.noxvault.data.db.RomFolderEntity
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
 
 /**
  * Merender layar di JVM (Robolectric) lalu menyimpan PNG ke build/screenshots.
@@ -55,16 +58,35 @@ class ScreenshotTest {
         return file.absolutePath
     }
 
+    /** Logo pengganti: teks tebal dengan garis tepi di atas latar transparan, seperti Clear Logo. */
+    private fun fakeLogo(name: String, label: String, fill: Int): String {
+        val w = 600
+        val h = 180
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val stroke = Paint().apply {
+            color = 0xFF1A1010.toInt(); textSize = 130f; isAntiAlias = true; isFakeBoldText = true
+            style = Paint.Style.STROKE; strokeWidth = 14f
+        }
+        val text = Paint().apply { color = fill; textSize = 130f; isAntiAlias = true; isFakeBoldText = true }
+        canvas.drawText(label, 20f, 140f, stroke)
+        canvas.drawText(label, 20f, 140f, text)
+        val file = File(rule.activity.cacheDir, "$name.png")
+        file.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        return file.absolutePath
+    }
+
     private fun seed() = runBlocking {
         val db = (rule.activity.application as NoxVaultApp).container.db
         val day = 86_400_000L
         val now = System.currentTimeMillis()
         val folder = "content://com.android.externalstorage.documents/tree/primary%3AROMs%2Fps2"
         db.folderDao().put(RomFolderEntity(folder, "ps2", "Memori internal / ROMs/ps2"))
+        db.folderDao().put(RomFolderEntity(folder.replace("ps2", "switch"), "switch", "Memori internal / ROMs/switch"))
         fun rom(
             id: Long, p: String, title: String, file: String, played: Long?, fav: Boolean = false,
             cover: String? = null, art: String? = null, release: Long? = null, genre: String? = null,
-            dev: String? = null, pub: String? = null, summary: String? = null, minutes: Long = 0,
+            dev: String? = null, pub: String? = null, summary: String? = null, minutes: Long = 0, logo: String? = null,
         ) = GameEntity(
             id = id, platformId = p, sourceKey = "doc:$file", title = title,
             romUri = "content://com.android.externalstorage.documents/tree/x/document/primary%3A$file",
@@ -72,15 +94,17 @@ class ScreenshotTest {
             folderUri = folder, isFavorite = fav, lastPlayed = played, addedAt = now,
             coverUrl = cover, artUrl = art, releaseDate = release, genre = genre, developer = dev, publisher = pub,
             summary = summary, artCheckedAt = now, playMinutes = minutes, playCount = if (minutes > 0) 3 else 0,
+            logoUrl = logo,
         )
         val okamiCover = fakeArt("okami", 300, 400, 0xFFB23A2E.toInt(), 0xFF2B1B3D.toInt(), "OKAMI")
         val okamiArt = fakeArt("okami-art", 640, 360, 0xFFE0A96D.toInt(), 0xFF7A2E2E.toInt(), "")
         val sotcCover = fakeArt("sotc", 300, 400, 0xFF5B6B73.toInt(), 0xFF1E262B.toInt(), "SOTC")
+        val okamiLogo = fakeLogo("okami-logo", "OKAMI", 0xFFF4EDE0.toInt())
         val pataponCover = fakeArt("patapon", 300, 400, 0xFFF2F2F2.toInt(), 0xFF202020.toInt(), "PATAPON")
         db.gameDao().upsertAll(
             listOf(
                 rom(
-                    1, "ps2", "Okami", "Okami (USA).iso", now - 1 * day, fav = true, cover = okamiCover, art = okamiArt,
+                    1, "ps2", "Okami", "Okami (USA).iso", now - 1 * day, fav = true, cover = okamiCover, art = okamiArt, logo = okamiLogo,
                     release = 1_158_710_400L, genre = "Petualangan", dev = "Clover Studio", pub = "Capcom",
                     summary = "Dewi matahari Amaterasu turun ke bumi dalam wujud serigala putih untuk memulihkan Nippon dari kutukan.",
                 ),
@@ -91,6 +115,7 @@ class ScreenshotTest {
                 rom(6, "snes", "Chrono Trigger", "Chrono Trigger (USA).sfc", now - 30 * day),
                 rom(7, "gba", "Golden Sun", "Golden Sun (USA).gba", null),
                 rom(8, "psx", "Final Fantasy VII", "Final Fantasy VII (USA).m3u", null),
+                rom(9, "switch", "Hollow Knight", "Hollow Knight.nsp", null),
             ),
         )
         val col = db.collectionDao().insert(CollectionEntity(name = "Sedang dimainkan", createdAt = now))
@@ -163,8 +188,15 @@ class ScreenshotTest {
         rule.onAllNodes(hasContentDescription("Sampul Okami") and hasClickAction()).onFirst().performTouchInput { longClick() }
         click("Detail dan gambar")
         shot("04-detail")
-        click("Ganti emulator")
+        rule.onAllNodes(hasText("Pakai teks")).onFirst().performScrollTo()
+        shot("04b-detail-logo")
+        rule.onAllNodes(hasText("Ganti emulator") and hasClickAction()).onFirst().performScrollTo().performClick()
         shot("05-pengaturan-console")
+        click("Tambah ROM")
+        shot("05b-pilih-konsol")
+        click("Batal")
+        click("Nintendo Switch")
+        shot("05c-emulator-switch")
         click("Tampilan")
         shot("06-pengaturan-tampilan")
         rule.onNode(hasText("Gerak pelan")).performScrollTo()
@@ -184,6 +216,8 @@ class ScreenshotTest {
         click("Tampilan")
         click("Grid")
         clickDesc("Kembali")
+        // Tab baris atas bisa digeser; TERBARU sudah keluar layar karena ada tab Switch.
+        rule.onAllNodes(hasScrollAction() and hasAnyDescendant(hasText("PS2"))).onFirst().performScrollToNode(hasText("TERBARU"))
         click("TERBARU")
         shot("10-grid")
         clickDesc("Tampilan: Grid. Ganti tampilan")

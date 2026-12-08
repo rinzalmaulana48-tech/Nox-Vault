@@ -47,18 +47,18 @@ interface GameDao {
         developer = COALESCE(developer, :developer), publisher = COALESCE(publisher, :publisher),
         summary = COALESCE(summary, :summary), videoUrl = COALESCE(videoUrl, :video),
         launchboxPath = COALESCE(launchboxPath, :launchbox), gametdbId = COALESCE(gametdbId, :gametdb),
-        artCheckedAt = :time, artVersion = :version WHERE id = :id""",
+        logoUrl = COALESCE(logoUrl, :logo), artCheckedAt = :time, artVersion = :version WHERE id = :id""",
     )
     suspend fun saveArt(
         id: Long, cover: String?, art: String?, release: Long?, genre: String?,
         developer: String?, publisher: String?, summary: String?, video: String?,
-        launchbox: String?, gametdb: String?, time: Long, version: Int,
+        launchbox: String?, gametdb: String?, logo: String?, time: Long, version: Int,
     )
 
-    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL, videoUrl = NULL")
+    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL, videoUrl = NULL, logoUrl = NULL")
     suspend fun resetArtAll()
 
-    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL, videoUrl = NULL WHERE id = :id")
+    @Query("UPDATE games SET artCheckedAt = NULL, coverUrl = NULL, artUrl = NULL, videoUrl = NULL, logoUrl = NULL WHERE id = :id")
     suspend fun resetArt(id: Long)
 
     @Query("UPDATE games SET customVideo = :uri WHERE id = :id")
@@ -69,11 +69,12 @@ interface GameDao {
         """UPDATE games SET isFavorite = (isFavorite OR :favorite), lastPlayed = MAX(COALESCE(lastPlayed, 0), COALESCE(:lastPlayed, 0)),
         playMinutes = MAX(playMinutes, :minutes), playCount = MAX(playCount, :count),
         customCover = COALESCE(:cover, customCover), customBackground = COALESCE(:background, customBackground),
-        customVideo = COALESCE(:video, customVideo) WHERE id = :id""",
+        customVideo = COALESCE(:video, customVideo), customLogo = COALESCE(:logo, customLogo),
+        hideLogo = (hideLogo OR :hideLogo) WHERE id = :id""",
     )
     suspend fun restoreUserData(
         id: Long, favorite: Boolean, lastPlayed: Long?, minutes: Long, count: Int,
-        cover: String?, background: String?, video: String?,
+        cover: String?, background: String?, video: String?, logo: String?, hideLogo: Boolean,
     )
 
     @Query("UPDATE games SET customCover = :uri WHERE id = :id")
@@ -81,6 +82,12 @@ interface GameDao {
 
     @Query("UPDATE games SET customBackground = :uri WHERE id = :id")
     suspend fun setCustomBackground(id: Long, uri: String?)
+
+    @Query("UPDATE games SET customLogo = :uri WHERE id = :id")
+    suspend fun setCustomLogo(id: Long, uri: String?)
+
+    @Query("UPDATE games SET hideLogo = :hide WHERE id = :id")
+    suspend fun setHideLogo(id: Long, hide: Boolean)
 
     @Query("SELECT COUNT(*) FROM games WHERE artCheckedAt IS NULL OR artVersion < :version")
     fun observePendingArt(version: Int): Flow<Int>

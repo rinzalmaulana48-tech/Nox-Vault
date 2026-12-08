@@ -57,9 +57,16 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             g.lastPlayed?.let { o.put("lastPlayed", it) }
             image(g.customCover, "${g.id}-cover")?.let { o.put("cover", it) }
             image(g.customBackground, "${g.id}-background")?.let { o.put("background", it) }
+            image(g.customLogo, "${g.id}-logo")?.let { o.put("logo", it) }
+            if (g.hideLogo) o.put("hideLogo", true)
             g.customVideo?.takeIf { it.startsWith("http") }?.let { o.put("video", it) }
             // Simpan hanya game yang punya data pengguna.
-            if (g.isFavorite || g.playMinutes > 0 || g.playCount > 0 || o.has("cover") || o.has("background")) gameArr.put(o)
+            if (g.isFavorite || g.playMinutes > 0 || g.playCount > 0 ||
+                o.has("cover") || o.has("background") ||
+                o.has("logo") || g.hideLogo
+            ) {
+                gameArr.put(o)
+            }
         }
         val members = db.collectionDao().getMembers().groupBy { it.collectionId }
         val colArr = JSONArray()
@@ -129,7 +136,11 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             if (v.startsWith("zip:")) saved[v]?.let { o.put(field, it) } ?: o.remove(field)
         }
         val games = root.optJSONArray("games") ?: JSONArray()
-        for (i in 0 until games.length()) games.getJSONObject(i).also { resolve(it, "cover"); resolve(it, "background") }
+        for (i in 0 until games.length()) games.getJSONObject(i).also {
+            resolve(it, "cover")
+            resolve(it, "background")
+            resolve(it, "logo")
+        }
 
         root.optJSONObject("settings")?.let { s -> settings.importValues(s.keys().asSequence().associateWith { s.get(it) }) }
         root.optString("backgroundImage").ifBlank { null }?.let { v ->
@@ -170,6 +181,7 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
                     o.optLong("playMinutes"), o.optInt("playCount"),
                     o.optString("cover").ifBlank { null }, o.optString("background").ifBlank { null },
                     o.optString("video").ifBlank { null },
+                    o.optString("logo").ifBlank { null }, o.optBoolean("hideLogo"),
                 )
             }
             // Koleksi dicocokkan dari nama. Anggota yang belum ada menunggu.

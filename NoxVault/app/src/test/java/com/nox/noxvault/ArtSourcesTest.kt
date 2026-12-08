@@ -75,6 +75,12 @@ class ArtSourcesTest {
         assertEquals("https://images.launchbox-app.com/na.jpg", best?.url)
     }
 
+    @Test fun bestLogoIsClearLogo() {
+        val best = LaunchBoxParser.bestLogo(LaunchBoxParser.parseImages(images))
+        assertEquals("https://images.launchbox-app.com/lg.jpg", best?.url)
+        assertEquals(null, LaunchBoxParser.bestLogo(emptyList()))
+    }
+
     @Test fun launchBoxDetails() {
         val html = """
             <meta name="description" content="Play as Amaterasu &amp; restore the land." />

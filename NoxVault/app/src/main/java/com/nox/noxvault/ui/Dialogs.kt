@@ -257,8 +257,12 @@ private fun OnlineImagesDialog(vm: LauncherViewModel, game: GameEntity, state: O
                             modifier = Modifier.weight(1f),
                         )
                         state.page?.let { NoxButton("Buka LaunchBox", onClick = { vm.openUrl(it, context) }) }
-                        NoxButton("Jadikan latar", onClick = { p?.let { vm.useOnlineImage(game, it, background = true) } }, enabled = p != null)
-                        NoxButton("Jadikan sampul", onClick = { p?.let { vm.useOnlineImage(game, it, background = false) } }, primary = true, enabled = p != null)
+                        if (p?.kind == ImageKind.LOGO) {
+                            NoxButton("Jadikan logo", onClick = { vm.useOnlineLogo(game, p) }, primary = true)
+                        } else {
+                            NoxButton("Jadikan latar", onClick = { p?.let { vm.useOnlineImage(game, it, background = true) } }, enabled = p != null)
+                            NoxButton("Jadikan sampul", onClick = { p?.let { vm.useOnlineImage(game, it, background = false) } }, primary = true, enabled = p != null)
+                        }
                     }
                 }
             }

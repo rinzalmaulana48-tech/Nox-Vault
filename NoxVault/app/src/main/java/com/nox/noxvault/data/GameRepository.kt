@@ -236,6 +236,14 @@ class GameRepository(
         if (background) games.setCustomBackground(id, value) else games.setCustomCover(id, value)
     }
 
+    suspend fun setCustomLogo(id: Long, value: String?) = withContext(Dispatchers.IO) {
+        persist(value)
+        games.setCustomLogo(id, value)
+        if (value != null) games.setHideLogo(id, false)
+    }
+
+    suspend fun setHideLogo(id: Long, hide: Boolean) = withContext(Dispatchers.IO) { games.setHideLogo(id, hide) }
+
     suspend fun setCustomVideo(id: Long, value: String?) = withContext(Dispatchers.IO) {
         persist(value)
         games.setCustomVideo(id, value)

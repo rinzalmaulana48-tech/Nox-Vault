@@ -63,6 +63,10 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
     val backgroundPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null && game != null) vm.setCustomImage(game, uri, background = true)
     }
+    val logoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null && game != null) vm.setLogo(game, uri.toString())
+    }
+    val titleLogo by vm.settings.titleLogo.flow.collectAsStateWithLifecycle()
     fun pick(launch: () -> Unit) = try {
         launch()
     } catch (_: ActivityNotFoundException) {
@@ -96,10 +100,7 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
         Spacer(Modifier.width(24.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             Text(platform?.name ?: game.platformId, fontSize = 13.sp, color = c.muted)
-            Text(
-                game.title, fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold,
-                fontSize = 30.sp, lineHeight = 32.sp, maxLines = 2, overflow = TextOverflow.Ellipsis,
-            )
+            GameTitle(vm, game, fontSize = 30.sp, lineHeight = 32.sp, logoHeight = 72.dp, maxLines = 2)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoxButton("Main", onClick = { vm.play(game, context) }, primary = true, icon = R.drawable.ic_play, modifier = Modifier.focusRequester(playFocus))
@@ -167,6 +168,34 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
                 }
                 NoxButton("Cari gambar online", onClick = { vm.openOnlineImages(game) }, icon = R.drawable.ic_search)
                 NoxButton("Cari ulang gambar", onClick = { vm.refetchArt(game) }, icon = R.drawable.ic_refresh)
+            }
+
+            Spacer(Modifier.height(18.dp))
+            SectionLabel("Logo judul")
+            Text(
+                when {
+                    !titleLogo -> "Judul memakai teks untuk semua game. Logo bisa dinyalakan di Pengaturan, Tampilan."
+                    game.hideLogo -> "Game ini memakai judul teks."
+                    game.customLogo != null -> "Logo dipilih sendiri."
+                    game.logoUrl != null -> "Logo ditemukan otomatis."
+                    game.artCheckedAt != null -> "Logo tidak ditemukan. Pilih gambar PNG transparan sendiri, atau cari online."
+                    else -> "Logo sedang dicari."
+                },
+                fontSize = 13.sp, color = c.muted,
+            )
+            Spacer(Modifier.height(8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                NoxButton("Ganti logo", onClick = { pick { logoPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
+                if (game.customLogo != null) {
+                    NoxButton("Pakai logo otomatis", onClick = { vm.setLogo(game, null) })
+                }
+                if (game.customLogo != null || game.logoUrl != null) {
+                    if (game.hideLogo) {
+                        NoxButton("Pakai logo", onClick = { vm.setTextTitle(game, false) })
+                    } else {
+                        NoxButton("Pakai teks", onClick = { vm.setTextTitle(game, true) })
+                    }
+                }
             }
 
             Spacer(Modifier.height(18.dp))

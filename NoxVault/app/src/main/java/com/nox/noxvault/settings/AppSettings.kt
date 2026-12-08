@@ -78,6 +78,8 @@ class AppSettings(context: Context) {
     val backgroundMotion = bool("bg_motion", false)
 
     val videoPreview = bool("video_preview", true)
+    /** Judul game ditampilkan sebagai logo kalau logonya ada. */
+    val titleLogo = bool("title_logo", true)
     val videoSound = bool("video_sound", false)
     /** Folder berisi video pratinjau, dicocokkan dengan nama file ROM. */
     val videoFolder = string("video_folder", "")
@@ -114,7 +116,7 @@ class AppSettings(context: Context) {
      */
     private val backupKeys = setOf(
         "tab", "sort", "view", "theme", "accent", "bg_mode", "bg_preset", "bg_effect", "bg_tone", "bg_dim", "bg_motion",
-        "video_preview", "video_sound", "sfx_on", "sfx_volume", "music_mode", "music_volume",
+        "video_preview", "video_sound", "title_logo", "sfx_on", "sfx_volume", "music_mode", "music_volume",
         "art_libretro", "art_gametdb", "art_launchbox", "ra_user",
     )
 

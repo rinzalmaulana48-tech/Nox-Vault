@@ -92,4 +92,42 @@ class LaunchPlannerTest {
         }
         assertTrue("armsx2" in com.nox.noxvault.model.Platforms.byId("ps2")!!.emulatorIds)
     }
+
+    @Test fun edenUsesNfcActionWithData() {
+        val plan = LaunchPlanner.plan(Emulators.byId("eden")!!, "dev.eden.eden_emulator", rom) as LaunchPlan.Ready
+        assertEquals("android.nfc.action.TECH_DISCOVERED", plan.spec.action)
+        assertEquals(listOf("org.yuzu.yuzu_emu.activities.EmulationActivity"), plan.spec.classNames)
+        assertEquals(rom.documentUri, plan.spec.dataUri)
+    }
+
+    @Test fun kenjinxPutsUriInBootPath() {
+        val plan = LaunchPlanner.plan(Emulators.byId("kenjinx")!!, "org.kenjinx.android", rom) as LaunchPlan.Ready
+        assertEquals("org.kenjinx.android.LAUNCH_GAME", plan.spec.action)
+        assertEquals(listOf("org.kenjinx.android.MainActivity"), plan.spec.classNames)
+        assertEquals(rom.documentUri, plan.spec.stringExtras["bootPath"])
+        assertEquals(null, plan.spec.dataUri)
+    }
+
+    @Test fun dolphinMmjrUsesAutoStartFile() {
+        val plan = LaunchPlanner.plan(Emulators.byId("dolphin_mmjr")!!, "org.mm.jr", rom) as LaunchPlan.Ready
+        assertEquals(LaunchPlanner.ACTION_VIEW, plan.spec.action)
+        assertEquals(rom.documentUri, plan.spec.stringExtras["AutoStartFile"])
+        assertEquals(listOf("org.dolphinemu.dolphinemu.ui.main.MainActivity"), plan.spec.classNames)
+    }
+
+    @Test fun pathEmulatorsGetFilePath() {
+        val plan = LaunchPlanner.plan(Emulators.byId("epsxe")!!, "com.epsxe.ePSXe", rom) as LaunchPlan.Ready
+        assertEquals("/storage/emulated/0/ROMs/a.sfc", plan.spec.stringExtras["com.epsxe.ePSXe.isoName"])
+        assertEquals(listOf("com.epsxe.ePSXe.ePSXe"), plan.spec.classNames)
+        val cloud = rom.copy(authority = "com.google.android.apps.docs.storage")
+        assertTrue(LaunchPlanner.plan(Emulators.byId("noods")!!, "com.hydra.noods", cloud) is LaunchPlan.Failed)
+    }
+
+    @Test fun everyPlatformEmulatorExists() {
+        com.nox.noxvault.model.Platforms.consoles.forEach { p ->
+            p.emulatorIds.forEach { id -> assertTrue("${p.id}: $id", Emulators.byId(id) != null) }
+            assertTrue(p.id, "chooser" in p.emulatorIds)
+        }
+        assertEquals(Emulators.list.size, Emulators.list.map { it.id }.toSet().size)
+    }
 }

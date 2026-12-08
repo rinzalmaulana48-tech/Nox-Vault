@@ -43,18 +43,28 @@ object LaunchPlanner {
         if (installedPackage == null) return LaunchPlan.Failed("${emulator.name} belum terpasang.")
         val classes = emulator.targets.firstOrNull { it.packageName == installedPackage }?.activities.orEmpty()
         return when (style) {
-            is LaunchStyle.Direct -> LaunchPlan.Ready(
-                LaunchSpec(
-                    action = style.action,
-                    packageName = installedPackage,
-                    classNames = classes,
-                    dataUri = if (style.sendData) rom.documentUri else null,
-                    stringExtras = style.uriExtra?.let { mapOf(it to rom.documentUri) }.orEmpty(),
-                    boolExtras = style.boolExtras,
-                    categories = style.categories,
-                    grantUri = rom.documentUri,
-                ),
-            )
+            is LaunchStyle.Direct -> {
+                val extras = LinkedHashMap<String, String>()
+                style.uriExtra?.let { extras[it] = rom.documentUri }
+                if (style.pathExtra != null) {
+                    extras[style.pathExtra] = RomRules.documentIdToPath(rom.authority, rom.documentId)
+                        ?: return LaunchPlan.Failed(
+                            "${emulator.name} butuh file di memori internal atau kartu SD. Pilih folder dari penyimpanan perangkat.",
+                        )
+                }
+                LaunchPlan.Ready(
+                    LaunchSpec(
+                        action = style.action,
+                        packageName = installedPackage,
+                        classNames = classes,
+                        dataUri = if (style.sendData) rom.documentUri else null,
+                        stringExtras = extras,
+                        boolExtras = style.boolExtras,
+                        categories = style.categories,
+                        grantUri = rom.documentUri,
+                    ),
+                )
+            }
             is LaunchStyle.RetroArch -> {
                 val path = RomRules.documentIdToPath(rom.authority, rom.documentId)
                     ?: return LaunchPlan.Failed(

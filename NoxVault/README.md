@@ -2,7 +2,16 @@
 
 Launcher game Android untuk layar landscape. Satu tempat untuk game Android yang terpasang dan game konsol yang dijalankan lewat emulator.
 
-Versi: 0.4.0
+Versi: 0.5.0
+
+## Yang baru di 0.5
+
+- **Nintendo Switch.** Platform baru dengan emulator Eden, Eden Nightly, Kenji-NX, dan Skyline. File `.nsp`, `.xci`, `.nca`, `.nro`, `.nso`. Kunci dan firmware Switch diatur di dalam emulatornya sendiri.
+- **Pilihan emulator Wii dan GameCube.** Selain Dolphin resmi, sekarang ada Dolphin MMJR, Dolphin MMJR2, dan RetroArch (core Dolphin). Format `.dol`, `.elf`, `.tgc`, dan `.m3u` ikut dikenali.
+- **Platform baru:** NES, Game Boy, Game Boy Color, Master System, Mega Drive / Genesis, Game Gear, Sega Saturn, Wii U (Cemu), dan PS3 (aPS3e, khusus game ISO).
+- **Emulator tambahan untuk konsol lama:** ePSXe, FPse, FPseNG (PS1); NetherSX2 Turnip, Play!, EmuCoreX (PS2); RetroArch PPSSPP (PSP); GBA.emu, Linkboy, SkyEmu (GBA); melonDS Nightly, NooDS, SeedlessDS (NDS); Mupen64Plus AE (N64); AzaharPlus, Citra, Citra Canary, Citra MMJ, Mandarine, Panda3DS (3DS).
+- **Judul pakai logo game.** Judul di Galeri dan halaman Detail bisa tampil sebagai logo game (Clear Logo dari LaunchBox, atau logo SteamGridDB kalau API key diisi). Atur di Pengaturan > Tampilan > Judul game. Per game: **Ganti logo** dari galeri, **Jadikan logo** dari Cari gambar online, **Pakai logo otomatis**, atau **Pakai teks** untuk game yang logonya kurang cocok. Logo pilihan sendiri ikut dicadangkan.
+- Deteksi otomatis folder mengenali nama folder baru, misalnya `switch`, `nes`, `gb`, `gbc`, `megadrive` / `genesis`, `mastersystem`, `gamegear`, `saturn`, `wiiu`, `ps3`.
 
 ## Yang baru di 0.4
 
@@ -59,17 +68,27 @@ TheGamesDB dan ScreenScraper juga gratis, tapi kuncinya harus diminta manual ke 
 
 | Platform | Emulator |
 |---|---|
-| PS1 | DuckStation, RetroArch (PCSX ReARMed) |
-| PS2 | NetherSX2 / AetherSX2, ARMSX2 |
-| PSP | PPSSPP / PPSSPP Gold |
+| PS1 | DuckStation, ePSXe, FPse, FPseNG, RetroArch (PCSX ReARMed) |
+| PS2 | NetherSX2 / AetherSX2, NetherSX2 Turnip, ARMSX2, Play!, EmuCoreX |
+| PSP | PPSSPP / PPSSPP Gold, RetroArch (PPSSPP) |
+| PS3 | aPS3e (game ISO) |
+| NES | NES.emu, iNES, RetroArch (Mesen, FCEUmm) |
 | SNES | RetroArch (Snes9x), Snes9x EX+ |
-| GBA | Pizza Boy GBA, My Boy!, RetroArch (mGBA) |
-| NDS | melonDS, DraStic, RetroArch (melonDS DS) |
-| N64 | M64Plus FZ, RetroArch (Mupen64Plus-Next) |
-| GameCube, Wii | Dolphin |
+| Game Boy, Game Boy Color | Pizza Boy GBC, My OldBoy!, GBC.emu, Linkboy, SkyEmu, RetroArch (Gambatte) |
+| GBA | Pizza Boy GBA, My Boy!, GBA.emu, Linkboy, SkyEmu, RetroArch (mGBA) |
+| NDS | melonDS, melonDS Nightly, DraStic, NooDS, SeedlessDS, RetroArch (melonDS DS) |
+| N64 | M64Plus FZ, Mupen64Plus AE, RetroArch (Mupen64Plus-Next) |
+| GameCube, Wii | Dolphin, Dolphin MMJR, Dolphin MMJR2, RetroArch (Dolphin) |
+| Wii U | Cemu |
+| 3DS | Azahar (penerus Lime3DS), AzaharPlus, Citra / Citra Canary, Citra MMJ, Mandarine, Panda3DS |
+| Switch | Eden, Eden Nightly, Kenji-NX, Skyline |
+| Master System, Game Gear | MasterGear, MD.emu, Pizza Boy SC, RetroArch (Genesis Plus GX) |
+| Mega Drive / Genesis | MD.emu, Pizza Boy SC, RetroArch (Genesis Plus GX, PicoDrive) |
+| Saturn | Yaba Sanshiro 2, Saturn.emu, RetroArch (Beetle Saturn) |
 | Dreamcast | Redream, Flycast, RetroArch (Flycast) |
-| 3DS | Azahar (penerus Lime3DS) |
 | Semua | Pilih aplikasi tiap kali main |
+
+ePSXe, NooDS, SeedlessDS, Citra MMJ, dan RetroArch butuh path file asli, jadi folder ROM-nya harus dari memori internal atau kartu SD (bukan penyimpanan cloud). Banyak emulator Switch, 3DS, dan versi modifikasi Dolphin tidak ada di Play Store; tombol Pasang tidak tampil untuk emulator seperti itu.
 
 Cara membuka tiap emulator mengikuti aturan peluncuran Android di [ES-DE](https://gitlab.com/es-de/emulationstation-de) (lisensi MIT) dan **belum diuji di perangkat**. Kalau satu emulator gagal, pilih "Pilih aplikasi tiap kali main" sebagai cadangan. PS Vita belum didukung karena Vita3K membuka game lewat ID judul, bukan file.
 

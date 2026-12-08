@@ -75,15 +75,13 @@ fun GalleryView(vm: LauncherViewModel, games: List<GameEntity>, focused: GameEnt
         val short = maxHeight < 300.dp
         val width = maxWidth
         Column(Modifier.fillMaxSize().padding(top = 2.dp)) {
-            Text(
-                focused.title,
+            GameTitle(
+                vm, focused,
                 color = titleColor,
-                fontFamily = NoxFonts.display,
-                fontWeight = FontWeight.Bold,
                 fontSize = if (short) 26.sp else 32.sp,
                 lineHeight = 34.sp,
+                logoHeight = if (short) 40.dp else 52.dp,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 32.dp),
             )
             Spacer(Modifier.height(8.dp))

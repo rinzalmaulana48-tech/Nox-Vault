@@ -64,6 +64,8 @@ class Igdb(private val settings: AppSettings) {
         val PLATFORM_IDS = mapOf(
             "android" to 34, "psx" to 7, "ps2" to 8, "psp" to 38, "snes" to 19, "gba" to 24,
             "nds" to 20, "n64" to 4, "gc" to 21, "wii" to 5, "dc" to 23, "3ds" to 37,
+            "ps3" to 9, "nes" to 18, "gb" to 33, "gbc" to 22, "wiiu" to 41, "switch" to 130,
+            "mastersystem" to 64, "megadrive" to 29, "gamegear" to 35, "saturn" to 32,
         )
     }
 }

@@ -18,11 +18,14 @@ data class FoundArt(
     val video: String? = null,
     val launchboxPath: String? = null,
     val gametdbId: String? = null,
+    /** Logo judul transparan (Clear Logo LaunchBox atau logo SteamGridDB). */
+    val logo: String? = null,
 ) {
     fun mergeMissing(other: FoundArt?): FoundArt = if (other == null) this else FoundArt(
         cover ?: other.cover, background ?: other.background, releaseDate ?: other.releaseDate,
         genre ?: other.genre, developer ?: other.developer, publisher ?: other.publisher, summary ?: other.summary,
         video ?: other.video, launchboxPath ?: other.launchboxPath, gametdbId ?: other.gametdbId,
+        logo ?: other.logo,
     )
 
     /** Masih ada bagian kosong yang bisa diisi sumber berikutnya. */

@@ -55,8 +55,17 @@ data class GameEntity(
     val gametdbId: String? = null,
     /** Versi daftar sumber gambar saat terakhir dicari. Naik kalau ada sumber baru. */
     @ColumnInfo(defaultValue = "0") val artVersion: Int = 0,
+    // Sejak versi 5: logo judul
+    /** Logo judul yang ditemukan otomatis (URL, PNG transparan). */
+    val logoUrl: String? = null,
+    /** Logo pilihan pengguna (URI galeri atau URL online), mengalahkan logoUrl. */
+    val customLogo: String? = null,
+    /** Game ini selalu memakai judul teks walau tampilan logo aktif. */
+    @ColumnInfo(defaultValue = "0") val hideLogo: Boolean = false,
 ) {
     val cover: String? get() = customCover ?: coverUrl
+    /** Logo yang dipakai, null kalau game ini memakai judul teks. */
+    val logo: String? get() = if (hideLogo) null else customLogo ?: logoUrl
 }
 
 @Entity(tableName = "rom_folders", primaryKeys = ["treeUri", "platformId"])

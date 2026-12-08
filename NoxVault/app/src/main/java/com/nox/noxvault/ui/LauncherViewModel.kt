@@ -536,6 +536,22 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** [value] berupa URI galeri, alamat logo online, atau null untuk kembali ke logo otomatis. */
+    fun setLogo(game: GameEntity, value: String?) {
+        viewModelScope.launch {
+            repo.setCustomLogo(game.id, value)
+            notify(if (value == null) "Logo ${game.title} dikembalikan ke logo otomatis." else "Logo ${game.title} diganti.")
+        }
+    }
+
+    /** Game ini memakai judul teks walau tampilan logo aktif. */
+    fun setTextTitle(game: GameEntity, text: Boolean) {
+        viewModelScope.launch {
+            repo.setHideLogo(game.id, text)
+            notify(if (text) "${game.title} memakai judul teks." else "${game.title} memakai logo.")
+        }
+    }
+
     fun refetchArt(game: GameEntity) {
         viewModelScope.launch {
             repo.resetArt(game.id)
@@ -705,6 +721,12 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         _online.value = null
         sfx(Sfx.SELECT)
         setImage(game, image.url, background)
+    }
+
+    fun useOnlineLogo(game: GameEntity, image: com.nox.noxvault.art.OnlineImage) {
+        _online.value = null
+        sfx(Sfx.SELECT)
+        setLogo(game, image.url)
     }
 
     // Koleksi
