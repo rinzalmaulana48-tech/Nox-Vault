@@ -31,6 +31,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
@@ -45,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nox.noxvault.R
+import com.nox.noxvault.i18n.tr
 import com.nox.noxvault.data.AppIconCache
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
@@ -174,7 +176,7 @@ fun AppIconImage(cache: AppIconCache, packageName: String?, size: Dp, contentDes
 
 @Composable
 fun LogoMark(size: Dp = 28.dp) {
-    Image(painterResource(R.drawable.ic_logo), contentDescription = "Logo NoxVault", modifier = Modifier.size(size))
+    Image(painterResource(R.drawable.ic_logo), contentDescription = tr("Logo NoxVault", "NoxVault logo"), modifier = Modifier.size(size))
 }
 
 @Composable
@@ -192,19 +194,21 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-fun lastPlayedText(time: Long?, now: Long = System.currentTimeMillis()): String {
-    if (time == null) return "Belum pernah dimainkan"
+/** "Terakhir dimainkan kemarin". Versi pendek tanpa awalan: "Kemarin". */
+fun lastPlayedText(time: Long?, now: Long = System.currentTimeMillis(), short: Boolean = false): String {
+    if (time == null) return if (short) tr("Belum pernah", "Never") else tr("Belum pernah dimainkan", "Never played")
     val days = TimeUnit.MILLISECONDS.toDays(now - time)
-    return when {
-        days < 1 -> "Terakhir dimainkan hari ini"
-        days < 2 -> "Terakhir dimainkan kemarin"
-        days < 30 -> "Terakhir dimainkan $days hari lalu"
-        else -> "Terakhir dimainkan " + DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(time))
+    val whenText = when {
+        days < 1 -> tr("hari ini", "today")
+        days < 2 -> tr("kemarin", "yesterday")
+        days < 30 -> tr("$days hari lalu", "$days days ago")
+        else -> DateFormat.getDateInstance(DateFormat.MEDIUM, com.nox.noxvault.i18n.Lang.locale).format(Date(time))
     }
+    return if (short) whenText.replaceFirstChar { it.uppercase() } else tr("Terakhir dimainkan $whenText", "Last played $whenText")
 }
 
 fun sizeText(bytes: Long?): String {
-    if (bytes == null || bytes <= 0) return "Tidak diketahui"
+    if (bytes == null || bytes <= 0) return tr("Tidak diketahui", "Unknown")
     val mb = bytes / (1024.0 * 1024.0)
     return if (mb >= 1024) String.format("%.1f GB", mb / 1024) else String.format("%.0f MB", mb.coerceAtLeast(1.0))
 }
@@ -275,10 +279,21 @@ fun GameCover(
             val model = remember(cover, loadSizePx) {
                 if (loadSizePx <= 0) cover else coil.request.ImageRequest.Builder(context).data(cover).size(loadSizePx).build()
             }
+            val whole = !LocalCoverStyle.current.fill && !round && !thumb
+            if (whole) {
+                // Gambar utuh: sisa ruang diisi salinan buram dan gelap dari gambar yang sama.
+                coil.compose.AsyncImage(
+                    model = model,
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().blur(18.dp),
+                )
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)))
+            }
             coil.compose.AsyncImage(
                 model = model,
-                contentDescription = "Sampul ${game.title}",
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                contentDescription = tr("Sampul ${game.title}", "${game.title} cover"),
+                contentScale = if (whole) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -286,7 +301,7 @@ fun GameCover(
             Box(
                 Modifier.align(Alignment.TopEnd).padding(5.dp).size(20.dp).background(c.bg.copy(alpha = 0.75f), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center,
-            ) { NoxIcon(R.drawable.ic_star_filled, "Favorit", tint = c.ring, size = 13.dp) }
+            ) { NoxIcon(R.drawable.ic_star_filled, tr("Favorit", "Favorite"), tint = c.ring, size = 13.dp) }
         }
     }
 }
@@ -371,7 +386,7 @@ fun ChoiceChip(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 fun releaseText(seconds: Long?): String? = seconds?.let {
-    java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale("id", "ID")).format(Date(it * 1000))
+    java.text.SimpleDateFormat(tr("d MMM yyyy", "MMM d, yyyy"), com.nox.noxvault.i18n.Lang.locale).format(Date(it * 1000))
 }
 
 /**
@@ -391,8 +406,8 @@ fun Modifier.gameTile(
         .onFocusChanged { if (it.isFocused) onFocus() }
         .clip(shape)
         .combinedClickable(
-            onClickLabel = "Main $title",
-            onLongClickLabel = "Menu $title",
+            onClickLabel = tr("Main $title", "Play $title"),
+            onLongClickLabel = tr("Menu $title", "$title menu"),
             onLongClick = {
                 haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
                 onLongClick()
@@ -403,10 +418,10 @@ fun Modifier.gameTile(
 
 fun playTimeText(minutes: Long): String? = when {
     minutes <= 0 -> null
-    minutes < 60 -> "$minutes menit"
+    minutes < 60 -> tr("$minutes menit", "$minutes min")
     else -> {
         val h = minutes / 60
         val m = minutes % 60
-        if (m == 0L || h >= 10) "$h jam" else "$h jam $m menit"
+        if (m == 0L || h >= 10) tr("$h jam", "$h h") else tr("$h jam $m menit", "$h h $m min")
     }
 }

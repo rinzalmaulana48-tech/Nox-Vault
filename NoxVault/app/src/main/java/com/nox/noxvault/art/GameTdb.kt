@@ -3,6 +3,7 @@ package com.nox.noxvault.art
 import com.nox.noxvault.rom.RomRules
 import java.io.File
 import java.util.concurrent.TimeUnit
+import com.nox.noxvault.i18n.tr
 
 /**
  * GameTDB (gametdb.com): sampul GameCube, Wii, Nintendo DS, dan 3DS berdasarkan ID game.
@@ -97,13 +98,13 @@ object GameTdbIds {
     /** Alamat gambar untuk satu ID. Urutan: gambar utama dulu. */
     fun imageUrls(platformId: String, id: String, region: String = regionFolder(id)): List<Pair<String, String>> = when (platformId) {
         "gc", "wii" -> listOf(
-            "Sampul" to "$ART/wii/cover/$region/$id.png",
-            "Sampul lengkap" to "$ART/wii/coverfull/$region/$id.png",
-            "Sampul 3D" to "$ART/wii/cover3D/$region/$id.png",
-            "Disk" to "$ART/wii/disc/$region/$id.png",
+            tr("Sampul", "Cover") to "$ART/wii/cover/$region/$id.png",
+            tr("Sampul lengkap", "Full cover") to "$ART/wii/coverfull/$region/$id.png",
+            tr("Sampul 3D", "3D cover") to "$ART/wii/cover3D/$region/$id.png",
+            tr("Disk", "Disc") to "$ART/wii/disc/$region/$id.png",
         )
-        "nds" -> listOf("Sampul" to "$ART/ds/coverHQ/$region/$id.jpg", "Sampul kecil" to "$ART/ds/coverM/$region/$id.jpg")
-        "3ds" -> listOf("Sampul" to "$ART/3ds/coverHQ/$region/$id.jpg", "Sampul kecil" to "$ART/3ds/coverM/$region/$id.jpg")
+        "nds" -> listOf(tr("Sampul", "Cover") to "$ART/ds/coverHQ/$region/$id.jpg", tr("Sampul kecil", "Small cover") to "$ART/ds/coverM/$region/$id.jpg")
+        "3ds" -> listOf(tr("Sampul", "Cover") to "$ART/3ds/coverHQ/$region/$id.jpg", tr("Sampul kecil", "Small cover") to "$ART/3ds/coverM/$region/$id.jpg")
         else -> emptyList()
     }
 

@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import com.nox.noxvault.i18n.Lang
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -27,7 +29,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val theme by vm.settings.theme.flow.collectAsStateWithLifecycle()
             val accent by vm.settings.accent.flow.collectAsStateWithLifecycle()
-            NoxTheme(theme, accent) { LauncherApp(vm) }
+            val hue by vm.settings.accentHue.flow.collectAsStateWithLifecycle()
+            val language by vm.settings.language.flow.collectAsStateWithLifecycle()
+            Lang.apply(language)
+            // Semua teks dibuat ulang saat bahasa diganti.
+            key(Lang.english) {
+                NoxTheme(theme, accent, hue) { LauncherApp(vm) }
+            }
         }
     }
 

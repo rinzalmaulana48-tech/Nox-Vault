@@ -1,5 +1,7 @@
 package com.nox.noxvault.model
 
+import com.nox.noxvault.i18n.tr
+
 /** Satu nama paket emulator beserta activity yang dicoba berurutan. */
 data class Target(val packageName: String, val activities: List<String>)
 
@@ -31,14 +33,18 @@ sealed interface LaunchStyle {
     }
 }
 
-data class Emulator(
+class Emulator(
     val id: String,
-    val name: String,
+    private val nameId: String,
     val targets: List<Target>,
     val style: LaunchStyle,
-    val note: String? = null,
+    private val noteId: String? = null,
     val onPlayStore: Boolean = true,
+    private val nameEn: String? = null,
+    private val noteEn: String? = null,
 ) {
+    val name: String get() = if (nameEn == null) nameId else tr(nameId, nameEn)
+    val note: String? get() = noteId?.let { if (noteEn == null) it else tr(it, noteEn) }
     val packages: List<String> get() = targets.map { it.packageName }
 }
 
@@ -48,7 +54,11 @@ object Emulators {
         .map { Target(it, listOf(RA_ACTIVITY)) }
 
     private fun ra(id: String, label: String, core: String) =
-        Emulator(id, "RetroArch, core $label", retroarch, LaunchStyle.RetroArch(core), note = "Unduh core $label dulu di RetroArch.")
+        Emulator(
+            id, "RetroArch, core $label", retroarch, LaunchStyle.RetroArch(core),
+            noteId = "Unduh core $label dulu di RetroArch.",
+            nameEn = "RetroArch, $label core", noteEn = "Download the $label core in RetroArch first.",
+        )
 
     private fun direct(action: String = LaunchStyle.ACTION_VIEW, sendData: Boolean = true, uriExtra: String? = null) =
         LaunchStyle.Direct(action = action, sendData = sendData, uriExtra = uriExtra)
@@ -63,6 +73,8 @@ object Emulators {
 
     private const val OUTSIDE_STORE = "Tidak ada di Play Store. Pasang dari situs resmi atau GitHub-nya."
     private const val NEEDS_PATH = "Butuh folder dari memori internal atau kartu SD."
+    private const val OUTSIDE_STORE_EN = "Not on the Play Store. Install it from the official site or its GitHub."
+    private const val NEEDS_PATH_EN = "Needs a folder from internal storage or an SD card."
 
     private val dolphinTv = LaunchStyle.Direct(
         action = LaunchStyle.ACTION_MAIN, sendData = false, uriExtra = "AutoStartFile",
@@ -87,7 +99,8 @@ object Emulators {
             "epsxe", "ePSXe",
             listOf(t("com.epsxe.ePSXe", ".ePSXe")),
             pathOnly("com.epsxe.ePSXe.isoName", LaunchStyle.ACTION_MAIN),
-            note = NEEDS_PATH,
+            noteId = NEEDS_PATH,
+            noteEn = NEEDS_PATH_EN,
         ),
         Emulator("fpse", "FPse", listOf(t("com.emulator.fpse", ".Main")), direct()),
         Emulator("fpseng", "FPseNG", listOf(t("com.emulator.fpse64", ".Main")), direct()),
@@ -95,7 +108,8 @@ object Emulators {
             "nethersx2", "NetherSX2 / AetherSX2",
             listOf(t("xyz.aethersx2.android", "xyz.aethersx2.android.EmulationActivity")),
             direct(LaunchStyle.ACTION_MAIN, sendData = false, uriExtra = "bootPath"),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
@@ -105,7 +119,8 @@ object Emulators {
                 t("xyz.aethersx2.cturnip", "xyz.aethersx2.android.EmulationActivity"),
             ),
             direct(LaunchStyle.ACTION_MAIN, sendData = false, uriExtra = "bootPath"),
-            note = "Versi NetherSX2 dengan driver Turnip untuk GPU Adreno. " + OUTSIDE_STORE,
+            noteId = "Versi NetherSX2 dengan driver Turnip untuk GPU Adreno. " + OUTSIDE_STORE,
+            noteEn = "NetherSX2 build with the Turnip driver for Adreno GPUs. " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
@@ -116,7 +131,8 @@ object Emulators {
                 t("com.armsx2.nightly", "com.armsx2.MainActivity"),
             ),
             direct(),
-            note = "Tidak ada di Play Store. Pasang dari rilis GitHub ARMSX2.",
+            noteId = "Tidak ada di Play Store. Pasang dari rilis GitHub ARMSX2.",
+            noteEn = "Not on the Play Store. Install it from the ARMSX2 GitHub releases.",
             onPlayStore = false,
         ),
         Emulator("play_ps2", "Play!", listOf(t("com.virtualapplications.play", ".MainActivity")), direct()),
@@ -124,7 +140,8 @@ object Emulators {
             "emucorex", "EmuCoreX",
             listOf(t("com.sbro.emucorex", ".MainActivity")),
             direct(),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
@@ -140,7 +157,8 @@ object Emulators {
             "aps3e", "aPS3e",
             listOf(t("aenu.aps3e.premium", "aenu.aps3e.EmulatorActivity"), t("aenu.aps3e", "aenu.aps3e.EmulatorActivity")),
             direct("aenu.intent.action.APS3E", sendData = false, uriExtra = "iso_uri"),
-            note = "Hanya untuk game PS3 berbentuk ISO. " + OUTSIDE_STORE,
+            noteId = "Hanya untuk game PS3 berbentuk ISO. " + OUTSIDE_STORE,
+            noteEn = "Only for PS3 games in ISO form. " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         // Nintendo: NES, Game Boy, SNES, GBA
@@ -163,7 +181,8 @@ object Emulators {
             "skyemu", "SkyEmu",
             listOf(t("com.sky.SkyEmu", ".EnhancedNativeActivity")),
             direct(),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         ra("retroarch_gb", "Gambatte", "gambatte"),
@@ -193,7 +212,8 @@ object Emulators {
             "melonds_nightly", "melonDS Nightly",
             listOf(t("me.magnum.melonds.nightly", "me.magnum.melonds.ui.emulator.EmulatorActivity")),
             direct("me.magnum.melonds.nightly.LAUNCH_ROM", sendData = false, uriExtra = "uri"),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator("drastic", "DraStic", listOf(t("com.dsemu.drastic", "com.dsemu.drastic.DraSticActivity")), direct()),
@@ -201,13 +221,15 @@ object Emulators {
             "noods", "NooDS",
             listOf(t("com.hydra.noods", ".FileBrowser")),
             pathOnly("LaunchPath", LaunchStyle.ACTION_MAIN),
-            note = NEEDS_PATH,
+            noteId = NEEDS_PATH,
+            noteEn = NEEDS_PATH_EN,
         ),
         Emulator(
             "seedlessds", "SeedlessDS",
             listOf(t("com.seedlessds.app", ".LaunchGame")),
             pathOnly("rom_path", LaunchStyle.ACTION_MAIN),
-            note = NEEDS_PATH,
+            noteId = NEEDS_PATH,
+            noteEn = NEEDS_PATH_EN,
         ),
         ra("retroarch_nds", "melonDS DS", "melondsds"),
         Emulator(
@@ -235,14 +257,16 @@ object Emulators {
             "dolphin_mmjr", "Dolphin MMJR",
             listOf(t("org.mm.jr", "org.dolphinemu.dolphinemu.ui.main.MainActivity")),
             direct(sendData = false, uriExtra = "AutoStartFile"),
-            note = "Versi modifikasi Dolphin untuk HP kelas menengah. " + OUTSIDE_STORE,
+            noteId = "Versi modifikasi Dolphin untuk HP kelas menengah. " + OUTSIDE_STORE,
+            noteEn = "Modified Dolphin build for mid-range phones. " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
             "dolphin_mmjr2", "Dolphin MMJR2",
             listOf(t("org.dolphinemu.mmjr", "org.dolphinemu.dolphinemu.ui.main.MainActivity")),
             direct(sendData = false, uriExtra = "AutoStartFile"),
-            note = "Lanjutan MMJR, sudah tidak dikembangkan lagi. " + OUTSIDE_STORE,
+            noteId = "Lanjutan MMJR, sudah tidak dikembangkan lagi. " + OUTSIDE_STORE,
+            noteEn = "Successor to MMJR, no longer developed. " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         ra("retroarch_dolphin", "Dolphin", "dolphin"),
@@ -254,7 +278,8 @@ object Emulators {
                 t("info.cemu.Cemu", "info.cemu.Cemu.emulation.EmulationActivity"),
             ),
             direct(),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
@@ -264,7 +289,8 @@ object Emulators {
                 t("dev.legacy.eden_emulator", "org.yuzu.yuzu_emu.activities.EmulationActivity"),
             ),
             direct("android.nfc.action.TECH_DISCOVERED"),
-            note = "Pasang dari eden-emu.dev. Kunci prod.keys dan firmware diatur di dalam Eden.",
+            noteId = "Pasang dari eden-emu.dev. Kunci prod.keys dan firmware diatur di dalam Eden.",
+            noteEn = "Install it from eden-emu.dev. prod.keys and firmware are set up inside Eden.",
             onPlayStore = false,
         ),
         Emulator(
@@ -274,21 +300,24 @@ object Emulators {
                 t("dev.legacy.eden_emulator.nightly", "org.yuzu.yuzu_emu.activities.EmulationActivity"),
             ),
             direct("android.nfc.action.TECH_DISCOVERED"),
-            note = "Versi uji Eden yang lebih baru tapi bisa kurang stabil. " + OUTSIDE_STORE,
+            noteId = "Versi uji Eden yang lebih baru tapi bisa kurang stabil. " + OUTSIDE_STORE,
+            noteEn = "Newer Eden test build that can be less stable. " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
             "kenjinx", "Kenji-NX",
             listOf(t("org.kenjinx.android", ".MainActivity")),
             direct("org.kenjinx.android.LAUNCH_GAME", sendData = false, uriExtra = "bootPath"),
-            note = "Turunan Ryujinx. " + OUTSIDE_STORE,
+            noteId = "Turunan Ryujinx. " + OUTSIDE_STORE,
+            noteEn = "Ryujinx fork. " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
             "skyline", "Skyline",
             listOf(t("skyline.emu", "emu.skyline.EmulationActivity")),
             direct(),
-            note = "Sudah berhenti dikembangkan, banyak game tidak jalan. " + OUTSIDE_STORE,
+            noteId = "Sudah berhenti dikembangkan, banyak game tidak jalan. " + OUTSIDE_STORE,
+            noteEn = "No longer developed, many games don't run. " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         // Nintendo 3DS
@@ -299,14 +328,16 @@ object Emulators {
                 t("io.github.lime3ds.android", CITRA_ACTIVITY),
             ),
             direct(),
-            note = "Pasang dari situs resmi atau GitHub Azahar.",
+            noteId = "Pasang dari situs resmi atau GitHub Azahar.",
+            noteEn = "Install it from the official Azahar site or GitHub.",
             onPlayStore = false,
         ),
         Emulator(
             "azaharplus", "AzaharPlus",
             listOf(t("io.github.azaharplus.android", CITRA_ACTIVITY)),
             direct(),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
@@ -316,28 +347,32 @@ object Emulators {
                 t("org.citra.citra_emu.canary", CITRA_ACTIVITY),
             ),
             direct(),
-            note = "Sudah berhenti dikembangkan. Azahar adalah penerusnya.",
+            noteId = "Sudah berhenti dikembangkan. Azahar adalah penerusnya.",
+            noteEn = "No longer developed. Azahar is its successor.",
             onPlayStore = false,
         ),
         Emulator(
             "citra_mmj", "Citra MMJ",
             listOf(t("org.citra.emu", ".ui.EmulationActivity")),
             pathOnly("GamePath", LaunchStyle.ACTION_MAIN),
-            note = NEEDS_PATH + " " + OUTSIDE_STORE,
+            noteId = NEEDS_PATH + " " + OUTSIDE_STORE,
+            noteEn = NEEDS_PATH_EN + " " + OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
             "mandarine", "Mandarine",
             listOf(t("io.github.mandarine3ds.mandarine", ".activities.EmulationActivity")),
             direct(),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         Emulator(
             "panda3ds", "Panda3DS",
             listOf(t("com.panda3ds.pandroid", ".app.MainActivity")),
             direct(),
-            note = OUTSIDE_STORE,
+            noteId = OUTSIDE_STORE,
+            noteEn = OUTSIDE_STORE_EN,
             onPlayStore = false,
         ),
         // Sega
@@ -374,7 +409,9 @@ object Emulators {
             "chooser", "Pilih aplikasi tiap kali main",
             emptyList(),
             LaunchStyle.Chooser,
-            note = "Android menampilkan aplikasi yang bisa membuka file ini.",
+            nameEn = "Choose an app every time",
+            noteId = "Android menampilkan aplikasi yang bisa membuka file ini.",
+            noteEn = "Android shows the apps that can open this file.",
         ),
     )
 

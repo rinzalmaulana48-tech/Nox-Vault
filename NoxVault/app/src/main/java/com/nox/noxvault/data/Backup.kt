@@ -19,6 +19,7 @@ import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+import com.nox.noxvault.i18n.tr
 
 data class BackupSummary(val games: Int, val collections: Int, val images: Int)
 
@@ -93,7 +94,7 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             .put("settings", JSONObject(settings.exportValues()))
         image(settings.backgroundUri.value.ifBlank { null }, "background")?.let { root.put("backgroundImage", it) }
 
-        val out = context.contentResolver.openOutputStream(target, "wt") ?: throw IllegalStateException("File cadangan tidak bisa ditulis.")
+        val out = context.contentResolver.openOutputStream(target, "wt") ?: throw IllegalStateException(tr("File cadangan tidak bisa ditulis.", "The backup file can't be written."))
         ZipOutputStream(out.buffered()).use { zip ->
             zip.putNextEntry(ZipEntry("backup.json"))
             zip.write(root.toString(2).toByteArray())
@@ -112,7 +113,7 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
         var json: String? = null
         val stamp = System.currentTimeMillis()
         val saved = HashMap<String, String>() // "zip:images/x" ke file:// di penyimpanan aplikasi
-        val input = context.contentResolver.openInputStream(source) ?: throw IllegalStateException("File tidak bisa dibuka.")
+        val input = context.contentResolver.openInputStream(source) ?: throw IllegalStateException(tr("File tidak bisa dibuka.", "The file can't be opened."))
         ZipInputStream(input.buffered()).use { zip ->
             while (true) {
                 val entry = zip.nextEntry ?: break
@@ -128,7 +129,7 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             }
         }
         val root = runCatching { JSONObject(json ?: "") }.getOrNull()
-        if (root == null || root.optString("app") != "NoxVault") throw IllegalStateException("Ini bukan file cadangan NoxVault.")
+        if (root == null || root.optString("app") != "NoxVault") throw IllegalStateException(tr("Ini bukan file cadangan NoxVault.", "This is not a NoxVault backup file."))
 
         // Ganti referensi gambar di dalam ZIP dengan file yang baru disalin.
         fun resolve(o: JSONObject, field: String) {

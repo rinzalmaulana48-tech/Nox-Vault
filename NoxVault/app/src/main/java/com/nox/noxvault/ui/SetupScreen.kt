@@ -79,19 +79,21 @@ import com.nox.noxvault.model.Platform
 import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
+import com.nox.noxvault.i18n.plural
+import com.nox.noxvault.i18n.tr
 
 private data class NavItem(val id: String, val label: String, @DrawableRes val icon: Int)
 
-private val navItems = listOf(
-    NavItem(SetupSection.DISPLAY, "Tampilan", R.drawable.ic_display),
+private val navItems get() = listOf(
+    NavItem(SetupSection.DISPLAY, tr("Tampilan", "Display"), R.drawable.ic_display),
     NavItem(SetupSection.AUDIO, "Audio", R.drawable.ic_volume),
-    NavItem(SetupSection.ART, "Sampul", R.drawable.ic_image),
+    NavItem(SetupSection.ART, tr("Sampul", "Artwork"), R.drawable.ic_image),
     NavItem(SetupSection.CONSOLE, "Console", R.drawable.ic_gamepad),
     NavItem(SetupSection.ANDROID, "Android", R.drawable.ic_phone),
-    NavItem(SetupSection.COLLECTIONS, "Koleksi", R.drawable.ic_collection),
-    NavItem(SetupSection.ACHIEVEMENTS, "Achievement", R.drawable.ic_trophy),
+    NavItem(SetupSection.COLLECTIONS, tr("Koleksi", "Collections"), R.drawable.ic_collection),
+    NavItem(SetupSection.ACHIEVEMENTS, tr("Achievement", "Achievements"), R.drawable.ic_trophy),
     NavItem(SetupSection.DATA, "Data", R.drawable.ic_save),
-    NavItem(SetupSection.ABOUT, "Tentang", R.drawable.ic_info),
+    NavItem(SetupSection.ABOUT, tr("Tentang", "About"), R.drawable.ic_info),
 )
 
 /** [section] boleh berisi ID konsol: halaman Console terbuka dengan konsol itu terpilih. */
@@ -115,8 +117,8 @@ fun SetupScreen(vm: LauncherViewModel, section: String) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                NoxIconButton(R.drawable.ic_back, "Kembali", onClick = { vm.back() })
-                Text("Pengaturan", fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                NoxIconButton(R.drawable.ic_back, tr("Kembali", "Back"), onClick = { vm.back() })
+                Text(tr("Pengaturan", "Settings"), fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 19.sp)
             }
             Spacer(Modifier.height(6.dp))
             navItems.forEach { item ->
@@ -189,41 +191,45 @@ private fun DisplaySetup(vm: LauncherViewModel) {
         if (uri != null) vm.setBackgroundImage(uri)
     }
     SettingsColumn {
-        SectionLabel("Tampilan game di beranda")
+        LanguageBlock(vm)
+        Spacer(Modifier.height(8.dp))
+        SectionLabel(tr("Tampilan game di beranda", "Home game view"))
         Chips { GameView.entries.forEach { v -> ViewChip(v, view == v) { vm.setView(v) } } }
-        Note("Bisa juga diganti dari tombol di bar atas beranda, atau tombol R3 di gamepad.")
+        Note(tr("Bisa juga diganti dari tombol di bar atas beranda, atau tombol R3 di gamepad.", "You can also change it from the button in the home top bar, or with R3 on a gamepad."))
+        Spacer(Modifier.height(8.dp))
+        CoverBlock(vm)
         Spacer(Modifier.height(8.dp))
         TitleBlock(vm)
         Spacer(Modifier.height(8.dp))
         ThemeBlock(vm)
         Spacer(Modifier.height(8.dp))
-        SectionLabel("Urutan game di tab platform")
+        SectionLabel(tr("Urutan game di tab platform", "Game order in platform tabs"))
         Chips { SortOrder.entries.forEach { o -> ChoiceChip(o.label, sort == o) { s.sort.set(o) } } }
-        Note("Tab Terbaru selalu diurutkan dari yang terakhir dimainkan.")
+        Note(tr("Tab Terbaru selalu diurutkan dari yang terakhir dimainkan.", "The Recent tab is always sorted by last played."))
         Spacer(Modifier.height(8.dp))
-        SectionLabel("Latar belakang")
+        SectionLabel(tr("Latar belakang", "Background"))
         Chips { BackgroundMode.entries.forEach { m -> ChoiceChip(m.label, mode == m) { s.backgroundMode.set(m) } } }
         when (mode) {
             BackgroundMode.GAME -> Note(
-                "Latar memakai artwork game yang sedang dipilih. Latar tiap game bisa diganti sendiri dari halaman Detail. " +
-                    "Game yang belum punya gambar memakai latar di bawah.",
+                tr("Latar memakai artwork game yang sedang dipilih. Latar tiap game bisa diganti sendiri dari halaman Detail. ", "The background uses artwork from the selected game. You can change each game's background from its Details page. ") +
+                    tr("Game yang belum punya gambar memakai latar di bawah.", "Games without artwork use the background below."),
             )
-            BackgroundMode.PRESET -> Note("Satu latar buatan NoxVault untuk semua game. Latar yang kamu pilih per game tetap dipakai.")
+            BackgroundMode.PRESET -> Note(tr("Satu latar buatan NoxVault untuk semua game. Latar yang kamu pilih per game tetap dipakai.", "One NoxVault background for every game. Backgrounds you picked per game are still used."))
             BackgroundMode.CUSTOM -> {
-                Note(if (bgUri.isBlank()) "Belum ada gambar. Sampai dipilih, latar di bawah yang dipakai." else "Gambar sendiri sedang dipakai untuk semua game.")
+                Note(if (bgUri.isBlank()) tr("Belum ada gambar. Sampai dipilih, latar di bawah yang dipakai.", "No image yet. Until you pick one, the background below is used.") else tr("Gambar sendiri sedang dipakai untuk semua game.", "Your own image is used for every game."))
                 Chips {
                     NoxButton(
-                        if (bgUri.isBlank()) "Pilih gambar" else "Ganti gambar",
+                        if (bgUri.isBlank()) tr("Pilih gambar", "Choose image") else tr("Ganti gambar", "Change image"),
                         onClick = {
                             try {
                                 picker.launch(arrayOf("image/*"))
                             } catch (_: ActivityNotFoundException) {
-                                vm.notify("Perangkat ini tidak punya pemilih gambar.", isError = true)
+                                vm.notify(tr("Perangkat ini tidak punya pemilih gambar.", "This device has no image picker."), isError = true)
                             }
                         },
                         primary = bgUri.isBlank(), icon = R.drawable.ic_image,
                     )
-                    if (bgUri.isNotBlank()) NoxButton("Hapus gambar", onClick = { vm.setBackgroundImage(null) })
+                    if (bgUri.isNotBlank()) NoxButton(tr("Hapus gambar", "Remove image"), onClick = { vm.setBackgroundImage(null) })
                 }
             }
         }
@@ -308,27 +314,27 @@ private fun AudioSetup(vm: LauncherViewModel) {
         if (uri != null) vm.setMusicFile(uri)
     }
     SettingsColumn {
-        SectionLabel("Efek suara menu")
+        SectionLabel(tr("Efek suara menu", "Menu sound effects"))
         Chips {
-            ChoiceChip("Nyala", sfxOn) { s.sfxOn.set(true); vm.sfx(Sfx.SELECT) }
-            ChoiceChip("Mati", !sfxOn) { s.sfxOn.set(false) }
-            NoxButton("Coba suara", onClick = { vm.sfx(Sfx.LAUNCH) }, enabled = sfxOn)
+            ChoiceChip(tr("Nyala", "On"), sfxOn) { s.sfxOn.set(true); vm.sfx(Sfx.SELECT) }
+            ChoiceChip(tr("Mati", "Off"), !sfxOn) { s.sfxOn.set(false) }
+            NoxButton(tr("Coba suara", "Test sound"), onClick = { vm.sfx(Sfx.LAUNCH) }, enabled = sfxOn)
         }
         VolumeSlider("Volume", sfxVolume, sfxOn, onChange = { s.sfxVolume.set(it) }, onDone = { vm.sfx(Sfx.MOVE) })
-        Note("Bunyi saat geser game, ganti tab, buka, kembali, dan main.")
+        Note(tr("Bunyi saat geser game, ganti tab, buka, kembali, dan main.", "Plays when you move between games, switch tabs, open, go back, and launch."))
         Spacer(Modifier.height(8.dp))
-        SectionLabel("Musik latar")
+        SectionLabel(tr("Musik latar", "Background music"))
         Chips { MusicMode.entries.forEach { m -> ChoiceChip(m.label, musicMode == m) { s.musicMode.set(m) } } }
         if (musicMode == MusicMode.CUSTOM) {
-            Note(if (musicUri.isBlank()) "Belum ada file. Pilih file MP3, OGG, M4A, atau WAV." else "Diputar berulang: $musicName")
+            Note(if (musicUri.isBlank()) tr("Belum ada file. Pilih file MP3, OGG, M4A, atau WAV.", "No file yet. Choose an MP3, OGG, M4A, or WAV file.") else tr("Diputar berulang: $musicName", "Looping: $musicName"))
             Chips {
                 NoxButton(
-                    if (musicUri.isBlank()) "Pilih file musik" else "Ganti file",
+                    if (musicUri.isBlank()) tr("Pilih file musik", "Choose music file") else tr("Ganti file", "Change file"),
                     onClick = {
                         try {
                             picker.launch(arrayOf("audio/*"))
                         } catch (_: ActivityNotFoundException) {
-                            vm.notify("Perangkat ini tidak punya pemilih file.", isError = true)
+                            vm.notify(tr("Perangkat ini tidak punya pemilih file.", "This device has no file picker."), isError = true)
                         }
                     },
                     primary = musicUri.isBlank(),
@@ -336,9 +342,9 @@ private fun AudioSetup(vm: LauncherViewModel) {
             }
         }
         VolumeSlider("Volume", musicVolume, musicMode != MusicMode.OFF, onChange = { s.musicVolume.set(it) })
-        Note("Musik berhenti saat game dibuka dan lanjut lagi saat kamu kembali ke NoxVault.")
+        Note(tr("Musik berhenti saat game dibuka dan lanjut lagi saat kamu kembali ke NoxVault.", "Music stops when a game opens and resumes when you come back to NoxVault."))
         Spacer(Modifier.height(8.dp))
-        Note("Efek suara: Kenney Interface Sounds (lisensi CC0). Nox Ambient dibuat khusus untuk NoxVault.")
+        Note(tr("Efek suara: Kenney Interface Sounds (lisensi CC0). Nox Ambient dibuat khusus untuk NoxVault.", "Sound effects: Kenney Interface Sounds (CC0 license). Nox Ambient was made for NoxVault."))
     }
 }
 
@@ -359,52 +365,52 @@ private fun ArtSetup(vm: LauncherViewModel) {
             if (status.running) Spinner()
             Text(
                 when {
-                    status.running && status.total > 0 -> "Mencari gambar: ${status.done} dari ${status.total} game."
-                    status.running -> "Mencari gambar..."
-                    status.pending > 0 -> "${status.pending} game belum dicek. Pencarian jalan saat ada internet."
-                    else -> "Semua game sudah dicek."
+                    status.running && status.total > 0 -> tr("Mencari gambar: ${status.done} dari ${status.total} game.", "Finding artwork: ${status.done} of ${plural(status.total, "game")}.")
+                    status.running -> tr("Mencari gambar...", "Finding artwork...")
+                    status.pending > 0 -> tr("${status.pending} game belum dicek. Pencarian jalan saat ada internet.", "${plural(status.pending, "game")} not checked yet. The search runs when you are online.")
+                    else -> tr("Semua game sudah dicek.", "All games have been checked.")
                 },
                 fontSize = 14.sp,
             )
         }
         Chips {
-            NoxButton("Cari sekarang", onClick = { vm.fetchArtNow() }, primary = status.pending > 0, icon = R.drawable.ic_refresh, enabled = !status.running)
-            NoxButton("Cari ulang semua", onClick = { vm.refetchAllArt() }, enabled = !status.running)
+            NoxButton(tr("Cari sekarang", "Search now"), onClick = { vm.fetchArtNow() }, primary = status.pending > 0, icon = R.drawable.ic_refresh, enabled = !status.running)
+            NoxButton(tr("Cari ulang semua", "Search all again"), onClick = { vm.refetchAllArt() }, enabled = !status.running)
         }
-        Note("Sampul dan latar yang kamu pilih sendiri tidak ikut diganti.")
+        Note(tr("Sampul dan latar yang kamu pilih sendiri tidak ikut diganti.", "Covers and backgrounds you picked yourself are not replaced."))
 
         Spacer(Modifier.height(8.dp))
         SectionLabel("1. Libretro Thumbnails")
-        Note("Gratis, tanpa akun. Sampul kotak dan screenshot game konsol dari proyek libretro-thumbnails di GitHub. Paling cocok untuk ROM bernama No-Intro atau Redump.")
+        Note(tr("Gratis, tanpa akun. Sampul kotak dan screenshot game konsol dari proyek libretro-thumbnails di GitHub. Paling cocok untuk ROM bernama No-Intro atau Redump.", "Free, no account. Box art and screenshots of console games from the libretro-thumbnails project on GitHub. Works best with No-Intro or Redump ROM names."))
         Chips {
-            ChoiceChip("Nyala", libretro) { s.libretroOn.set(true) }
-            ChoiceChip("Mati", !libretro) { s.libretroOn.set(false) }
+            ChoiceChip(tr("Nyala", "On"), libretro) { s.libretroOn.set(true) }
+            ChoiceChip(tr("Mati", "Off"), !libretro) { s.libretroOn.set(false) }
         }
 
         Spacer(Modifier.height(8.dp))
         SectionLabel("2. GameTDB")
-        Note("Gratis, tanpa akun. Sampul resmi untuk GameCube, Wii, NDS, dan 3DS, dicocokkan dari ID di header ROM jadi hasilnya tepat walau nama file berantakan.")
+        Note(tr("Gratis, tanpa akun. Sampul resmi untuk GameCube, Wii, NDS, dan 3DS, dicocokkan dari ID di header ROM jadi hasilnya tepat walau nama file berantakan.", "Free, no account. Official covers for GameCube, Wii, NDS, and 3DS, matched by the ID in the ROM header, so results are exact even with messy file names."))
         Chips {
-            ChoiceChip("Nyala", gametdb) { s.gametdbOn.set(true) }
-            ChoiceChip("Mati", !gametdb) { s.gametdbOn.set(false) }
+            ChoiceChip(tr("Nyala", "On"), gametdb) { s.gametdbOn.set(true) }
+            ChoiceChip(tr("Mati", "Off"), !gametdb) { s.gametdbOn.set(false) }
         }
 
         Spacer(Modifier.height(8.dp))
         SectionLabel("3. LaunchBox Games Database")
-        Note("Gratis, tanpa akun. Sampul, fanart, screenshot, logo, tanggal rilis, developer, genre, ringkasan, dan tautan trailer YouTube untuk semua konsol. Di halaman Detail ada tombol Cari gambar online untuk memilih sendiri dari LaunchBox dan GameTDB.")
+        Note(tr("Gratis, tanpa akun. Sampul, fanart, screenshot, logo, tanggal rilis, developer, genre, ringkasan, dan tautan trailer YouTube untuk semua konsol. Di halaman Detail ada tombol Cari gambar online untuk memilih sendiri dari LaunchBox dan GameTDB.", "Free, no account. Covers, fanart, screenshots, logos, release dates, developers, genres, summaries, and YouTube trailer links for every console. The Details page has a Find art online button to pick from LaunchBox and GameTDB yourself."))
         Chips {
-            ChoiceChip("Nyala", launchbox) { s.launchboxOn.set(true) }
-            ChoiceChip("Mati", !launchbox) { s.launchboxOn.set(false) }
+            ChoiceChip(tr("Nyala", "On"), launchbox) { s.launchboxOn.set(true) }
+            ChoiceChip(tr("Mati", "Off"), !launchbox) { s.launchboxOn.set(false) }
         }
 
         Spacer(Modifier.height(8.dp))
         SectionLabel("4. SteamGridDB")
-        Note("Gratis, perlu akun Steam. Masuk ke steamgriddb.com, buka Preferences lalu API, salin API key ke sini. Bisa untuk game Android juga.")
+        Note(tr("Gratis, perlu akun Steam. Masuk ke steamgriddb.com, buka Preferences lalu API, salin API key ke sini. Bisa untuk game Android juga.", "Free, needs a Steam account. Sign in to steamgriddb.com, open Preferences then API, and paste the API key here. Works for Android games too."))
         KeyField("API key SteamGridDB", sgdb, secret = true) { s.steamGridKey.set(it.trim()) }
 
         Spacer(Modifier.height(8.dp))
         SectionLabel("5. IGDB")
-        Note("Gratis lewat akun Twitch. Buat aplikasi di dev.twitch.tv/console (kategori bebas, OAuth redirect http://localhost), lalu salin Client ID dan Client Secret. Memberi tanggal rilis, genre, developer, publisher, dan ringkasan.")
+        Note(tr("Gratis lewat akun Twitch. Buat aplikasi di dev.twitch.tv/console (kategori bebas, OAuth redirect http://localhost), lalu salin Client ID dan Client Secret. Memberi tanggal rilis, genre, developer, publisher, dan ringkasan.", "Free with a Twitch account. Create an app at dev.twitch.tv/console (any category, OAuth redirect http://localhost), then copy the Client ID and Client Secret. Provides release dates, genres, developers, publishers, and summaries."))
         KeyField("Client ID", igdbId, secret = false) {
             s.igdbClientId.set(it.trim()); s.igdbToken.set("")
         }
@@ -413,11 +419,11 @@ private fun ArtSetup(vm: LauncherViewModel) {
         }
 
         Spacer(Modifier.height(8.dp))
-        SectionLabel("6. Gambar sendiri")
-        Note("Buka Detail sebuah game, lalu pilih Ganti sampul atau Ganti latar untuk memakai gambar dari galeri.")
+        SectionLabel(tr("6. Gambar sendiri", "6. Your own images"))
+        Note(tr("Buka Detail sebuah game, lalu pilih Ganti sampul atau Ganti latar untuk memakai gambar dari galeri.", "Open a game's Details, then choose Change cover or Change background to use an image from your gallery."))
         Spacer(Modifier.height(4.dp))
         Text(
-            "Gambar diambil dari tiap sumber hanya untuk ditampilkan di perangkatmu. Hak cipta tetap milik pemiliknya.",
+            tr("Gambar diambil dari tiap sumber hanya untuk ditampilkan di perangkatmu. Hak cipta tetap milik pemiliknya.", "Images are fetched from each source only for display on your device. Copyright stays with its owners."),
             fontSize = 12.sp, color = c.muted,
         )
     }
@@ -436,7 +442,7 @@ private fun KeyField(label: String, value: String, secret: Boolean, onChange: (S
                 .padding(horizontal = 12.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            if (value.isEmpty()) Text("Belum diisi", fontSize = 14.sp, color = c.muted)
+            if (value.isEmpty()) Text(tr("Belum diisi", "Not set"), fontSize = 14.sp, color = c.muted)
             BasicTextField(
                 value = value,
                 onValueChange = onChange,
@@ -448,7 +454,7 @@ private fun KeyField(label: String, value: String, secret: Boolean, onChange: (S
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
         }
-        if (value.isNotEmpty()) Text("Tersimpan", fontSize = 13.sp, color = c.muted)
+        if (value.isNotEmpty()) Text(tr("Tersimpan", "Saved"), fontSize = 13.sp, color = c.muted)
     }
 }
 
@@ -459,12 +465,12 @@ internal fun ScanLine(scan: ScanStatus?) {
         null -> Unit
         ScanStatus.Scanning -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Spinner()
-            Text("Memindai folder...", fontSize = 14.sp, color = c.muted)
+            Text(tr("Memindai folder...", "Scanning folders..."), fontSize = 14.sp, color = c.muted)
         }
         is ScanStatus.Done -> Column {
-            Text("Selesai. Ditemukan ${scan.found} game.", fontSize = 14.sp)
+            Text(tr("Selesai. Ditemukan ${scan.found} game.", "Done. Found ${plural(scan.found, "game")}."), fontSize = 14.sp)
             scan.failedFolders.forEach {
-                Text("Folder \"$it\" tidak bisa dibaca. Hapus lalu tambahkan lagi.", fontSize = 13.sp, color = c.err)
+                Text(tr("Folder \"$it\" tidak bisa dibaca. Hapus lalu tambahkan lagi.", "Folder \"$it\" can't be read. Remove it and add it again."), fontSize = 13.sp, color = c.err)
             }
         }
         is ScanStatus.Error -> Text(scan.message, fontSize = 14.sp, color = c.err)
@@ -482,9 +488,9 @@ internal fun EmulatorRow(
     val c = Nox.colors
     val isChooser = emulator.packages.isEmpty()
     val status = when {
-        isChooser -> "Selalu tersedia"
-        installedPackage != null -> "Terpasang"
-        else -> "Belum terpasang"
+        isChooser -> tr("Selalu tersedia", "Always available")
+        installedPackage != null -> tr("Terpasang", "Installed")
+        else -> tr("Belum terpasang", "Not installed")
     }
     Row(
         Modifier
@@ -507,7 +513,7 @@ internal fun EmulatorRow(
             emulator.note?.let { Text(it, fontSize = 12.sp, color = c.muted) }
         }
         if (!isChooser && installedPackage == null && emulator.onPlayStore) {
-            NoxButton("Pasang", onClick = onInstall, container = if (selected) c.bg else c.surface2)
+            NoxButton(tr("Pasang", "Install"), onClick = onInstall, container = if (selected) c.bg else c.surface2)
         }
     }
 }
@@ -518,16 +524,16 @@ internal fun AndroidAppsSetup(vm: LauncherViewModel) {
     val state by vm.apps.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.loadApps() }
     when (val s = state) {
-        AppsState.Loading -> CenterMessage("Membaca aplikasi", loading = true)
+        AppsState.Loading -> CenterMessage(tr("Membaca aplikasi", "Reading apps"), loading = true)
         is AppsState.Error -> CenterMessage(s.message) {
-            NoxButton("Coba lagi", onClick = { vm.loadApps() }, primary = true)
+            NoxButton(tr("Coba lagi", "Try again"), onClick = { vm.loadApps() }, primary = true)
         }
         is AppsState.Loaded -> if (s.apps.isEmpty()) {
-            CenterMessage("Tidak ada aplikasi", "Tidak ada aplikasi lain yang bisa ditampilkan.")
+            CenterMessage(tr("Tidak ada aplikasi", "No apps"), tr("Tidak ada aplikasi lain yang bisa ditampilkan.", "There are no other apps to show."))
         } else {
             Column(Modifier.fillMaxSize()) {
                 Text(
-                    "Centang aplikasi yang ingin tampil di tab Android. Yang bertanda Game terdeteksi otomatis.",
+                    tr("Centang aplikasi yang ingin tampil di tab Android. Yang bertanda Game terdeteksi otomatis.", "Check the apps you want in the Android tab. Ones marked Game were detected automatically."),
                     fontSize = 14.sp, color = c.muted,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
                 )
@@ -555,7 +561,7 @@ private fun AppRow(vm: LauncherViewModel, app: InstalledApp, checked: Boolean, o
         Modifier
             .fillMaxWidth()
             .heightIn(min = 52.dp)
-            .semantics { stateDescription = if (checked) "Ditampilkan" else "Disembunyikan" }
+            .semantics { stateDescription = if (checked) tr("Ditampilkan", "Shown") else tr("Disembunyikan", "Hidden") }
             .noxClickable(role = Role.Checkbox, onClick = onToggle)
             .background(c.surface)
             .padding(horizontal = 12.dp, vertical = 6.dp),

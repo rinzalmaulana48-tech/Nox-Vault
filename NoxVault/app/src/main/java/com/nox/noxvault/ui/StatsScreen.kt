@@ -37,11 +37,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nox.noxvault.data.db.GameEntity
+import com.nox.noxvault.i18n.Lang
 import com.nox.noxvault.data.db.PlaySessionEntity
 import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
 import java.util.Calendar
+import com.nox.noxvault.i18n.tr
 
 private data class DayTotal(val label: String, val longLabel: String, val minutes: Long)
 
@@ -55,8 +57,12 @@ private data class Stats(
     val platforms: List<Pair<String, Long>>,
 )
 
-private val dayShort = listOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab")
-private val dayLong = listOf("Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
+private val dayShort get() = if (Lang.english) listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat") else listOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab")
+private val dayLong get() = if (Lang.english) {
+    listOf("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")
+} else {
+    listOf("Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
+}
 
 private fun buildStats(games: List<GameEntity>, sessions: List<PlaySessionEntity>, now: Long): Stats {
     val cal = Calendar.getInstance().apply {
@@ -71,8 +77,8 @@ private fun buildStats(games: List<GameEntity>, sessions: List<PlaySessionEntity
         val end = (c.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
         val dow = c.get(Calendar.DAY_OF_WEEK) - 1
         DayTotal(
-            if (back == 0) "Hari ini" else dayShort[dow],
-            if (back == 0) "Hari ini" else if (back == 1) "Kemarin" else dayLong[dow],
+            if (back == 0) tr("Hari ini", "Today") else dayShort[dow],
+            if (back == 0) tr("Hari ini", "Today") else if (back == 1) tr("Kemarin", "Yesterday") else dayLong[dow],
             sessions.filter { it.startedAt in start until end }.sumOf { it.minutes },
         )
     }
@@ -102,7 +108,7 @@ private fun minutesPerGame(games: List<GameEntity>, sessions: List<PlaySessionEn
     return games.associate { it.id to maxOf(it.playMinutes, fromSessions[it.id] ?: 0L) }
 }
 
-private fun duration(minutes: Long): String = playTimeText(minutes) ?: "0 menit"
+private fun duration(minutes: Long): String = playTimeText(minutes) ?: tr("0 menit", "0 min")
 
 @Composable
 fun StatsScreen(vm: LauncherViewModel) {
@@ -110,12 +116,12 @@ fun StatsScreen(vm: LauncherViewModel) {
     val sessions by vm.sessions.collectAsStateWithLifecycle()
     val list = games
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(vm, "Statistik")
+        ScreenHeader(vm, tr("Statistik", "Stats"))
         when {
-            list == null -> CenterMessage("Memuat", loading = true)
+            list == null -> CenterMessage(tr("Memuat", "Loading"), loading = true)
             list.none { it.playMinutes > 0 } && sessions.isEmpty() -> CenterMessage(
-                "Belum ada waktu main",
-                "Waktu main tercatat saat kamu membuka game dari NoxVault lalu kembali lagi. Mainkan satu game, nanti angkanya muncul di sini.",
+                tr("Belum ada waktu main", "No play time yet"),
+                tr("Waktu main tercatat saat kamu membuka game dari NoxVault lalu kembali lagi. Mainkan satu game, nanti angkanya muncul di sini.", "Play time is recorded when you open a game from NoxVault and come back. Play a game and the numbers will show up here."),
             )
             else -> {
                 val stats = remember(list, sessions) { buildStats(list, sessions, System.currentTimeMillis()) }
@@ -133,32 +139,32 @@ private fun StatsBody(stats: Stats) {
     ) {
         Column(Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                StatTile("Total waktu main", duration(stats.totalMinutes), Modifier.weight(1f))
-                StatTile("7 hari terakhir", duration(stats.weekMinutes), Modifier.weight(1f))
+                StatTile(tr("Total waktu main", "Total play time"), duration(stats.totalMinutes), Modifier.weight(1f))
+                StatTile(tr("7 hari terakhir", "Last 7 days"), duration(stats.weekMinutes), Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                StatTile("Sesi 7 hari terakhir", stats.weekSessions.toString(), Modifier.weight(1f))
-                StatTile("Game pernah dimainkan", stats.played.toString(), Modifier.weight(1f))
+                StatTile(tr("Sesi 7 hari terakhir", "Sessions, last 7 days"), stats.weekSessions.toString(), Modifier.weight(1f))
+                StatTile(tr("Game pernah dimainkan", "Games played"), stats.played.toString(), Modifier.weight(1f))
             }
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Waktu main per hari")
+            SectionLabel(tr("Waktu main per hari", "Play time per day"))
             DayChart(stats.days)
             if (stats.weekSessions == 0) {
                 Text(
-                    "Grafik ini mulai terisi dari sesi main sesudah pembaruan 0.4. Waktu main sebelumnya tetap dihitung di total.",
+                    tr("Grafik ini mulai terisi dari sesi main sesudah pembaruan 0.4. Waktu main sebelumnya tetap dihitung di total.", "This chart fills in with sessions played since update 0.4. Earlier play time still counts in the total."),
                     fontSize = 12.sp, color = Nox.colors.muted, modifier = Modifier.padding(top = 6.dp),
                 )
             }
             if (stats.platforms.size > 1) {
                 Spacer(Modifier.height(18.dp))
-                SectionLabel("Per konsol")
+                SectionLabel(tr("Per konsol", "By console"))
                 val max = stats.platforms.first().second
                 stats.platforms.forEach { (name, minutes) -> BarRow(name, minutes, max) }
             }
         }
         Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-            SectionLabel("Paling lama dimainkan")
+            SectionLabel(tr("Paling lama dimainkan", "Most played"))
             val max = stats.topGames.firstOrNull()?.second ?: 1L
             stats.topGames.forEach { (game, minutes) -> BarRow(game.title, minutes, max) }
         }

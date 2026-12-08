@@ -65,6 +65,8 @@ import com.nox.noxvault.art.OnlineImage
 import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
+import com.nox.noxvault.i18n.plural
+import com.nox.noxvault.i18n.tr
 
 /** Kolom isian satu baris dengan gaya NoxVault. */
 @Composable
@@ -73,7 +75,7 @@ internal fun NoxTextField(
     onChange: (String) -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    placeholder: String = "Belum diisi",
+    placeholder: String = tr("Belum diisi", "Not set"),
     secret: Boolean = false,
     onDone: (() -> Unit)? = null,
 ) {
@@ -127,9 +129,9 @@ private fun CollectionDialog(vm: LauncherViewModel, game: GameEntity) {
             adding = false
         }
     }
-    NoxDialog("Koleksi untuk ${game.title}", onDismiss = { vm.closeCollections() }) {
+    NoxDialog(tr("Koleksi untuk ${game.title}", "Collections for ${game.title}"), onDismiss = { vm.closeCollections() }) {
         if (collections.isEmpty()) {
-            Text("Belum ada koleksi. Buat satu, misalnya \"Sedang dimainkan\" atau \"RPG\". Koleksi muncul sebagai tab di beranda.", fontSize = 14.sp, color = c.muted)
+            Text(tr("Belum ada koleksi. Buat satu, misalnya \"Sedang dimainkan\" atau \"RPG\". Koleksi muncul sebagai tab di beranda.", "No collections yet. Make one, like \"Now playing\" or \"RPG\". Collections show up as tabs on the home screen."), fontSize = 14.sp, color = c.muted)
         } else {
             Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState())) {
                 collections.forEach { col ->
@@ -138,7 +140,7 @@ private fun CollectionDialog(vm: LauncherViewModel, game: GameEntity) {
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
-                            .semantics { stateDescription = if (inside) "Ada di koleksi" else "Tidak ada di koleksi" }
+                            .semantics { stateDescription = if (inside) tr("Ada di koleksi", "In collection") else tr("Tidak ada di koleksi", "Not in collection") }
                             .noxClickable(role = Role.Checkbox, onClick = { vm.setInCollection(col.id, game.id, !inside) })
                             .padding(horizontal = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -146,7 +148,7 @@ private fun CollectionDialog(vm: LauncherViewModel, game: GameEntity) {
                     ) {
                         CheckBox(inside)
                         Text(col.name, fontSize = 15.sp, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("${members[col.id]?.size ?: 0} game", fontSize = 13.sp, color = c.muted)
+                        Text(tr("${members[col.id]?.size ?: 0} game", "${plural(members[col.id]?.size ?: 0, "game")}"), fontSize = 13.sp, color = c.muted)
                     }
                 }
             }
@@ -157,15 +159,15 @@ private fun CollectionDialog(vm: LauncherViewModel, game: GameEntity) {
             LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoxTextField(
-                    name, { name = it.take(40) }, "Nama koleksi baru", Modifier.width(300.dp).focusRequester(field),
-                    placeholder = "Nama koleksi baru", onDone = ::create,
+                    name, { name = it.take(40) }, tr("Nama koleksi baru", "New collection name"), Modifier.width(300.dp).focusRequester(field),
+                    placeholder = tr("Nama koleksi baru", "New collection name"), onDone = ::create,
                 )
-                NoxButton("Buat", onClick = ::create, primary = true, enabled = name.isNotBlank())
+                NoxButton(tr("Buat", "Create"), onClick = ::create, primary = true, enabled = name.isNotBlank())
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-            if (!adding) NoxButton("Koleksi baru", onClick = { adding = true }, icon = R.drawable.ic_plus, primary = collections.isEmpty())
-            NoxButton("Selesai", onClick = { vm.closeCollections() }, primary = collections.isNotEmpty())
+            if (!adding) NoxButton(tr("Koleksi baru", "New collection"), onClick = { adding = true }, icon = R.drawable.ic_plus, primary = collections.isEmpty())
+            NoxButton(tr("Selesai", "Done"), onClick = { vm.closeCollections() }, primary = collections.isNotEmpty())
         }
     }
 }
@@ -214,16 +216,16 @@ private fun OnlineImagesDialog(vm: LauncherViewModel, game: GameEntity, state: O
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Gambar online", fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 21.sp)
-                    Text("${game.title}, dari LaunchBox dan GameTDB", fontSize = 13.sp, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(tr("Gambar online", "Online images"), fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+                    Text(tr("${game.title}, dari LaunchBox dan GameTDB", "${game.title}, from LaunchBox and GameTDB"), fontSize = 13.sp, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                NoxIconButton(R.drawable.ic_close, "Tutup", onClick = { vm.closeOnlineImages() })
+                NoxIconButton(R.drawable.ic_close, tr("Tutup", "Close"), onClick = { vm.closeOnlineImages() })
             }
             when (state) {
                 is OnlineImages.Loading -> Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Spinner()
-                        Text("Mencari gambar...", fontSize = 14.sp, color = c.muted)
+                        Text(tr("Mencari gambar...", "Searching for images..."), fontSize = 14.sp, color = c.muted)
                     }
                 }
                 is OnlineImages.Failed -> Column(
@@ -233,7 +235,7 @@ private fun OnlineImagesDialog(vm: LauncherViewModel, game: GameEntity, state: O
                 ) {
                     Text(state.message, fontSize = 14.sp, color = c.muted)
                     Spacer(Modifier.height(10.dp))
-                    NoxButton("Coba lagi", onClick = { vm.openOnlineImages(game) }, primary = true, icon = R.drawable.ic_refresh)
+                    NoxButton(tr("Coba lagi", "Try again"), onClick = { vm.openOnlineImages(game) }, primary = true, icon = R.drawable.ic_refresh)
                 }
                 is OnlineImages.Loaded -> {
                     val groups = ImageKind.entries.mapNotNull { k -> state.images.filter { it.kind == k }.takeIf { it.isNotEmpty() }?.let { k to it } }
@@ -252,16 +254,16 @@ private fun OnlineImagesDialog(vm: LauncherViewModel, game: GameEntity, state: O
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         val p = picked
                         Text(
-                            if (p == null) "Pilih satu gambar." else "${p.caption}, ${p.source}",
+                            if (p == null) tr("Pilih satu gambar.", "Pick an image.") else "${p.caption}, ${p.source}",
                             fontSize = 13.sp, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        state.page?.let { NoxButton("Buka LaunchBox", onClick = { vm.openUrl(it, context) }) }
+                        state.page?.let { NoxButton(tr("Buka LaunchBox", "Open LaunchBox"), onClick = { vm.openUrl(it, context) }) }
                         if (p?.kind == ImageKind.LOGO) {
-                            NoxButton("Jadikan logo", onClick = { vm.useOnlineLogo(game, p) }, primary = true)
+                            NoxButton(tr("Jadikan logo", "Use as logo"), onClick = { vm.useOnlineLogo(game, p) }, primary = true)
                         } else {
-                            NoxButton("Jadikan latar", onClick = { p?.let { vm.useOnlineImage(game, it, background = true) } }, enabled = p != null)
-                            NoxButton("Jadikan sampul", onClick = { p?.let { vm.useOnlineImage(game, it, background = false) } }, primary = true, enabled = p != null)
+                            NoxButton(tr("Jadikan latar", "Use as background"), onClick = { p?.let { vm.useOnlineImage(game, it, background = true) } }, enabled = p != null)
+                            NoxButton(tr("Jadikan sampul", "Use as cover"), onClick = { p?.let { vm.useOnlineImage(game, it, background = false) } }, primary = true, enabled = p != null)
                         }
                     }
                 }
@@ -280,7 +282,7 @@ private fun ImageChoice(image: OnlineImage, selected: Boolean, onClick: () -> Un
                 .fillMaxWidth()
                 .aspectRatio(if (image.kind == ImageKind.COVER) 0.72f else 1.4f)
                 .then(if (selected) Modifier.border(3.dp, c.ring, shape) else Modifier)
-                .semantics { stateDescription = if (selected) "Dipilih" else "" }
+                .semantics { stateDescription = if (selected) tr("Dipilih", "Selected") else "" }
                 .noxClickable(shape = shape, role = Role.RadioButton, onClick = onClick)
                 .background(c.surface2),
         ) {

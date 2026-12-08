@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +40,7 @@ import com.nox.noxvault.R
 import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
+import com.nox.noxvault.i18n.tr
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -70,16 +72,16 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
     fun pick(launch: () -> Unit) = try {
         launch()
     } catch (_: ActivityNotFoundException) {
-        vm.notify("Perangkat ini tidak punya pemilih gambar.", isError = true)
+        vm.notify(tr("Perangkat ini tidak punya pemilih gambar.", "This device has no image picker."), isError = true)
     }
 
     if (list == null) {
-        CenterMessage("Memuat", loading = true)
+        CenterMessage(tr("Memuat", "Loading"), loading = true)
         return
     }
     if (game == null) {
-        CenterMessage("Game tidak ditemukan", "File atau aplikasinya mungkin sudah dihapus.") {
-            NoxButton("Kembali", onClick = { vm.back() }, primary = true)
+        CenterMessage(tr("Game tidak ditemukan", "Game not found"), tr("File atau aplikasinya mungkin sudah dihapus.", "Its file or app may have been removed.")) {
+            NoxButton(tr("Kembali", "Back"), onClick = { vm.back() }, primary = true)
         }
         return
     }
@@ -89,13 +91,17 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
 
     Row(Modifier.fillMaxSize().padding(start = 12.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)) {
         Column {
-            NoxIconButton(R.drawable.ic_back, "Kembali", onClick = { vm.back() })
+            NoxIconButton(R.drawable.ic_back, tr("Kembali", "Back"), onClick = { vm.back() })
             Spacer(Modifier.height(4.dp))
         }
         Spacer(Modifier.width(8.dp))
         GameCover(
             vm, game,
-            modifier = Modifier.fillMaxHeight(0.92f).aspectRatio(0.75f).clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier
+                .widthIn(max = 400.dp)
+                .fillMaxHeight(0.92f)
+                .aspectRatio(Covers.style.ratio, matchHeightConstraintsFirst = true)
+                .clip(RoundedCornerShape(12.dp)),
         )
         Spacer(Modifier.width(24.dp))
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -103,126 +109,126 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
             GameTitle(vm, game, fontSize = 30.sp, lineHeight = 32.sp, logoHeight = 72.dp, maxLines = 2)
             Spacer(Modifier.height(10.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NoxButton("Main", onClick = { vm.play(game, context) }, primary = true, icon = R.drawable.ic_play, modifier = Modifier.focusRequester(playFocus))
+                NoxButton(tr("Main", "Play"), onClick = { vm.play(game, context) }, primary = true, icon = R.drawable.ic_play, modifier = Modifier.focusRequester(playFocus))
                 NoxButton(
-                    if (game.isFavorite) "Hapus favorit" else "Favorit",
+                    if (game.isFavorite) tr("Hapus favorit", "Unfavorite") else tr("Favorit", "Favorite"),
                     onClick = { vm.toggleFavorite(game.id) },
                     icon = if (game.isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star,
                 )
-                NoxButton("Koleksi", onClick = { vm.openCollections(game.id) }, icon = R.drawable.ic_collection)
+                NoxButton(tr("Koleksi", "Collections"), onClick = { vm.openCollections(game.id) }, icon = R.drawable.ic_collection)
                 game.videoUrl?.let { url ->
-                    NoxButton("Tonton trailer", onClick = { vm.openUrl(url, context) }, icon = R.drawable.ic_video)
+                    NoxButton(tr("Tonton trailer", "Watch trailer"), onClick = { vm.openUrl(url, context) }, icon = R.drawable.ic_video)
                 }
                 if (game.packageName != null) {
-                    NoxButton("Info aplikasi", onClick = { vm.openAppInfo(game.packageName, context) }, icon = R.drawable.ic_info)
+                    NoxButton(tr("Info aplikasi", "App info"), onClick = { vm.openAppInfo(game.packageName, context) }, icon = R.drawable.ic_info)
                 } else {
-                    NoxButton("Ganti emulator", onClick = { vm.open(Screen.Setup(game.platformId)) })
+                    NoxButton(tr("Ganti emulator", "Change emulator"), onClick = { vm.open(Screen.Setup(game.platformId)) })
                 }
             }
             Spacer(Modifier.height(14.dp))
-            releaseText(game.releaseDate)?.let { InfoRow("Rilis", it) }
+            releaseText(game.releaseDate)?.let { InfoRow(tr("Rilis", "Released"), it) }
             game.genre?.let { InfoRow("Genre", it) }
             game.developer?.let { InfoRow("Developer", it) }
             game.publisher?.let { InfoRow("Publisher", it) }
             if (game.packageName != null) {
-                InfoRow("Paket", game.packageName)
+                InfoRow(tr("Paket", "Package"), game.packageName)
             } else {
                 InfoRow("File", game.fileName ?: "")
-                InfoRow("Ukuran", sizeText(game.sizeBytes))
-                InfoRow("Folder", folders.firstOrNull { it.treeUri == game.folderUri && it.platformId == game.platformId }?.label ?: "Tidak diketahui")
+                InfoRow(tr("Ukuran", "Size"), sizeText(game.sizeBytes))
+                InfoRow("Folder", folders.firstOrNull { it.treeUri == game.folderUri && it.platformId == game.platformId }?.label ?: tr("Tidak diketahui", "Unknown"))
                 if (platform != null) {
                     val emulator = vm.emulatorFor(platform)
                     val missing = emulator.packages.isNotEmpty() && installed[emulator.id] == null
-                    InfoRow("Emulator", emulator.name + if (missing) " (belum terpasang)" else "")
+                    InfoRow("Emulator", emulator.name + if (missing) tr(" (belum terpasang)", " (not installed)") else "")
                 }
             }
-            InfoRow("Riwayat", lastPlayedText(game.lastPlayed))
-            playTimeText(game.playMinutes)?.let { InfoRow("Waktu main", "$it, dibuka ${game.playCount} kali") }
+            InfoRow(tr("Riwayat", "History"), lastPlayedText(game.lastPlayed))
+            playTimeText(game.playMinutes)?.let { InfoRow(tr("Waktu main", "Play time"), tr("$it, dibuka ${game.playCount} kali", "$it, opened ${game.playCount} times")) }
             val ra = achievements[game.id]
-            ra?.let { InfoRow("Achievement", "${it.earned} dari ${it.total} terbuka") }
+            ra?.let { InfoRow(tr("Achievement", "Achievements"), tr("${it.earned} dari ${it.total} terbuka", "${it.earned} of ${it.total} unlocked")) }
             game.summary?.takeIf { it.isNotBlank() }?.let {
                 Spacer(Modifier.height(10.dp))
                 Text(it, fontSize = 14.sp, lineHeight = 20.sp, color = c.ink, maxLines = 6, overflow = TextOverflow.Ellipsis)
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Gambar")
+            SectionLabel(tr("Gambar", "Images"))
             Text(
                 when {
-                    game.customCover != null -> "Sampul dipilih sendiri."
-                    game.coverUrl != null -> "Sampul ditemukan otomatis."
-                    game.artCheckedAt != null -> "Sampul tidak ditemukan. Kamu bisa pilih gambar sendiri."
-                    else -> "Sampul sedang dicari."
+                    game.customCover != null -> tr("Sampul dipilih sendiri.", "Cover picked by you.")
+                    game.coverUrl != null -> tr("Sampul ditemukan otomatis.", "Cover found automatically.")
+                    game.artCheckedAt != null -> tr("Sampul tidak ditemukan. Kamu bisa pilih gambar sendiri.", "No cover found. You can pick your own image.")
+                    else -> tr("Sampul sedang dicari.", "Searching for a cover.")
                 },
                 fontSize = 13.sp, color = c.muted,
             )
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NoxButton("Ganti sampul", onClick = { pick { coverPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
-                NoxButton("Ganti latar", onClick = { pick { backgroundPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
+                NoxButton(tr("Ganti sampul", "Change cover"), onClick = { pick { coverPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
+                NoxButton(tr("Ganti latar", "Change background"), onClick = { pick { backgroundPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
                 if (game.customCover != null) {
-                    NoxButton("Pakai sampul otomatis", onClick = { vm.setCustomImage(game, null, background = false) })
+                    NoxButton(tr("Pakai sampul otomatis", "Use automatic cover"), onClick = { vm.setCustomImage(game, null, background = false) })
                 }
                 if (game.customBackground != null) {
-                    NoxButton("Pakai latar otomatis", onClick = { vm.setCustomImage(game, null, background = true) })
+                    NoxButton(tr("Pakai latar otomatis", "Use automatic background"), onClick = { vm.setCustomImage(game, null, background = true) })
                 }
-                NoxButton("Cari gambar online", onClick = { vm.openOnlineImages(game) }, icon = R.drawable.ic_search)
-                NoxButton("Cari ulang gambar", onClick = { vm.refetchArt(game) }, icon = R.drawable.ic_refresh)
+                NoxButton(tr("Cari gambar online", "Find images online"), onClick = { vm.openOnlineImages(game) }, icon = R.drawable.ic_search)
+                NoxButton(tr("Cari ulang gambar", "Search images again"), onClick = { vm.refetchArt(game) }, icon = R.drawable.ic_refresh)
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Logo judul")
+            SectionLabel(tr("Logo judul", "Title logo"))
             Text(
                 when {
-                    !titleLogo -> "Judul memakai teks untuk semua game. Logo bisa dinyalakan di Pengaturan, Tampilan."
-                    game.hideLogo -> "Game ini memakai judul teks."
-                    game.customLogo != null -> "Logo dipilih sendiri."
-                    game.logoUrl != null -> "Logo ditemukan otomatis."
-                    game.artCheckedAt != null -> "Logo tidak ditemukan. Pilih gambar PNG transparan sendiri, atau cari online."
-                    else -> "Logo sedang dicari."
+                    !titleLogo -> tr("Judul memakai teks untuk semua game. Logo bisa dinyalakan di Pengaturan, Tampilan.", "Titles use text for every game. Logos can be turned on in Settings, Display.")
+                    game.hideLogo -> tr("Game ini memakai judul teks.", "This game uses a text title.")
+                    game.customLogo != null -> tr("Logo dipilih sendiri.", "Logo picked by you.")
+                    game.logoUrl != null -> tr("Logo ditemukan otomatis.", "Logo found automatically.")
+                    game.artCheckedAt != null -> tr("Logo tidak ditemukan. Pilih gambar PNG transparan sendiri, atau cari online.", "No logo found. Pick your own transparent PNG, or search online.")
+                    else -> tr("Logo sedang dicari.", "Searching for a logo.")
                 },
                 fontSize = 13.sp, color = c.muted,
             )
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NoxButton("Ganti logo", onClick = { pick { logoPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
+                NoxButton(tr("Ganti logo", "Change logo"), onClick = { pick { logoPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
                 if (game.customLogo != null) {
-                    NoxButton("Pakai logo otomatis", onClick = { vm.setLogo(game, null) })
+                    NoxButton(tr("Pakai logo otomatis", "Use automatic logo"), onClick = { vm.setLogo(game, null) })
                 }
                 if (game.customLogo != null || game.logoUrl != null) {
                     if (game.hideLogo) {
-                        NoxButton("Pakai logo", onClick = { vm.setTextTitle(game, false) })
+                        NoxButton(tr("Pakai logo", "Use logo"), onClick = { vm.setTextTitle(game, false) })
                     } else {
-                        NoxButton("Pakai teks", onClick = { vm.setTextTitle(game, true) })
+                        NoxButton(tr("Pakai teks", "Use text"), onClick = { vm.setTextTitle(game, true) })
                     }
                 }
             }
 
             Spacer(Modifier.height(18.dp))
-            SectionLabel("Video pratinjau")
+            SectionLabel(tr("Video pratinjau", "Preview video"))
             val folderVideo = remember(videoIndex, game.fileName, game.title) { videoIndex.isNotEmpty() && vm.videoFor(game.copy(customVideo = null)) != null }
             Text(
                 when {
-                    game.customVideo != null -> "Video dipilih sendiri. Diputar di latar saat game ini dipilih."
-                    folderVideo -> "Video ditemukan di folder video. Diputar di latar saat game ini dipilih."
-                    else -> "Belum ada video. Pilih file video, atau atur folder video di Pengaturan > Tampilan."
+                    game.customVideo != null -> tr("Video dipilih sendiri. Diputar di latar saat game ini dipilih.", "Video picked by you. It plays in the background while this game is selected.")
+                    folderVideo -> tr("Video ditemukan di folder video. Diputar di latar saat game ini dipilih.", "Video found in your video folder. It plays in the background while this game is selected.")
+                    else -> tr("Belum ada video. Pilih file video, atau atur folder video di Pengaturan > Tampilan.", "No video yet. Pick a video file, or set a video folder in Settings > Display.")
                 },
                 fontSize = 13.sp, color = c.muted,
             )
             Spacer(Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 NoxButton(
-                    if (game.customVideo == null) "Pilih video" else "Ganti video",
+                    if (game.customVideo == null) tr("Pilih video", "Pick video") else tr("Ganti video", "Change video"),
                     onClick = {
                         try {
                             videoPicker.launch(arrayOf("video/*"))
                         } catch (_: ActivityNotFoundException) {
-                            vm.notify("Perangkat ini tidak punya pemilih file.", isError = true)
+                            vm.notify(tr("Perangkat ini tidak punya pemilih file.", "This device has no file picker."), isError = true)
                         }
                     },
                     icon = R.drawable.ic_video,
                 )
-                if (game.customVideo != null) NoxButton("Hapus video", onClick = { vm.setCustomVideo(game, null) })
+                if (game.customVideo != null) NoxButton(tr("Hapus video", "Remove video"), onClick = { vm.setCustomVideo(game, null) })
             }
 
             if (ra != null) {
@@ -250,7 +256,7 @@ private fun AchievementSection(vm: LauncherViewModel, ra: com.nox.noxvault.data.
     val context = LocalContext.current
     val detail by vm.raDetail.collectAsStateWithLifecycle()
     LaunchedEffect(ra.raId) { vm.loadRaDetail(ra.raId) }
-    SectionLabel("Achievement")
+    SectionLabel(tr("Achievement", "Achievements"))
     val share = if (ra.total == 0) 0f else ra.earned.toFloat() / ra.total
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         androidx.compose.foundation.layout.Box(
@@ -261,14 +267,14 @@ private fun AchievementSection(vm: LauncherViewModel, ra: com.nox.noxvault.data.
             )
         }
         Text(
-            "${ra.earned} dari ${ra.total}" + if (ra.earnedHardcore > 0) ", ${ra.earnedHardcore} hardcore" else "",
+            tr("${ra.earned} dari ${ra.total}", "${ra.earned} of ${ra.total}") + if (ra.earnedHardcore > 0) ", ${ra.earnedHardcore} hardcore" else "",
             fontSize = 14.sp,
         )
     }
     Spacer(Modifier.height(8.dp))
     when (val state = detail?.takeIf { it.first == ra.raId }?.second) {
         null, RaDetailState.Loading -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Spinner(); Text("Memuat daftar achievement...", fontSize = 13.sp, color = c.muted)
+            Spinner(); Text(tr("Memuat daftar achievement...", "Loading achievements..."), fontSize = 13.sp, color = c.muted)
         }
         is RaDetailState.Failed -> Text(state.message, fontSize = 13.sp, color = c.muted)
         is RaDetailState.Loaded -> {
@@ -276,16 +282,16 @@ private fun AchievementSection(vm: LauncherViewModel, ra: com.nox.noxvault.data.
                 state.detail.achievements.take(48).forEach { a ->
                     coil.compose.AsyncImage(
                         model = a.badgeUrl,
-                        contentDescription = "${a.title}${if (a.earned) ", terbuka" else ", terkunci"}. ${a.description}",
+                        contentDescription = "${a.title}${if (a.earned) tr(", terbuka", ", unlocked") else tr(", terkunci", ", locked")}. ${a.description}",
                         modifier = Modifier.width(44.dp).aspectRatio(1f).clip(RoundedCornerShape(6.dp)),
                     )
                 }
             }
             if (state.detail.achievements.size > 48) {
-                Text("dan ${state.detail.achievements.size - 48} lagi", fontSize = 13.sp, color = c.muted)
+                Text(tr("dan ${state.detail.achievements.size - 48} lagi", "and ${state.detail.achievements.size - 48} more"), fontSize = 13.sp, color = c.muted)
             }
             Spacer(Modifier.height(8.dp))
-            NoxButton("Buka di RetroAchievements", onClick = { vm.openUrl(state.detail.page, context) }, icon = R.drawable.ic_trophy)
+            NoxButton(tr("Buka di RetroAchievements", "Open on RetroAchievements"), onClick = { vm.openUrl(state.detail.page, context) }, icon = R.drawable.ic_trophy)
         }
     }
 }

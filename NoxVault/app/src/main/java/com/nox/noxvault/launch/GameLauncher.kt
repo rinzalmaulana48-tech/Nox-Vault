@@ -8,6 +8,7 @@ import android.net.Uri
 import android.provider.Settings
 import com.nox.noxvault.data.InstalledApps
 import com.nox.noxvault.model.Emulator
+import com.nox.noxvault.i18n.tr
 
 sealed interface LaunchResult {
     data object Started : LaunchResult
@@ -21,7 +22,7 @@ class GameLauncher(private val apps: InstalledApps) {
 
     fun launchApp(context: Context, packageName: String): LaunchResult {
         val intent = context.packageManager.getLaunchIntentForPackage(packageName)
-            ?: return LaunchResult.Failed("Game ini tidak bisa dibuka. Mungkin sudah dihapus.")
+            ?: return LaunchResult.Failed(tr("Game ini tidak bisa dibuka. Mungkin sudah dihapus.", "This game can't be opened. It may have been deleted."))
         return start(context, listOf(intent))
     }
 
@@ -47,7 +48,7 @@ class GameLauncher(private val apps: InstalledApps) {
         }
 
         if (spec.useChooser) {
-            return start(context, listOf(Intent.createChooser(build(null), "Buka game dengan")))
+            return start(context, listOf(Intent.createChooser(build(null), tr("Buka game dengan", "Open game with"))))
         }
         val attempts = spec.classNames.map { build(it) } + build(null)
         return start(context, attempts)
@@ -71,9 +72,9 @@ class GameLauncher(private val apps: InstalledApps) {
             } catch (_: ActivityNotFoundException) {
                 continue
             } catch (e: SecurityException) {
-                return LaunchResult.Failed("Android menolak membuka aplikasi ini.")
+                return LaunchResult.Failed(tr("Android menolak membuka aplikasi ini.", "Android refused to open this app."))
             }
         }
-        return LaunchResult.Failed("Tidak ada aplikasi yang bisa membuka game ini.")
+        return LaunchResult.Failed(tr("Tidak ada aplikasi yang bisa membuka game ini.", "No app can open this game."))
     }
 }

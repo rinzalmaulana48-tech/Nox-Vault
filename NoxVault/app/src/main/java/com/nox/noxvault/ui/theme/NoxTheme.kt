@@ -1,6 +1,12 @@
 package com.nox.noxvault.ui.theme
 
+import android.content.Context
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.graphics.ColorUtils
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -40,24 +46,70 @@ data class NoxColors(
 
 /**
  * Satu warna aksen: isi tombol, teks di atasnya, dan versi teks/cincin untuk tema gelap dan terang.
- * Semua pasangan sudah dicek: teks di tombol minimal 7:1, teks aksen di latar minimal 4.5:1.
+ * Enam warna pertama dipilih tangan. Sisanya diturunkan dari satu warna isi oleh [derivedAccent],
+ * yang menggeser kecerahan sampai kontrasnya cukup: teks di tombol minimal 7:1, teks aksen di latar minimal 4.5:1.
  */
-private data class AccentSet(val fill: Long, val ink: Long, val ringDark: Long, val ringLight: Long)
+data class AccentSet(val fill: Long, val ink: Long, val ringDark: Long, val ringLight: Long)
 
-private fun accentSet(a: Accent) = when (a) {
+private const val DARK_BG = 0xFF121316.toInt()
+private const val LIGHT_BG = 0xFFF2F0EB.toInt()
+
+/** Aksen dari rona dan saturasi warna [base]. */
+fun derivedAccent(base: Int): AccentSet {
+    val hsl = FloatArray(3)
+    ColorUtils.colorToHSL(base, hsl)
+    val h = hsl[0]
+    val sat = hsl[1]
+    fun color(l: Float, s: Float = sat) = ColorUtils.HSLToColor(floatArrayOf(h, s, l.coerceIn(0f, 1f)))
+    val ink = color(0.07f, minOf(sat, 0.5f))
+    var fillL = maxOf(hsl[2], 0.55f)
+    while (ColorUtils.calculateContrast(ink, color(fillL)) < 7.0 && fillL < 0.95f) fillL += 0.01f
+    var darkL = maxOf(fillL, 0.6f)
+    while (ColorUtils.calculateContrast(color(darkL), DARK_BG) < 4.8 && darkL < 0.97f) darkL += 0.01f
+    var lightL = 0.42f
+    while (ColorUtils.calculateContrast(color(lightL), LIGHT_BG) < 4.8 && lightL > 0.05f) lightL -= 0.01f
+    fun long(c: Int) = c.toLong() and 0xFFFFFFFFL
+    return AccentSet(long(color(fillL)), long(ink), long(color(darkL)), long(color(lightL)))
+}
+
+/** Aksen bawaan. WALLPAPER dan CUSTOM butuh info dari luar, jadi lihat [resolveAccent]. */
+fun accentSet(a: Accent, hue: Float = 200f): AccentSet = when (a) {
     Accent.AMBER -> AccentSet(0xFFF5A524, 0xFF17120A, 0xFFF5A524, 0xFF965A00)
     Accent.BLUE -> AccentSet(0xFF5AA9FF, 0xFF0A1424, 0xFF6DB5FF, 0xFF1C5FB0)
     Accent.GREEN -> AccentSet(0xFF3DD68C, 0xFF06180F, 0xFF46DB93, 0xFF1B7A4A)
     Accent.PINK -> AccentSet(0xFFFF7EB6, 0xFF230A16, 0xFFFF8CBE, 0xFFB02E6B)
     Accent.PURPLE -> AccentSet(0xFFB39DFF, 0xFF150F2B, 0xFFBBA7FF, 0xFF6343D6)
     Accent.RED -> AccentSet(0xFFFF7A66, 0xFF220B07, 0xFFFF8775, 0xFFB53A28)
+    Accent.ORANGE -> derivedAccent(0xFFFF8A3D.toInt())
+    Accent.YELLOW -> derivedAccent(0xFFF2D13A.toInt())
+    Accent.LIME -> derivedAccent(0xFFA6E34A.toInt())
+    Accent.TEAL -> derivedAccent(0xFF2DD4BF.toInt())
+    Accent.CYAN -> derivedAccent(0xFF4FD5F5.toInt())
+    Accent.INDIGO -> derivedAccent(0xFF8C9CFF.toInt())
+    Accent.SILVER -> derivedAccent(0xFFD4D7DD.toInt())
+    Accent.CUSTOM -> derivedAccent(hueColor(hue))
+    // Tanpa Android 12, wallpaper tidak memberi warna: pakai amber.
+    Accent.WALLPAPER -> accentSet(Accent.AMBER)
 }
 
-/** Warna isi aksen, untuk contoh warna di pengaturan. */
-fun accentSwatch(a: Accent): Color = Color(accentSet(a).fill)
+/** Warna cerah dari satu rona, untuk aksen pilihan sendiri dan slidernya. */
+fun hueColor(hue: Float): Int = ColorUtils.HSLToColor(floatArrayOf(hue.coerceIn(0f, 360f), 0.85f, 0.62f))
 
-fun noxColors(dark: Boolean, black: Boolean = false, accent: Accent = Accent.AMBER): NoxColors {
-    val a = accentSet(accent)
+/** Aksen yang dipakai, termasuk warna wallpaper (Material You) di Android 12 ke atas. */
+fun resolveAccent(context: Context, a: Accent, hue: Float): AccentSet =
+    if (a == Accent.WALLPAPER && Build.VERSION.SDK_INT >= 31) {
+        derivedAccent(dynamicDarkColorScheme(context).primary.toArgb())
+    } else {
+        accentSet(a, hue)
+    }
+
+/** Warna isi aksen, untuk contoh warna di pengaturan. */
+fun accentSwatch(set: AccentSet): Color = Color(set.fill)
+
+fun noxColors(dark: Boolean, black: Boolean = false, accent: Accent = Accent.AMBER): NoxColors =
+    noxColors(dark, black, accentSet(accent))
+
+fun noxColors(dark: Boolean, black: Boolean, a: AccentSet): NoxColors {
     return when {
         dark && black -> NoxColors(
             bg = Color(0xFF000000), surface = Color(0xFF0E0F11), surface2 = Color(0xFF1B1D21),
@@ -98,14 +150,15 @@ object Nox {
 }
 
 @Composable
-fun NoxTheme(mode: ThemeMode, accent: Accent, content: @Composable () -> Unit) {
+fun NoxTheme(mode: ThemeMode, accent: Accent, hue: Float = 200f, content: @Composable () -> Unit) {
     val system = isSystemInDarkTheme()
+    val context = LocalContext.current
     val dark = when (mode) {
         ThemeMode.DARK, ThemeMode.BLACK -> true
         ThemeMode.LIGHT -> false
         ThemeMode.SYSTEM -> system
     }
-    val c = remember(dark, mode, accent) { noxColors(dark, black = mode == ThemeMode.BLACK, accent = accent) }
+    val c = remember(dark, mode, accent, hue) { noxColors(dark, mode == ThemeMode.BLACK, resolveAccent(context, accent, hue)) }
     val scheme = if (dark) {
         darkColorScheme(primary = c.accent, onPrimary = c.accentInk, background = c.bg, surface = c.surface, onSurface = c.ink, error = c.err)
     } else {

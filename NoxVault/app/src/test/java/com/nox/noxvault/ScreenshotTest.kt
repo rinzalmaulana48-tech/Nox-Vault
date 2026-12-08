@@ -26,6 +26,7 @@ import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.data.db.PlaySessionEntity
 import com.nox.noxvault.data.db.RaGameEntity
 import com.nox.noxvault.data.db.RomFolderEntity
+import com.nox.noxvault.i18n.Language
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -175,6 +176,8 @@ class ScreenshotTest {
 
     @Test fun screens() {
         File("build/screenshots").deleteRecursively()
+        // Robolectric memakai locale en-US; paksa bahasa Indonesia untuk sebagian besar gambar.
+        settings().language.set(Language.INDONESIAN)
         shot("00-kosong")
         seed()
         shot("01-galeri-terbaru")
@@ -246,5 +249,31 @@ class ScreenshotTest {
         clickDesc("Cari game")
         rule.onNode(hasContentDescription("Kolom pencarian")).performTextInput("o")
         shot("15-cari")
+        clickDesc("Kembali")
+        click("Pengaturan")
+        click("Tampilan")
+        click("Gelap")
+        click("Hijau muda")
+        rule.onAllNodes(hasText("Steam 2:3") and hasClickAction()).onFirst().performScrollTo().performClick()
+        shot("16-pengaturan-bentuk-sampul")
+        rule.onAllNodes(hasText("Grid") and hasClickAction()).onFirst().performScrollTo().performClick()
+        clickDesc("Kembali")
+        shot("17-grid-steam")
+        clickDesc("Tampilan: Grid. Ganti tampilan")
+        click("Galeri")
+        shot("17b-galeri-steam")
+        click("Pengaturan")
+        click("Tampilan")
+        rule.onAllNodes(hasText("Pilih sendiri") and hasClickAction()).onFirst().performScrollTo().performClick()
+        shot("18-warna-sendiri")
+        rule.onAllNodes(hasText("English") and hasClickAction()).onFirst().performScrollTo().performClick()
+        shot("19-settings-english")
+        click("Console")
+        shot("19b-console-english")
+        clickDesc("Back")
+        shot("20-home-english")
+        settings().language.set(Language.INDONESIAN)
     }
+
+    private fun settings() = (rule.activity.application as NoxVaultApp).container.settings
 }

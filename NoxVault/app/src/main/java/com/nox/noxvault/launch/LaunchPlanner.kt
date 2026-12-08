@@ -3,6 +3,7 @@ package com.nox.noxvault.launch
 import com.nox.noxvault.model.Emulator
 import com.nox.noxvault.model.LaunchStyle
 import com.nox.noxvault.rom.RomRules
+import com.nox.noxvault.i18n.tr
 
 data class RomRef(
     val documentUri: String,
@@ -40,7 +41,7 @@ object LaunchPlanner {
                 LaunchSpec(ACTION_VIEW, null, emptyList(), rom.documentUri, grantUri = rom.documentUri, useChooser = true),
             )
         }
-        if (installedPackage == null) return LaunchPlan.Failed("${emulator.name} belum terpasang.")
+        if (installedPackage == null) return LaunchPlan.Failed(tr("${emulator.name} belum terpasang.", "${emulator.name} is not installed."))
         val classes = emulator.targets.firstOrNull { it.packageName == installedPackage }?.activities.orEmpty()
         return when (style) {
             is LaunchStyle.Direct -> {
@@ -49,7 +50,7 @@ object LaunchPlanner {
                 if (style.pathExtra != null) {
                     extras[style.pathExtra] = RomRules.documentIdToPath(rom.authority, rom.documentId)
                         ?: return LaunchPlan.Failed(
-                            "${emulator.name} butuh file di memori internal atau kartu SD. Pilih folder dari penyimpanan perangkat.",
+                            tr("${emulator.name} butuh file di memori internal atau kartu SD. Pilih folder dari penyimpanan perangkat.", "${emulator.name} needs the file in internal storage or on an SD card. Choose a folder from device storage."),
                         )
                 }
                 LaunchPlan.Ready(
@@ -68,7 +69,7 @@ object LaunchPlanner {
             is LaunchStyle.RetroArch -> {
                 val path = RomRules.documentIdToPath(rom.authority, rom.documentId)
                     ?: return LaunchPlan.Failed(
-                        "RetroArch butuh file di memori internal atau kartu SD. Pilih folder dari penyimpanan perangkat.",
+                        tr("RetroArch butuh file di memori internal atau kartu SD. Pilih folder dari penyimpanan perangkat.", "RetroArch needs the file in internal storage or on an SD card. Choose a folder from device storage."),
                     )
                 LaunchPlan.Ready(
                     LaunchSpec(

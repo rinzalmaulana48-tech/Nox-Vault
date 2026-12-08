@@ -1,9 +1,11 @@
 package com.nox.noxvault.model
 
+import com.nox.noxvault.i18n.tr
+
 /** Satu platform. Konsol memakai ekstensi file untuk mengenali ROM. */
 data class Platform(
     val id: String,
-    val name: String,
+    private val baseName: String,
     val shortName: String,
     val extensions: Set<String>,
     val emulatorIds: List<String>,
@@ -11,6 +13,7 @@ data class Platform(
     val libretroRepo: String? = null,
 ) {
     val isAndroid: Boolean get() = id == Platforms.ANDROID_ID
+    val name: String get() = if (isAndroid) tr(baseName, "Android games") else baseName
     /** Platform yang memakai daftar disk .m3u: file disk yang disebut di dalamnya disembunyikan. */
     val usesM3u: Boolean get() = "m3u" in extensions
 }

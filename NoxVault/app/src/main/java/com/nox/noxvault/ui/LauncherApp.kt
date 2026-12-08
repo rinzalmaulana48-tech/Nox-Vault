@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import com.nox.noxvault.R
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
 import kotlinx.coroutines.delay
+import com.nox.noxvault.i18n.tr
 
 @Composable
 fun LauncherApp(vm: LauncherViewModel) {
@@ -52,7 +54,16 @@ fun LauncherApp(vm: LauncherViewModel) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { vm.onPause() }
     BackHandler(enabled = screen != Screen.Home) { vm.back() }
+    val coverShape by vm.settings.coverShape.flow.collectAsStateWithLifecycle()
+    val coverSize by vm.settings.coverSize.flow.collectAsStateWithLifecycle()
+    val coverFill by vm.settings.coverFill.flow.collectAsStateWithLifecycle()
+    val coverStyle = remember(coverShape, coverSize, coverFill) { CoverStyle(coverShape.ratio, coverSize.scale, coverFill) }
 
+    CompositionLocalProvider(LocalCoverStyle provides coverStyle) { AppContent(vm, screen, message) }
+}
+
+@Composable
+private fun AppContent(vm: LauncherViewModel, screen: Screen, message: UiMessage?) {
     Box(Modifier.fillMaxSize()) {
         BackgroundFor(vm, screen)
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.displayCutout)) {
@@ -104,7 +115,7 @@ fun ScreenHeader(vm: LauncherViewModel, title: String, trailing: @Composable Row
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        NoxIconButton(R.drawable.ic_back, "Kembali", onClick = { vm.back() })
+        NoxIconButton(R.drawable.ic_back, tr("Kembali", "Back"), onClick = { vm.back() })
         Text(title, fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 20.sp)
         Spacer(Modifier.weight(1f))
         trailing()
@@ -152,7 +163,7 @@ private fun MessageBar(vm: LauncherViewModel, message: UiMessage, modifier: Modi
         if (action != null && message.actionLabel != null) {
             NoxButton(message.actionLabel, onClick = { vm.runAction(action, context) }, primary = true)
         }
-        NoxIconButton(R.drawable.ic_close, "Tutup pesan", onClick = { vm.dismissMessage(message.id) }, tint = c.muted)
+        NoxIconButton(R.drawable.ic_close, tr("Tutup pesan", "Dismiss message"), onClick = { vm.dismissMessage(message.id) }, tint = c.muted)
     }
 }
 

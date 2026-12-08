@@ -1,13 +1,16 @@
 package com.nox.noxvault.art
 
+import com.nox.noxvault.i18n.tr
 import com.nox.noxvault.rom.RomRules
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
 
 /** Jenis gambar di LaunchBox Games Database, dikelompokkan untuk NoxVault. */
-enum class ImageKind(val label: String) {
-    COVER("Sampul"), BACKGROUND("Latar"), SCREENSHOT("Screenshot"), LOGO("Logo"), OTHER("Lainnya"),
+enum class ImageKind(private val id: String, private val en: String) {
+    COVER("Sampul", "Covers"), BACKGROUND("Latar", "Backgrounds"), SCREENSHOT("Screenshot", "Screenshots"), LOGO("Logo", "Logos"), OTHER("Lainnya", "Other");
+
+    val label: String get() = tr(id, en)
 }
 
 /** Satu gambar yang bisa dipilih pengguna dari sumber online. */

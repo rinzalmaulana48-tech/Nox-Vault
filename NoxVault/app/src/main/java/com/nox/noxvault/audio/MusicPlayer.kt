@@ -6,6 +6,7 @@ import android.media.MediaPlayer
 import android.net.Uri
 import com.nox.noxvault.R
 import com.nox.noxvault.settings.MusicMode
+import com.nox.noxvault.i18n.tr
 
 /** Musik latar yang berulang. Berhenti saat aplikasi ditinggal (misalnya saat game dibuka). */
 class MusicPlayer(private val context: Context) {
@@ -47,7 +48,7 @@ class MusicPlayer(private val context: Context) {
                 setVolume(effective, effective)
             }
         } catch (e: Exception) {
-            lastError = "File musik tidak bisa diputar."
+            lastError = tr("File musik tidak bisa diputar.", "The music file can't be played.")
             null
         }
         if (foreground) player?.start()

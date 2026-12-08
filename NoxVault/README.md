@@ -2,7 +2,16 @@
 
 Launcher game Android untuk layar landscape. Satu tempat untuk game Android yang terpasang dan game konsol yang dijalankan lewat emulator.
 
-Versi: 0.5.0
+Versi: 0.5.1
+
+## Yang baru di 0.5.1
+
+- **Bahasa Inggris.** Pengaturan > Tampilan > Bahasa: Ikuti sistem, Bahasa Indonesia, atau English. Ikuti sistem memakai bahasa Indonesia kalau bahasa HP Indonesia, selain itu bahasa Inggris. Yang sudah memakai versi lama tetap di bahasa Indonesia sampai diganti.
+- **Bentuk sampul.** Pengaturan > Tampilan > Bentuk sampul: Kotak game 3:4 (bawaan), Steam 2:3, Persegi 1:1, Lebar 4:3, atau Layar 16:9. Berlaku di Galeri, Grid, Gelembung, Daftar, Rak, Cari, menu game, dan Detail.
+- **Ukuran sampul**: Kecil, Sedang, Besar, Sangat besar. Galeri tetap menyesuaikan tinggi layar.
+- **Gambar utuh atau dipotong.** "Penuhi bentuk" memotong sampul supaya pas; "Gambar utuh" menampilkan seluruh gambar dengan sisa ruang diisi versi buram dari gambar yang sama. Berguna kalau memakai 16:9 dengan sampul kotak.
+- **Warna aksen lebih banyak**: Amber, Oranye, Kuning, Hijau muda, Hijau, Toska, Biru muda, Biru, Nila, Ungu, Merah muda, Merah, Perak, **Ikuti wallpaper** (Android 12 ke atas), dan **Pilih sendiri** dengan penggeser warna. Kecerahan aksen disesuaikan otomatis supaya teks dan bingkai fokus tetap terbaca di tema gelap maupun terang.
+- Semua paket emulator dari 0.5 sekarang terdaftar di manifest, jadi Android 11 ke atas tidak menyembunyikannya (sebelumnya sebagian bisa tampil "Belum terpasang" walau sudah terpasang).
 
 ## Yang baru di 0.5
 

@@ -45,6 +45,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nox.noxvault.R
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
+import com.nox.noxvault.i18n.plural
+import com.nox.noxvault.i18n.tr
 
 @Composable
 fun SearchScreen(vm: LauncherViewModel) {
@@ -57,7 +59,7 @@ fun SearchScreen(vm: LauncherViewModel) {
     LaunchedEffect(Unit) { runCatching { field.requestFocus() } }
 
     Column(Modifier.fillMaxSize()) {
-        ScreenHeader(vm, "Cari game")
+        ScreenHeader(vm, tr("Cari game", "Search games"))
         Row(
             Modifier
                 .padding(horizontal = 24.dp)
@@ -70,7 +72,7 @@ fun SearchScreen(vm: LauncherViewModel) {
         ) {
             NoxIcon(R.drawable.ic_search, null, tint = c.muted)
             Box(Modifier.weight(1f)) {
-                if (query.isEmpty()) Text("Ketik judul atau nama file", color = c.muted, fontSize = 16.sp)
+                if (query.isEmpty()) Text(tr("Ketik judul atau nama file", "Type a title or file name"), color = c.muted, fontSize = 16.sp)
                 BasicTextField(
                     value = query,
                     onValueChange = { vm.query.value = it },
@@ -79,26 +81,26 @@ fun SearchScreen(vm: LauncherViewModel) {
                     cursorBrush = SolidColor(c.ring),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-                    modifier = Modifier.fillMaxWidth().focusRequester(field).semantics { contentDescription = "Kolom pencarian" },
+                    modifier = Modifier.fillMaxWidth().focusRequester(field).semantics { contentDescription = tr("Kolom pencarian", "Search field") },
                 )
             }
             if (query.isNotEmpty()) {
-                NoxIconButton(R.drawable.ic_close, "Hapus teks", onClick = { vm.query.value = "" }, tint = c.muted)
+                NoxIconButton(R.drawable.ic_close, tr("Hapus teks", "Clear text"), onClick = { vm.query.value = "" }, tint = c.muted)
             }
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                all == null -> CenterMessage("Memuat koleksi", loading = true)
-                query.isBlank() -> CenterMessage("Cari di semua platform", "Hasilnya muncul sambil kamu mengetik. Ketuk game untuk main, tahan untuk menu.")
-                results.isEmpty() -> CenterMessage("Tidak ada yang cocok", "Tidak ada game dengan judul \"${query.trim()}\".")
+                all == null -> CenterMessage(tr("Memuat koleksi", "Loading library"), loading = true)
+                query.isBlank() -> CenterMessage(tr("Cari di semua platform", "Search every platform"), tr("Hasilnya muncul sambil kamu mengetik. Ketuk game untuk main, tahan untuk menu.", "Results appear as you type. Tap a game to play, long-press for its menu."))
+                results.isEmpty() -> CenterMessage(tr("Tidak ada yang cocok", "No matches"), tr("Tidak ada game dengan judul \"${query.trim()}\".", "No game is titled \"${query.trim()}\"."))
                 else -> Column {
                     Text(
-                        "${results.size} game ditemukan",
+                        tr("${results.size} game ditemukan", "${plural(results.size, "game")} found"),
                         color = c.muted, fontSize = 13.sp,
                         modifier = Modifier.padding(start = 24.dp, top = 12.dp),
                     )
                     LazyVerticalGrid(
-                        columns = GridCells.Adaptive(116.dp),
+                        columns = GridCells.Adaptive(Covers.style.let { it.widthFor((if (it.wide) 100.dp else 144.dp) * it.scale) } + 8.dp),
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -118,10 +120,13 @@ fun SearchScreen(vm: LauncherViewModel) {
 private fun SearchResult(vm: LauncherViewModel, game: GameEntity) {
     val context = LocalContext.current
     val shape = RoundedCornerShape(8.dp)
-    Column(Modifier.width(108.dp)) {
+    val style = Covers.style
+    val height = (if (style.wide) 100.dp else 144.dp) * style.scale
+    val width = style.widthFor(height)
+    Column(Modifier.width(width)) {
         GameCover(
             vm, game, compact = true,
-            modifier = Modifier.size(108.dp, 144.dp).gameTile(shape, game.title, { vm.focus(game.id) }, { vm.play(game, context) }, { vm.openMenu(game.id) }),
+            modifier = Modifier.size(width, height).gameTile(shape, game.title, { vm.focus(game.id) }, { vm.play(game, context) }, { vm.openMenu(game.id) }),
         )
         Spacer(Modifier.height(4.dp))
         Text(game.title, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)

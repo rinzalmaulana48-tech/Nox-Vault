@@ -7,6 +7,7 @@ import android.provider.DocumentsContract.Document
 import com.nox.noxvault.model.Platform
 import com.nox.noxvault.rom.RomRules
 import java.io.IOException
+import com.nox.noxvault.i18n.tr
 
 data class FoundRom(
     val documentUri: String,
@@ -41,7 +42,7 @@ class RomScanner(private val context: Context) {
         val children = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId)
         val projection = arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE)
         val cursor = context.contentResolver.query(children, projection, null, null, null)
-            ?: throw IOException("Folder tidak bisa dibaca")
+            ?: throw IOException(tr("Folder tidak bisa dibaca", "Folder can't be read"))
         val out = mutableListOf<Pair<String, String>>()
         cursor.use { c ->
             while (c.moveToNext()) {
@@ -82,7 +83,7 @@ class RomScanner(private val context: Context) {
             Document.COLUMN_SIZE,
         )
         val cursor = context.contentResolver.query(children, projection, null, null, null)
-            ?: throw IOException("Folder tidak bisa dibaca")
+            ?: throw IOException(tr("Folder tidak bisa dibaca", "Folder can't be read"))
         cursor.use { c ->
             while (c.moveToNext()) {
                 val id = c.getString(0) ?: continue

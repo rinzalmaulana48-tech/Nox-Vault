@@ -14,6 +14,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.concurrent.TimeUnit
+import com.nox.noxvault.i18n.tr
 
 data class RaListedGame(val id: Long, val title: String, val icon: String?, val achievements: Int)
 
@@ -109,9 +110,9 @@ class RetroAchievements(private val user: String, private val key: String) {
     fun verify(): String = try {
         JSONObject(Http.get(url("API_GetUserProfile", "u=${Http.encodePath(user)}"))).optString("User").ifBlank { user }
     } catch (e: HttpException) {
-        throw IllegalStateException(if (e.code == 401 || e.code == 403) "Web API Key ditolak." else "Server RetroAchievements menjawab ${e.code}.")
+        throw IllegalStateException(if (e.code == 401 || e.code == 403) tr("Web API Key ditolak.", "The Web API Key was rejected.") else tr("Server RetroAchievements menjawab ${e.code}.", "The RetroAchievements server answered ${e.code}."))
     } catch (e: org.json.JSONException) {
-        throw IllegalStateException("Nama pengguna tidak ditemukan.")
+        throw IllegalStateException(tr("Nama pengguna tidak ditemukan.", "Username not found."))
     }
 
     fun gameList(consoleId: Int): String = Http.get(url("API_GetGameList", "i=$consoleId&f=1"))
@@ -156,7 +157,7 @@ class RaRepository(private val db: AppDatabase, private val settings: AppSetting
     val configured: Boolean get() = client() != null
 
     suspend fun verify(): String = withContext(Dispatchers.IO) {
-        (client() ?: throw IllegalStateException("Isi nama pengguna dan Web API Key dulu.")).verify()
+        (client() ?: throw IllegalStateException(tr("Isi nama pengguna dan Web API Key dulu.", "Enter your username and Web API Key first."))).verify()
     }
 
     /** Daftar game per konsol disimpan 7 hari: isinya jarang berubah dan ukurannya besar. */
@@ -201,7 +202,7 @@ class RaRepository(private val db: AppDatabase, private val settings: AppSetting
     }
 
     suspend fun detail(raId: Long): RaGameDetail = withContext(Dispatchers.IO) {
-        (client() ?: throw IllegalStateException("Akun RetroAchievements belum diisi.")).gameDetail(raId)
+        (client() ?: throw IllegalStateException(tr("Akun RetroAchievements belum diisi.", "No RetroAchievements account set up yet."))).gameDetail(raId)
     }
 
     suspend fun disconnect() {

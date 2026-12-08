@@ -42,6 +42,7 @@ import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.settings.GameView
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
+import com.nox.noxvault.i18n.tr
 
 @DrawableRes
 fun GameView.icon(): Int = when (this) {
@@ -73,13 +74,13 @@ fun HomeScreen(vm: LauncherViewModel) {
         TopTabs(vm, tabs, tab, view)
         Box(Modifier.weight(1f).fillMaxWidth()) {
             when {
-                list == null -> CenterMessage("Memuat koleksi", loading = true)
+                list == null -> CenterMessage(tr("Memuat koleksi", "Loading library"), loading = true)
                 list.isEmpty() -> EmptyCollection(vm)
                 focused == null && CollectionTabs.parse(tab) != null -> CenterMessage(
-                    "Koleksi ini masih kosong",
-                    "Tahan sampul game di tab lain, lalu pilih Koleksi untuk menambahkannya ke sini.",
+                    tr("Koleksi ini masih kosong", "This collection is empty"),
+                    tr("Tahan sampul game di tab lain, lalu pilih Koleksi untuk menambahkannya ke sini.", "Long-press a game cover in another tab, then choose Collections to add it here."),
                 )
-                focused == null -> CenterMessage("Belum ada game di sini", "Pilih tab lain dengan L1 atau R1.")
+                focused == null -> CenterMessage(tr("Belum ada game di sini", "No games here yet"), tr("Pilih tab lain dengan L1 atau R1.", "Switch tabs with L1 or R1."))
                 // Kunci per tab dan tampilan: posisi gulir mulai dari game terpilih, bukan sisa tab sebelumnya.
                 else -> key(tab, view) {
                     when (view) {
@@ -94,14 +95,14 @@ fun HomeScreen(vm: LauncherViewModel) {
         }
         HintBar {
             if (focused != null) {
-                HintButton("X", "Menu", onClick = { vm.openMenu(focused.id) })
-                HintButton("Y", if (focused.isFavorite) "Hapus favorit" else "Favorit", onClick = { vm.toggleFavorite(focused.id) })
-                HintButton("", "Acak", onClick = { vm.randomGame(visible) }, icon = R.drawable.ic_shuffle)
+                HintButton("X", tr("Menu", "Menu"), onClick = { vm.openMenu(focused.id) })
+                HintButton("Y", if (focused.isFavorite) tr("Hapus favorit", "Unfavorite") else tr("Favorit", "Favorite"), onClick = { vm.toggleFavorite(focused.id) })
+                HintButton("", tr("Acak", "Random"), onClick = { vm.randomGame(visible) }, icon = R.drawable.ic_shuffle)
             }
-            HintButton("Start", "Pengaturan", onClick = { vm.open(Screen.Setup(vm.setupTargetFor(tab))) }, icon = R.drawable.ic_settings)
+            HintButton("Start", tr("Pengaturan", "Settings"), onClick = { vm.open(Screen.Setup(vm.setupTargetFor(tab))) }, icon = R.drawable.ic_settings)
             Spacer(Modifier.weight(1f))
             if (focused != null) {
-                NoxButton("Main", onClick = { vm.play(focused, context) }, primary = true, icon = R.drawable.ic_play)
+                NoxButton(tr("Main", "Play"), onClick = { vm.play(focused, context) }, primary = true, icon = R.drawable.ic_play)
             }
         }
     }
@@ -147,7 +148,7 @@ private fun TopTabs(vm: LauncherViewModel, tabs: List<HomeTab>, active: String, 
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        t.label.uppercase(),
+                        tabLabel(t).uppercase(),
                         fontFamily = NoxFonts.display,
                         fontWeight = FontWeight.Bold,
                         fontSize = 17.sp,
@@ -163,7 +164,7 @@ private fun TopTabs(vm: LauncherViewModel, tabs: List<HomeTab>, active: String, 
         }
         Spacer(Modifier.weight(0.001f))
         Box {
-            NoxIconButton(view.icon(), "Tampilan: ${view.label}. Ganti tampilan", onClick = { viewMenu = true })
+            NoxIconButton(view.icon(), tr("Tampilan: ${view.label}. Ganti tampilan", "View: ${view.label}. Change view"), onClick = { viewMenu = true })
             DropdownMenu(
                 expanded = viewMenu,
                 onDismissRequest = { viewMenu = false },
@@ -187,8 +188,8 @@ private fun TopTabs(vm: LauncherViewModel, tabs: List<HomeTab>, active: String, 
                 }
             }
         }
-        NoxIconButton(R.drawable.ic_chart, "Statistik main", onClick = { vm.open(Screen.Stats) })
-        NoxIconButton(R.drawable.ic_search, "Cari game", onClick = { vm.open(Screen.Search) })
+        NoxIconButton(R.drawable.ic_chart, tr("Statistik main", "Play stats"), onClick = { vm.open(Screen.Stats) })
+        NoxIconButton(R.drawable.ic_search, tr("Cari game", "Search games"), onClick = { vm.open(Screen.Search) })
         Spacer(Modifier.width(4.dp))
         ClockBattery()
     }
@@ -198,14 +199,21 @@ private fun TopTabs(vm: LauncherViewModel, tabs: List<HomeTab>, active: String, 
 private fun EmptyCollection(vm: LauncherViewModel) {
     val scan by vm.scanStatus.collectAsStateWithLifecycle()
     if (scan.values.any { it is ScanStatus.Scanning }) {
-        CenterMessage("Memindai folder ROM", loading = true)
+        CenterMessage(tr("Memindai folder ROM", "Scanning ROM folders"), loading = true)
         return
     }
     CenterMessage(
-        "Koleksi masih kosong",
-        "Tambahkan ROM konsol, atau pilih game Android yang ingin ditampilkan. Tab platform muncul sendiri begitu ada game-nya.",
+        tr("Koleksi masih kosong", "Your library is empty"),
+        tr("Tambahkan ROM konsol, atau pilih game Android yang ingin ditampilkan. Tab platform muncul sendiri begitu ada game-nya.", "Add console ROMs, or pick the Android games to show. A platform tab appears as soon as it has games."),
     ) {
-        NoxButton("Tambah ROM", onClick = { vm.open(Screen.Setup(SetupSection.CONSOLE)) }, primary = true, icon = R.drawable.ic_folder)
-        NoxButton("Pilih game Android", onClick = { vm.open(Screen.Setup(Platforms.ANDROID_ID)) })
+        NoxButton(tr("Tambah ROM", "Add ROMs"), onClick = { vm.open(Screen.Setup(SetupSection.CONSOLE)) }, primary = true, icon = R.drawable.ic_folder)
+        NoxButton(tr("Pilih game Android", "Choose Android games"), onClick = { vm.open(Screen.Setup(Platforms.ANDROID_ID)) })
     }
+}
+
+/** Tab bawaan diterjemahkan saat digambar; nama platform dan koleksi tetap seperti aslinya. */
+private fun tabLabel(t: HomeTab): String = when (t.id) {
+    Platforms.RECENT_ID -> tr("Terbaru", "Recent")
+    Platforms.FAVORITES_ID -> tr("Favorit", "Favorites")
+    else -> t.label
 }

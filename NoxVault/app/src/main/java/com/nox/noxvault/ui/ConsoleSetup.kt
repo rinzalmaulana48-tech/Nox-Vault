@@ -49,6 +49,8 @@ import com.nox.noxvault.model.Platform
 import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
+import com.nox.noxvault.i18n.plural
+import com.nox.noxvault.i18n.tr
 
 /**
  * Semua konsol dalam satu halaman. Kiri: konsol yang sudah punya folder ROM, plus tombol tambah.
@@ -82,7 +84,7 @@ fun ConsoleSetup(vm: LauncherViewModel, initial: String?) {
     fun launchSafely(block: () -> Unit) = try {
         block()
     } catch (_: ActivityNotFoundException) {
-        vm.notify("Perangkat ini tidak punya pemilih folder.", isError = true)
+        vm.notify(tr("Perangkat ini tidak punya pemilih folder.", "This device has no folder picker."), isError = true)
     }
     fun pickFolderFor(platformId: String) {
         pendingPlatform = platformId
@@ -98,10 +100,10 @@ fun ConsoleSetup(vm: LauncherViewModel, initial: String?) {
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            NoxButton("Tambah ROM", onClick = { chooser = true }, primary = true, icon = R.drawable.ic_plus, modifier = Modifier.fillMaxWidth())
-            NoxButton("Deteksi otomatis", onClick = { launchSafely { detectPicker.launch(null) } }, icon = R.drawable.ic_folder, modifier = Modifier.fillMaxWidth())
+            NoxButton(tr("Tambah ROM", "Add ROMs"), onClick = { chooser = true }, primary = true, icon = R.drawable.ic_plus, modifier = Modifier.fillMaxWidth())
+            NoxButton(tr("Deteksi otomatis", "Auto-detect"), onClick = { launchSafely { detectPicker.launch(null) } }, icon = R.drawable.ic_folder, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(6.dp))
-            if (active.isNotEmpty()) SectionLabel("Konsol kamu")
+            if (active.isNotEmpty()) SectionLabel(tr("Konsol kamu", "Your consoles"))
             active.forEach { p ->
                 ConsoleRow(p, counts[p.id] ?: 0, p.id == selected?.id) { selectedId = p.id }
             }
@@ -110,9 +112,9 @@ fun ConsoleSetup(vm: LauncherViewModel, initial: String?) {
         Box(Modifier.weight(1f).fillMaxHeight()) {
             if (selected == null) {
                 CenterMessage(
-                    "Belum ada ROM konsol",
-                    "Tambah ROM: pilih konsolnya, lalu folder tempat file game disimpan. " +
-                        "Deteksi otomatis: pilih folder induk (misalnya ROMs) yang berisi subfolder psp, ps2, gba, dan seterusnya.",
+                    tr("Belum ada ROM konsol", "No console ROMs yet"),
+                    tr("Tambah ROM: pilih konsolnya, lalu folder tempat file game disimpan. ", "Add ROMs: pick the console, then the folder that holds its game files. ") +
+                        tr("Deteksi otomatis: pilih folder induk (misalnya ROMs) yang berisi subfolder psp, ps2, gba, dan seterusnya.", "Auto-detect: pick a parent folder (such as ROMs) with subfolders named psp, ps2, gba and so on."),
                 )
             } else {
                 ConsoleDetail(vm, selected, counts[selected.id] ?: 0, onAddFolder = { pickFolderFor(selected.id) })
@@ -147,7 +149,7 @@ private fun ConsoleRow(platform: Platform, count: Int, selected: Boolean, onClic
         verticalArrangement = Arrangement.Center,
     ) {
         Text(platform.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text("$count game", fontSize = 12.sp, color = c.muted)
+        Text(tr("$count game", "${plural(count, "game")}"), fontSize = 12.sp, color = c.muted)
     }
 }
 
@@ -168,11 +170,11 @@ private fun ConsoleDetail(vm: LauncherViewModel, platform: Platform, count: Int,
     ) {
         Text(platform.name, fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 24.sp)
         Text(
-            "$count game  ·  format " + platform.extensions.joinToString(" ") { ".$it" },
+            tr("$count game  ·  format ", "${plural(count, "game")}  ·  formats ") + platform.extensions.joinToString(" ") { ".$it" },
             fontSize = 13.sp, color = c.muted,
         )
         Spacer(Modifier.height(4.dp))
-        SectionLabel("Folder ROM")
+        SectionLabel(tr("Folder ROM", "ROM folders"))
         folders.forEach { folder ->
             Row(
                 Modifier.fillMaxWidth().background(c.surface, RoundedCornerShape(8.dp)).padding(start = 12.dp),
@@ -181,18 +183,18 @@ private fun ConsoleDetail(vm: LauncherViewModel, platform: Platform, count: Int,
             ) {
                 NoxIcon(R.drawable.ic_folder, null, tint = c.muted, size = 18.dp)
                 Text(folder.label, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                NoxIconButton(R.drawable.ic_close, "Hapus folder ${folder.label}", onClick = { vm.removeFolder(folder) }, tint = c.muted)
+                NoxIconButton(R.drawable.ic_close, tr("Hapus folder ${folder.label}", "Remove folder ${folder.label}"), onClick = { vm.removeFolder(folder) }, tint = c.muted)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NoxButton("Tambah folder", onClick = onAddFolder, primary = folders.isEmpty(), icon = R.drawable.ic_plus)
+            NoxButton(tr("Tambah folder", "Add folder"), onClick = onAddFolder, primary = folders.isEmpty(), icon = R.drawable.ic_plus)
             NoxButton(
-                "Pindai ulang", onClick = { vm.rescan(platform.id) }, icon = R.drawable.ic_refresh,
+                tr("Pindai ulang", "Rescan"), onClick = { vm.rescan(platform.id) }, icon = R.drawable.ic_refresh,
                 enabled = folders.isNotEmpty() && scan !is ScanStatus.Scanning,
             )
         }
         ScanLine(scan)
-        if (folders.isEmpty()) Note("Semua folder ${platform.shortName} sudah dihapus. Konsol ini hilang dari daftar setelah kamu pindah halaman.")
+        if (folders.isEmpty()) Note(tr("Semua folder ${platform.shortName} sudah dihapus. Konsol ini hilang dari daftar setelah kamu pindah halaman.", "All ${platform.shortName} folders were removed. This console leaves the list once you change pages."))
 
         Spacer(Modifier.height(8.dp))
         SectionLabel("Emulator")
@@ -206,7 +208,7 @@ private fun ConsoleDetail(vm: LauncherViewModel, platform: Platform, count: Int,
                 onInstall = { emulator.packages.firstOrNull()?.let { vm.openStore(it, context) } },
             )
         }
-        Note("Kalau game tidak terbuka, pilih \"Pilih aplikasi tiap kali main\" lalu pilih emulatornya sendiri.")
+        Note(tr("Kalau game tidak terbuka, pilih \"Pilih aplikasi tiap kali main\" lalu pilih emulatornya sendiri.", "If a game will not open, choose \"Choose an app every time\" and pick the emulator yourself."))
     }
 }
 
@@ -231,8 +233,8 @@ internal fun NoxDialog(title: String, onDismiss: () -> Unit, content: @Composabl
 @Composable
 private fun ConsolePicker(counts: Map<String, Int>, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val c = Nox.colors
-    NoxDialog("ROM konsol apa?", onDismiss) {
-        Text("Setelah memilih, tentukan folder tempat file game-nya disimpan.", fontSize = 14.sp, color = c.muted)
+    NoxDialog(tr("ROM konsol apa?", "Which console?"), onDismiss) {
+        Text(tr("Setelah memilih, tentukan folder tempat file game-nya disimpan.", "Next, choose the folder that holds its game files."), fontSize = 14.sp, color = c.muted)
         FlowRow(
             Modifier.heightIn(max = 250.dp).verticalScroll(rememberScrollState()),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -250,12 +252,12 @@ private fun ConsolePicker(counts: Map<String, Int>, onPick: (String) -> Unit, on
                 ) {
                     Text(p.shortName, fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 17.sp)
                     val n = counts[p.id] ?: 0
-                    Text(if (n > 0) "$n game" else p.name, fontSize = 12.sp, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(if (n > 0) tr("$n game", "${plural(n, "game")}") else p.name, fontSize = 12.sp, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            NoxButton("Batal", onClick = onDismiss)
+            NoxButton(tr("Batal", "Cancel"), onClick = onDismiss)
         }
     }
 }
@@ -265,13 +267,13 @@ private fun DetectionDialog(vm: LauncherViewModel, detection: Detection?) {
     val c = Nox.colors
     when (detection) {
         null -> Unit
-        Detection.Running -> NoxDialog("Membaca folder", onDismiss = {}) {
+        Detection.Running -> NoxDialog(tr("Membaca folder", "Reading folder"), onDismiss = {}) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Spinner(20.dp)
-                Text("Mencari subfolder bernama konsol...", fontSize = 15.sp)
+                Text(tr("Mencari subfolder bernama konsol...", "Looking for subfolders named after consoles..."), fontSize = 15.sp)
             }
         }
-        is Detection.Found -> NoxDialog("Ditemukan ${detection.folders.size} konsol", onDismiss = { vm.dismissDetection() }) {
+        is Detection.Found -> NoxDialog(tr("Ditemukan ${detection.folders.size} konsol", "Found ${detection.folders.size} consoles"), onDismiss = { vm.dismissDetection() }) {
             Column(Modifier.heightIn(max = 220.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 detection.folders.forEach { d ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -282,24 +284,24 @@ private fun DetectionDialog(vm: LauncherViewModel, detection: Detection?) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
-                NoxButton("Batal", onClick = { vm.dismissDetection() })
-                NoxButton("Tambahkan semua", onClick = { vm.confirmDetection() }, primary = true)
+                NoxButton(tr("Batal", "Cancel"), onClick = { vm.dismissDetection() })
+                NoxButton(tr("Tambahkan semua", "Add all"), onClick = { vm.confirmDetection() }, primary = true)
             }
         }
-        Detection.Empty -> NoxDialog("Tidak ada folder konsol", onDismiss = { vm.dismissDetection() }) {
+        Detection.Empty -> NoxDialog(tr("Tidak ada folder konsol", "No console folders"), onDismiss = { vm.dismissDetection() }) {
             Text(
-                "Tidak ada subfolder dengan nama konsol yang dikenali, misalnya psx, ps2, psp, snes, gba, nds, n64, gc, wii, dc, atau 3ds. " +
-                    "Pakai Tambah ROM untuk memilih konsolnya sendiri.",
+                tr("Tidak ada subfolder dengan nama konsol yang dikenali, misalnya psx, ps2, psp, snes, gba, nds, n64, gc, wii, dc, atau 3ds. ", "No subfolder has a known console name, such as psx, ps2, psp, snes, gba, nds, n64, gc, wii, dc, switch or 3ds. ") +
+                    tr("Pakai Tambah ROM untuk memilih konsolnya sendiri.", "Use Add ROMs to pick the console yourself."),
                 fontSize = 14.sp, color = c.muted,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                NoxButton("Mengerti", onClick = { vm.dismissDetection() }, primary = true)
+                NoxButton(tr("Mengerti", "Got it"), onClick = { vm.dismissDetection() }, primary = true)
             }
         }
-        is Detection.Error -> NoxDialog("Gagal membaca folder", onDismiss = { vm.dismissDetection() }) {
+        is Detection.Error -> NoxDialog(tr("Gagal membaca folder", "Could not read the folder"), onDismiss = { vm.dismissDetection() }) {
             Text(detection.message, fontSize = 14.sp, color = c.err)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                NoxButton("Tutup", onClick = { vm.dismissDetection() }, primary = true)
+                NoxButton(tr("Tutup", "Close"), onClick = { vm.dismissDetection() }, primary = true)
             }
         }
     }
@@ -321,18 +323,18 @@ fun AboutSetup() {
             LogoMark(44.dp)
             Column {
                 Text("NoxVault", fontFamily = NoxFonts.display, fontWeight = FontWeight.Bold, fontSize = 24.sp)
-                Text("Versi $version", fontSize = 13.sp, color = c.muted)
+                Text(tr("Versi $version", "Version $version"), fontSize = 13.sp, color = c.muted)
             }
         }
         Spacer(Modifier.height(6.dp))
-        SectionLabel("Sumber")
-        AboutLine("Sampul", "libretro-thumbnails, SteamGridDB, IGDB")
-        AboutLine("Cara buka emulator", "Aturan peluncuran Android dari ES-DE (MIT)")
-        AboutLine("Efek suara", "Kenney Interface Sounds (CC0)")
-        AboutLine("Musik", "Nox Ambient, dibuat untuk NoxVault")
-        AboutLine("Font", "Barlow dan Barlow Semi Condensed (SIL OFL 1.1)")
+        SectionLabel(tr("Sumber", "Credits"))
+        AboutLine(tr("Sampul", "Covers"), "libretro-thumbnails, GameTDB, LaunchBox, SteamGridDB, IGDB")
+        AboutLine(tr("Cara buka emulator", "Emulator launch rules"), tr("Aturan peluncuran Android dari ES-DE (MIT)", "Android launch rules from ES-DE (MIT)"))
+        AboutLine(tr("Efek suara", "Sound effects"), "Kenney Interface Sounds (CC0)")
+        AboutLine(tr("Musik", "Music"), tr("Nox Ambient, dibuat untuk NoxVault", "Nox Ambient, made for NoxVault"))
+        AboutLine("Font", tr("Barlow dan Barlow Semi Condensed (SIL OFL 1.1)", "Barlow and Barlow Semi Condensed (SIL OFL 1.1)"))
         Spacer(Modifier.height(6.dp))
-        Note("Gambar sampul tetap milik pemegang hak ciptanya dan hanya diunduh untuk ditampilkan di perangkat ini. NoxVault tidak menyertakan game atau BIOS.")
+        Note(tr("Gambar sampul tetap milik pemegang hak ciptanya dan hanya diunduh untuk ditampilkan di perangkat ini. NoxVault tidak menyertakan game atau BIOS.", "Cover art belongs to its copyright holders and is only downloaded to show on this device. NoxVault does not include any games or BIOS files."))
         Spacer(Modifier.size(4.dp))
     }
 }

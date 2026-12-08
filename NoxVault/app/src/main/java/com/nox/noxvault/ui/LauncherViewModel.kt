@@ -41,6 +41,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.concurrent.TimeUnit
+import com.nox.noxvault.i18n.plural
+import com.nox.noxvault.i18n.tr
 
 sealed interface Screen {
     data object Home : Screen
@@ -226,7 +228,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             viewModelScope.launch {
                 kotlinx.coroutines.delay(300)
                 val n = container.videos.build(uri.toString()).values.distinct().size
-                notify(if (n == 0) "Tidak ada file video di folder itu." else "$n video ditemukan.", isError = n == 0)
+                notify(if (n == 0) tr("Tidak ada file video di folder itu.", "No video files in that folder.") else tr("$n video ditemukan.", "$n videos found."), isError = n == 0)
             }
         }
     }
@@ -234,7 +236,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun setCustomVideo(game: GameEntity, uri: Uri?) {
         viewModelScope.launch {
             repo.setCustomVideo(game.id, uri?.toString())
-            notify(if (uri == null) "Video pratinjau ${game.title} dihapus." else "Video pratinjau ${game.title} dipasang.")
+            notify(if (uri == null) tr("Video pratinjau ${game.title} dihapus.", "Preview video for ${game.title} removed.") else tr("Video pratinjau ${game.title} dipasang.", "Preview video for ${game.title} set."))
         }
     }
 
@@ -242,7 +244,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         } catch (_: android.content.ActivityNotFoundException) {
-            notify("Tidak ada aplikasi untuk membuka tautan ini.", isError = true)
+            notify(tr("Tidak ada aplikasi untuk membuka tautan ini.", "No app can open this link."), isError = true)
         }
     }
 
@@ -383,7 +385,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     private fun cycleView() {
         val all = GameView.entries
         setView(all[(settings.view.value.ordinal + 1) % all.size])
-        notify("Tampilan: ${settings.view.value.label}")
+        notify(tr("Tampilan: ${settings.view.value.label}", "View: ${settings.view.value.label}"))
     }
 
     fun openMenu(id: Long) {
@@ -471,9 +473,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     sfx(Sfx.BACK)
                     val store = emulator.packages.firstOrNull()
                     _message.value = if (installed == null && emulator.onPlayStore && store != null) {
-                        UiMessage(plan.reason, isError = true, actionLabel = "Pasang", action = MessageAction.OpenStore(store))
+                        UiMessage(plan.reason, isError = true, actionLabel = tr("Pasang", "Install"), action = MessageAction.OpenStore(store))
                     } else {
-                        UiMessage(plan.reason, isError = true, actionLabel = "Atur emulator", action = MessageAction.OpenSetup(platform.id))
+                        UiMessage(plan.reason, isError = true, actionLabel = tr("Atur emulator", "Set up emulator"), action = MessageAction.OpenSetup(platform.id))
                     }
                     return
                 }
@@ -489,11 +491,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 settings.sessionGame.set(game.id)
                 settings.sessionStart.set(System.currentTimeMillis())
                 viewModelScope.launch { repo.markPlayed(game.id) }
-                _message.value = UiMessage("Membuka ${game.title}")
+                _message.value = UiMessage(tr("Membuka ${game.title}", "Opening ${game.title}"))
             }
             is LaunchResult.Failed -> {
                 val action = if (game.platformId == Platforms.ANDROID_ID) null else MessageAction.OpenSetup(game.platformId)
-                _message.value = UiMessage(result.message, isError = true, actionLabel = action?.let { "Atur emulator" }, action = action)
+                _message.value = UiMessage(result.message, isError = true, actionLabel = action?.let { tr("Atur emulator", "Set up emulator") }, action = action)
             }
         }
     }
@@ -528,9 +530,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             repo.setCustomImage(game.id, value, background)
             notify(
                 when {
-                    value == null -> if (background) "Latar game dikembalikan." else "Sampul dikembalikan."
-                    background -> "Latar ${game.title} diganti."
-                    else -> "Sampul ${game.title} diganti."
+                    value == null -> if (background) tr("Latar game dikembalikan.", "Game background restored.") else tr("Sampul dikembalikan.", "Cover restored.")
+                    background -> tr("Latar ${game.title} diganti.", "Background for ${game.title} changed.")
+                    else -> tr("Sampul ${game.title} diganti.", "Cover for ${game.title} changed.")
                 },
             )
         }
@@ -540,7 +542,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun setLogo(game: GameEntity, value: String?) {
         viewModelScope.launch {
             repo.setCustomLogo(game.id, value)
-            notify(if (value == null) "Logo ${game.title} dikembalikan ke logo otomatis." else "Logo ${game.title} diganti.")
+            notify(if (value == null) tr("Logo ${game.title} dikembalikan ke logo otomatis.", "Logo for ${game.title} set back to the automatic logo.") else tr("Logo ${game.title} diganti.", "Logo for ${game.title} changed."))
         }
     }
 
@@ -548,7 +550,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
     fun setTextTitle(game: GameEntity, text: Boolean) {
         viewModelScope.launch {
             repo.setHideLogo(game.id, text)
-            notify(if (text) "${game.title} memakai judul teks." else "${game.title} memakai logo.")
+            notify(if (text) tr("${game.title} memakai judul teks.", "${game.title} now uses a text title.") else tr("${game.title} memakai logo.", "${game.title} now uses its logo."))
         }
     }
 
@@ -556,7 +558,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.resetArt(game.id)
             Jobs.fetchArt(getApplication())
-            notify("Mencari ulang gambar ${game.title}.")
+            notify(tr("Mencari ulang gambar ${game.title}.", "Searching images for ${game.title} again."))
         }
     }
 
@@ -583,7 +585,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val name = runCatching {
             getApplication<Application>().contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
                 ?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
-        }.getOrNull() ?: "File musik"
+        }.getOrNull() ?: tr("File musik", "Music file")
         settings.musicName.set(name)
         settings.musicUri.set(uri.toString())
         viewModelScope.launch {
@@ -604,7 +606,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     .mapNotNull { it.packageName }.toSet()
                 AppsState.Loaded(list, included)
             } catch (e: Exception) {
-                AppsState.Error("Daftar aplikasi tidak bisa dibaca.")
+                AppsState.Error(tr("Daftar aplikasi tidak bisa dibaca.", "Could not read the app list."))
             }
         }
     }
@@ -636,13 +638,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val status = try {
                 val r = block()
                 val restored = runCatching { container.backup.applyPending() }.getOrDefault(0)
-                if (restored > 0) notify("Data cadangan dipasang untuk $restored game.")
+                if (restored > 0) notify(tr("Data cadangan dipasang untuk $restored game.", "Backup data applied to ${plural(restored, "game")}."))
                 Jobs.fetchArt(getApplication())
                 ScanStatus.Done(r.found, r.failedFolders)
             } catch (e: SecurityException) {
-                ScanStatus.Error("Izin folder ditolak. Pilih ulang foldernya.")
+                ScanStatus.Error(tr("Izin folder ditolak. Pilih ulang foldernya.", "Folder permission was denied. Pick the folder again."))
             } catch (e: Exception) {
-                ScanStatus.Error("Pemindaian gagal: ${e.message ?: "kesalahan tidak dikenal"}")
+                ScanStatus.Error(tr("Pemindaian gagal: ${e.message ?: "kesalahan tidak dikenal"}", "Scan failed: ${e.message ?: "unknown error"}"))
             }
             _scan.update { it + (platformId to status) }
         }
@@ -665,9 +667,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                     Detection.Found(uri, found)
                 }
             } catch (e: SecurityException) {
-                Detection.Error("Izin folder ditolak. Coba pilih lagi.")
+                Detection.Error(tr("Izin folder ditolak. Coba pilih lagi.", "Folder permission was denied. Try picking it again."))
             } catch (e: Exception) {
-                Detection.Error("Folder tidak bisa dibaca.")
+                Detection.Error(tr("Folder tidak bisa dibaca.", "Could not read the folder."))
             }
         }
     }
@@ -706,8 +708,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             if (_online.value?.gameId != game.id) return@launch
             _online.value = when {
                 r.images.isNotEmpty() -> OnlineImages.Loaded(game.id, r.images, r.launchboxPage)
-                r.networkError -> OnlineImages.Failed(game.id, "Tidak bisa terhubung ke LaunchBox atau GameTDB. Cek internet lalu coba lagi.")
-                else -> OnlineImages.Failed(game.id, "Tidak ada gambar untuk judul ini di LaunchBox atau GameTDB.")
+                r.networkError -> OnlineImages.Failed(game.id, tr("Tidak bisa terhubung ke LaunchBox atau GameTDB. Cek internet lalu coba lagi.", "Could not reach LaunchBox or GameTDB. Check your connection and try again."))
+                else -> OnlineImages.Failed(game.id, tr("Tidak ada gambar untuk judul ini di LaunchBox atau GameTDB.", "LaunchBox and GameTDB have no images for this title."))
             }
         }
     }
@@ -750,14 +752,14 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         val clean = name.trim()
         if (clean.isEmpty()) return
         if (collections.value.any { it.name.equals(clean, ignoreCase = true) }) {
-            notify("Koleksi \"$clean\" sudah ada.", isError = true)
+            notify(tr("Koleksi \"$clean\" sudah ada.", "The collection \"$clean\" already exists."), isError = true)
             return
         }
         viewModelScope.launch {
             val id = repo.createCollection(clean)
             if (withGame != null) repo.setInCollection(id, withGame, true)
             sfx(Sfx.FAVORITE)
-            notify("Koleksi \"$clean\" dibuat.")
+            notify(tr("Koleksi \"$clean\" dibuat.", "Collection \"$clean\" created."))
         }
     }
 
@@ -773,7 +775,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.deleteCollection(id)
             sfx(Sfx.BACK)
-            notify("Koleksi \"$name\" dihapus. Game di dalamnya tidak ikut terhapus.")
+            notify(tr("Koleksi \"$name\" dihapus. Game di dalamnya tidak ikut terhapus.", "Collection \"$name\" deleted. Its games were not removed."))
         }
     }
 
@@ -792,9 +794,9 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 val r = container.backup.export(uri)
-                notify("Cadangan tersimpan: ${r.games} game, ${r.collections} koleksi, ${r.images} gambar.")
+                notify(tr("Cadangan tersimpan: ${r.games} game, ${r.collections} koleksi, ${r.images} gambar.", "Backup saved: ${plural(r.games, "game")}, ${plural(r.collections, "collection")}, ${plural(r.images, "image")}."))
             } catch (e: Exception) {
-                notify("Cadangan gagal disimpan: ${e.message ?: "kesalahan tidak dikenal"}", isError = true)
+                notify(tr("Cadangan gagal disimpan: ${e.message ?: "kesalahan tidak dikenal"}", "Could not save the backup: ${e.message ?: "unknown error"}"), isError = true)
             } finally {
                 _backupBusy.value = false
             }
@@ -808,13 +810,13 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val r = container.backup.restore(uri)
                 notify(
                     buildString {
-                        append("Dipulihkan untuk ${r.matched} game")
-                        if (r.waiting > 0) append(". ${r.waiting} game lagi dipasang setelah folder ROM-nya ditambahkan")
+                        append(tr("Dipulihkan untuk ${r.matched} game", "Restored for ${plural(r.matched, "game")}"))
+                        if (r.waiting > 0) append(tr(". ${r.waiting} game lagi dipasang setelah folder ROM-nya ditambahkan", ". ${r.waiting} more games will be restored once their ROM folders are added"))
                         append(".")
                     },
                 )
             } catch (e: Exception) {
-                notify(e.message ?: "File cadangan tidak bisa dibaca.", isError = true)
+                notify(e.message ?: tr("File cadangan tidak bisa dibaca.", "Could not read the backup file."), isError = true)
             } finally {
                 _backupBusy.value = false
             }
@@ -835,11 +837,11 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
                 val name = container.achievements.verify()
                 if (name != settings.raUser.value) settings.raUser.set(name)
                 val n = container.achievements.sync(games.value.orEmpty())
-                RaAccount.Done("Terhubung sebagai $name. $n game cocok dengan RetroAchievements.")
+                RaAccount.Done(tr("Terhubung sebagai $name. $n game cocok dengan RetroAchievements.", "Connected as $name. ${plural(n, "game")} matched on RetroAchievements."))
             } catch (e: IllegalStateException) {
-                RaAccount.Failed(e.message ?: "Gagal terhubung.")
+                RaAccount.Failed(e.message ?: tr("Gagal terhubung.", "Could not connect."))
             } catch (e: Exception) {
-                RaAccount.Failed("Tidak bisa terhubung ke RetroAchievements. Cek internet lalu coba lagi.")
+                RaAccount.Failed(tr("Tidak bisa terhubung ke RetroAchievements. Cek internet lalu coba lagi.", "Could not reach RetroAchievements. Check your connection and try again."))
             }
         }
     }
@@ -852,8 +854,8 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val result = runCatching { container.achievements.sync(games.value.orEmpty()) }
             if (!quiet) {
                 _raAccount.value = result.fold(
-                    { RaAccount.Done("Diperbarui. $it game cocok dengan RetroAchievements.") },
-                    { RaAccount.Failed("Gagal memperbarui. Cek internet lalu coba lagi.") },
+                    { RaAccount.Done(tr("Diperbarui. $it game cocok dengan RetroAchievements.", "Updated. ${plural(it, "game")} matched on RetroAchievements.")) },
+                    { RaAccount.Failed(tr("Gagal memperbarui. Cek internet lalu coba lagi.", "Update failed. Check your connection and try again.")) },
                 )
             }
         }
@@ -863,7 +865,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             container.achievements.disconnect()
             _raAccount.value = RaAccount.Idle
-            notify("Akun RetroAchievements dilepas.")
+            notify(tr("Akun RetroAchievements dilepas.", "RetroAchievements account disconnected."))
         }
     }
 
@@ -877,7 +879,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val state = try {
                 RaDetailState.Loaded(container.achievements.detail(raId))
             } catch (e: Exception) {
-                RaDetailState.Failed("Daftar achievement tidak bisa dimuat.")
+                RaDetailState.Failed(tr("Daftar achievement tidak bisa dimuat.", "Could not load the achievement list."))
             }
             if (_raDetail.value?.first == raId) _raDetail.value = raId to state
         }

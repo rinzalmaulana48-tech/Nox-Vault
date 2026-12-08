@@ -37,6 +37,7 @@ import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
+import com.nox.noxvault.i18n.tr
 
 /** Menu cepat untuk satu game: muncul saat game ditahan atau tombol X ditekan. */
 @Composable
@@ -55,7 +56,8 @@ fun GameMenu(vm: LauncherViewModel, game: GameEntity) {
                 .padding(20.dp),
             horizontalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            GameCover(vm, game, modifier = Modifier.size(144.dp, 192.dp).clip(RoundedCornerShape(10.dp)))
+            val (coverWidth, coverHeight) = Covers.style.fit(240.dp, 192.dp)
+            GameCover(vm, game, modifier = Modifier.size(coverWidth, coverHeight).clip(RoundedCornerShape(10.dp)))
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Text(platform?.name ?: game.platformId, fontSize = 13.sp, color = c.muted)
                 Text(
@@ -64,32 +66,32 @@ fun GameMenu(vm: LauncherViewModel, game: GameEntity) {
                 )
                 val info = listOfNotNull(
                     lastPlayedText(game.lastPlayed),
-                    playTimeText(game.playMinutes)?.let { "$it main" },
+                    playTimeText(game.playMinutes)?.let { tr("$it main", "$it played") },
                 ).joinToString("  ·  ")
                 Text(info, fontSize = 13.sp, color = c.muted)
                 Spacer(Modifier.height(12.dp))
-                MenuItem(R.drawable.ic_play, "Main", primary = true, modifier = Modifier.focusRequester(first)) { vm.play(game, context) }
-                MenuItem(R.drawable.ic_info, "Detail dan gambar") { vm.menuOpen(Screen.Detail(game.id)) }
+                MenuItem(R.drawable.ic_play, tr("Main", "Play"), primary = true, modifier = Modifier.focusRequester(first)) { vm.play(game, context) }
+                MenuItem(R.drawable.ic_info, tr("Detail dan gambar", "Details and images")) { vm.menuOpen(Screen.Detail(game.id)) }
                 MenuItem(
                     if (game.isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star,
-                    if (game.isFavorite) "Hapus dari favorit" else "Tambah ke favorit",
+                    if (game.isFavorite) tr("Hapus dari favorit", "Remove from favorites") else tr("Tambah ke favorit", "Add to favorites"),
                 ) { vm.toggleFavorite(game.id) }
-                MenuItem(R.drawable.ic_collection, "Koleksi") { vm.openCollections(game.id) }
+                MenuItem(R.drawable.ic_collection, tr("Koleksi", "Collections")) { vm.openCollections(game.id) }
                 game.videoUrl?.let { url ->
-                    MenuItem(R.drawable.ic_video, "Tonton trailer") {
+                    MenuItem(R.drawable.ic_video, tr("Tonton trailer", "Watch trailer")) {
                         vm.closeMenu()
                         vm.openUrl(url, context)
                     }
                 }
                 if (game.packageName != null) {
-                    MenuItem(R.drawable.ic_phone, "Info aplikasi") {
+                    MenuItem(R.drawable.ic_phone, tr("Info aplikasi", "App info")) {
                         vm.closeMenu()
                         vm.openAppInfo(game.packageName, context)
                     }
                 } else {
-                    MenuItem(R.drawable.ic_gamepad, "Ganti emulator") { vm.menuOpen(Screen.Setup(game.platformId)) }
+                    MenuItem(R.drawable.ic_gamepad, tr("Ganti emulator", "Change emulator")) { vm.menuOpen(Screen.Setup(game.platformId)) }
                 }
-                MenuItem(R.drawable.ic_close, "Tutup") { vm.closeMenu() }
+                MenuItem(R.drawable.ic_close, tr("Tutup", "Close")) { vm.closeMenu() }
             }
         }
     }

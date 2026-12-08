@@ -62,6 +62,7 @@ import com.nox.noxvault.ui.theme.NoxFonts
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
+import com.nox.noxvault.i18n.tr
 
 // Galeri: sampul besar di kiri, bisa digeser
 
@@ -71,7 +72,9 @@ fun GalleryView(vm: LauncherViewModel, games: List<GameEntity>, focused: GameEnt
     val titleColor = if (c.isDark) c.ring else c.ink
     BoxWithConstraints(Modifier.fillMaxSize()) {
         // Tinggi sampul menyesuaikan layar: ponsel landscape yang pendek tetap muat judul dan baris info.
-        val big = (maxHeight - 112.dp).coerceIn(128.dp, 250.dp)
+        val style = Covers.style
+        // Bentuk lebar dibatasi lebar layar supaya sampul terpilih dan tetangganya tetap terlihat.
+        val big = (maxHeight - 112.dp).coerceIn(128.dp, 250.dp).coerceAtMost(maxWidth * 0.42f / style.ratio)
         val short = maxHeight < 300.dp
         val width = maxWidth
         Column(Modifier.fillMaxSize().padding(top = 2.dp)) {
@@ -106,7 +109,7 @@ private fun Carousel(vm: LauncherViewModel, games: List<GameEntity>, focusedId: 
     val scale = 1.4f
     val gap = 14.dp
     val smallHeight = bigHeight / scale
-    val smallWidth = smallHeight * 0.75f
+    val smallWidth = Covers.style.widthFor(smallHeight)
     val slotPx = with(density) { (smallWidth + gap).toPx() }
     val extraPx = with(density) { smallWidth.toPx() * (scale - 1f) }
     val loadPx = with(density) { (smallWidth * scale).roundToPx() }
@@ -196,22 +199,21 @@ private fun MetaRow(vm: LauncherViewModel, game: GameEntity) {
 private fun metaItems(vm: LauncherViewModel, game: GameEntity, ra: com.nox.noxvault.data.db.RaGameEntity?): List<Pair<String, String>> {
     val out = mutableListOf<Pair<String, String>>()
     // Progres achievement di depan: info yang berubah tiap kali main.
-    ra?.let { out += "Achievement" to "${it.earned}/${it.total}" }
-    releaseText(game.releaseDate)?.let { out += "Rilis" to it }
+    ra?.let { out += tr("Achievement", "Achievements") to "${it.earned}/${it.total}" }
+    releaseText(game.releaseDate)?.let { out += tr("Rilis", "Released") to it }
     game.genre?.takeIf { it.isNotBlank() }?.let { out += "Genre" to it }
     game.developer?.takeIf { it.isNotBlank() }?.let { out += "Developer" to it }
     game.publisher?.takeIf { it.isNotBlank() }?.let { out += "Publisher" to it }
     val platform = Platforms.byId(game.platformId)
     if (out.size < 4) out += "Platform" to (platform?.name ?: game.platformId)
-    if (out.size < 4) out += "Terakhir main" to shortPlayed(game)
-    playTimeText(game.playMinutes)?.let { if (out.size < 4) out += "Waktu main" to it }
-    if (out.size < 4 && game.packageName == null) out += "Ukuran" to sizeText(game.sizeBytes)
+    if (out.size < 4) out += tr("Terakhir main", "Last played") to shortPlayed(game)
+    playTimeText(game.playMinutes)?.let { if (out.size < 4) out += tr("Waktu main", "Play time") to it }
+    if (out.size < 4 && game.packageName == null) out += tr("Ukuran", "Size") to sizeText(game.sizeBytes)
     if (out.size < 4 && platform != null && !platform.isAndroid) out += "Emulator" to vm.emulatorFor(platform).name
     return out.take(4)
 }
 
-private fun shortPlayed(game: GameEntity) =
-    lastPlayedText(game.lastPlayed).removePrefix("Terakhir dimainkan ").replaceFirstChar { it.uppercase() }
+private fun shortPlayed(game: GameEntity) = lastPlayedText(game.lastPlayed, short = true)
 
 /** Gulir ke game yang diminta tombol Acak. */
 @Composable
@@ -236,9 +238,12 @@ fun GridView(vm: LauncherViewModel, games: List<GameEntity>, focusedId: Long) {
     ScrollRequests(games, { state.animateScrollToItem(it) }, vm)
     val c = Nox.colors
     val shape = RoundedCornerShape(8.dp)
+    val style = Covers.style
+    // Lebar sel mengikuti bentuk: sampul lebar butuh sel lebih lebar supaya tingginya tidak terlalu kecil.
+    val cell = (if (style.wide) 150.dp * style.ratio / 1.333f else 112.dp * style.ratio / 0.75f).coerceIn(92.dp, 220.dp) * style.scale
     LazyVerticalGrid(
         state = state,
-        columns = GridCells.Adaptive(112.dp),
+        columns = GridCells.Adaptive(cell),
         contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -251,7 +256,7 @@ fun GridView(vm: LauncherViewModel, games: List<GameEntity>, focusedId: Long) {
                     vm, game, compact = true,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .aspectRatio(0.75f)
+                        .aspectRatio(style.ratio)
                         .then(if (index == start) Modifier.focusRequester(requester) else Modifier)
                         .then(if (selected) Modifier.border(3.dp, c.ring, shape) else Modifier)
                         .gameTile(shape, game.title, { vm.focus(game.id) }, { vm.play(game, context) }, { vm.openMenu(game.id) }),
@@ -274,7 +279,7 @@ fun BubbleView(vm: LauncherViewModel, games: List<GameEntity>, focusedId: Long) 
     val context = LocalContext.current
     val c = Nox.colors
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val bubble = 92.dp
+        val bubble = 92.dp * Covers.style.scale
         val cell = bubble + 26.dp
         val columns = ((maxWidth - 48.dp) / cell).toInt().coerceAtLeast(2)
         val rows = remember(games, columns) { games.chunked(columns) }
@@ -353,17 +358,17 @@ fun ListView(vm: LauncherViewModel, games: List<GameEntity>, focusedId: Long) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                GameCover(vm, game, compact = true, thumb = true, modifier = Modifier.size(42.dp, 56.dp).background(c.surface2, RoundedCornerShape(5.dp)))
+                GameCover(vm, game, compact = true, thumb = true, modifier = Modifier.size(Covers.style.widthFor(56.dp).coerceAtMost(100.dp), 56.dp).background(c.surface2, RoundedCornerShape(5.dp)))
                 Column(Modifier.weight(1f)) {
                     Text(game.title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val sub = listOfNotNull(
                         platform?.shortName,
                         shortPlayed(game),
-                        playTimeText(game.playMinutes)?.let { "$it main" },
+                        playTimeText(game.playMinutes)?.let { tr("$it main", "$it played") },
                     ).joinToString("  ·  ")
                     Text(sub, fontSize = 13.sp, color = c.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-                if (game.isFavorite) NoxIcon(R.drawable.ic_star_filled, "Favorit", tint = c.ring, size = 18.dp)
+                if (game.isFavorite) NoxIcon(R.drawable.ic_star_filled, tr("Favorit", "Favorites"), tint = c.ring, size = 18.dp)
                 NoxIcon(R.drawable.ic_play, null, tint = if (selected) c.ink else c.muted, size = 18.dp)
             }
         }
@@ -380,6 +385,9 @@ fun ShelfView(vm: LauncherViewModel, games: List<GameEntity>, focusedId: Long, t
     val requester = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
     val shape = RoundedCornerShape(8.dp)
+    val style = Covers.style
+    val tileHeight = (if (style.wide) 96.dp else 128.dp) * style.scale
+    val tileWidth = style.widthFor(tileHeight)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(top = 2.dp, bottom = 12.dp),
@@ -397,11 +405,11 @@ fun ShelfView(vm: LauncherViewModel, games: List<GameEntity>, focusedId: Long, t
                 ) {
                     items(row, key = { it.id }) { game ->
                         val selected = game.id == focusedId
-                        Column(Modifier.width(96.dp)) {
+                        Column(Modifier.width(tileWidth)) {
                             GameCover(
                                 vm, game, compact = true,
                                 modifier = Modifier
-                                    .size(96.dp, 128.dp)
+                                    .size(tileWidth, tileHeight)
                                     .then(if (shelfIndex == 0 && game == row.first()) Modifier.focusRequester(requester) else Modifier)
                                     .then(if (selected) Modifier.border(3.dp, c.ring, shape) else Modifier)
                                     .gameTile(shape, game.title, { vm.focus(game.id) }, { vm.play(game, context) }, { vm.openMenu(game.id) }),
@@ -426,8 +434,8 @@ private fun shelvesFor(games: List<GameEntity>, tab: String): List<Pair<String, 
         return Platforms.all.mapNotNull { p -> byPlatform[p.id]?.let { p.name to it } }
     }
     return listOfNotNull(
-        games.filter { it.isFavorite }.takeIf { it.isNotEmpty() }?.let { "Favorit" to it },
-        games.filter { it.lastPlayed != null }.sortedByDescending { it.lastPlayed }.takeIf { it.isNotEmpty() }?.let { "Pernah dimainkan" to it },
-        games.filter { it.lastPlayed == null }.takeIf { it.isNotEmpty() }?.let { "Belum dimainkan" to it },
+        games.filter { it.isFavorite }.takeIf { it.isNotEmpty() }?.let { tr("Favorit", "Favorites") to it },
+        games.filter { it.lastPlayed != null }.sortedByDescending { it.lastPlayed }.takeIf { it.isNotEmpty() }?.let { tr("Pernah dimainkan", "Played") to it },
+        games.filter { it.lastPlayed == null }.takeIf { it.isNotEmpty() }?.let { tr("Belum dimainkan", "Not played yet") to it },
     )
 }
