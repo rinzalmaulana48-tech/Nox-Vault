@@ -209,6 +209,20 @@ class LaunchBox {
             "megadrive" to "Sega Genesis",
             "gamegear" to "Sega Game Gear",
             "saturn" to "Sega Saturn",
+            "psvita" to "Sony Playstation Vita",
+            "segacd" to "Sega CD",
+            "sega32x" to "Sega 32X",
+            "arcade" to "Arcade",
+            "neogeo" to "SNK Neo Geo AES",
+            "pce" to "NEC TurboGrafx-16",
+            "ngp" to "SNK Neo Geo Pocket Color",
+            "wonderswan" to "WonderSwan Color",
+            "lynx" to "Atari Lynx",
+            "atari2600" to "Atari 2600",
+            "virtualboy" to "Nintendo Virtual Boy",
+            "3do" to "3DO Interactive Multiplayer",
+            "msx" to "Microsoft MSX",
+            "c64" to "Commodore 64",
         )
     }
 }

@@ -36,6 +36,7 @@ class GameLauncher(private val apps: InstalledApps) {
             spec.categories.forEach { addCategory(it) }
             spec.stringExtras.forEach { (k, v) -> putExtra(k, v) }
             spec.boolExtras.forEach { (k, v) -> putExtra(k, v) }
+            spec.arrayExtras.forEach { (k, v) -> putExtra(k, v.toTypedArray()) }
             if (uri != null) {
                 // ClipData ikut membawa izin baca, juga untuk emulator yang menerima URI lewat extra.
                 clipData = ClipData.newRawUri("rom", uri)

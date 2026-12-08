@@ -24,6 +24,16 @@ sealed interface LaunchStyle {
     /** RetroArch butuh path file asli dan nama core libretro. */
     data class RetroArch(val core: String) : LaunchStyle
 
+    /**
+     * Game yang sudah dipasang di dalam emulator dan dibuka lewat Title ID, seperti Vita3K:
+     * extra array `arrayExtra` berisi [flag, titleId]. Action diberi akhiran Title ID kalau actionPrefix diisi.
+     */
+    data class TitleId(
+        val arrayExtra: String = "AppStartParameters",
+        val flag: String = "-r",
+        val actionPrefix: String? = null,
+    ) : LaunchStyle
+
     /** Android menampilkan daftar aplikasi yang bisa membuka file. */
     data object Chooser : LaunchStyle
 
@@ -405,6 +415,79 @@ object Emulators {
             direct(),
         ),
         ra("retroarch_dc", "Flycast", "flycast"),
+        Emulator(
+            "retroarch_segacd", "RetroArch, core Genesis Plus GX", retroarch, LaunchStyle.RetroArch("genesis_plus_gx"),
+            noteId = "Butuh BIOS Sega CD di folder system RetroArch.",
+            nameEn = "RetroArch, Genesis Plus GX core", noteEn = "Needs the Sega CD BIOS in RetroArch's system folder.",
+        ),
+        // PlayStation Vita: game dipasang dulu di emulator, lalu dibuka lewat Title ID.
+        Emulator(
+            "vita3k", "Vita3K / Vita3K Plus",
+            listOf(
+                t("org.vita3k.emulator", ".Emulator"),
+                t("org.vita3k.emulator.ikhoeyZX", "org.vita3k.emulator.Emulator"),
+            ),
+            LaunchStyle.TitleId(actionPrefix = "LAUNCH_"),
+            noteId = "Pasang game (.vpk atau .pkg) di Vita3K dulu. Vita3K Plus memakai paket yang sama. " + OUTSIDE_STORE,
+            noteEn = "Install the game (.vpk or .pkg) in Vita3K first. Vita3K Plus uses the same package. " + OUTSIDE_STORE_EN,
+            onPlayStore = false,
+        ),
+        Emulator(
+            "vita3k_zm", "Vita3K+ ZM",
+            listOf(
+                t("org.vita3kplus.emulator", "org.vita3k.emulator.Emulator"),
+                t("org.vita3kplus.emulator.nightly", "org.vita3k.emulator.Emulator"),
+            ),
+            LaunchStyle.TitleId(actionPrefix = "LAUNCH_"),
+            noteId = "Turunan Vita3K Plus. Pasang game di dalamnya dulu. " + OUTSIDE_STORE,
+            noteEn = "Vita3K Plus fork. Install the game inside it first. " + OUTSIDE_STORE_EN,
+            onPlayStore = false,
+        ),
+        Emulator(
+            "emucorev", "EmuCoreV",
+            listOf(t("com.sbro.emucorev", ".core.vita.Emulator")),
+            LaunchStyle.TitleId(),
+            noteId = "Turunan Vita3K. Pasang game di dalamnya dulu. " + OUTSIDE_STORE,
+            noteEn = "Vita3K fork. Install the game inside it first. " + OUTSIDE_STORE_EN,
+            onPlayStore = false,
+        ),
+        // Arcade dan Neo Geo
+        Emulator(
+            "mame4droid_2024", "MAME4droid 2024",
+            listOf(t("com.seleuco.mame4d2024", "com.seleuco.mame4droid.MAME4droid")),
+            direct(),
+            noteId = "Pakai ROM set MAME terbaru. BIOS seperti neogeo.zip ditaruh di folder ROM yang sama.",
+            noteEn = "Uses current MAME ROM sets. Put BIOS files such as neogeo.zip in the same ROM folder.",
+        ),
+        Emulator(
+            "mame4droid", "MAME4droid (0.139)",
+            listOf(t("com.seleuco.mame4droid", ".MAME4droid")),
+            direct(),
+            noteId = "Untuk ROM set MAME 0.139.",
+            noteEn = "For MAME 0.139 ROM sets.",
+        ),
+        Emulator("neo_emu", "NEO.emu", listOf(t("com.explusalpha.NeoEmu", IMAGINE)), direct()),
+        ra("retroarch_fbneo", "FinalBurn Neo", "fbneo"),
+        ra("retroarch_mame2003", "MAME 2003-Plus", "mame2003_plus"),
+        // NEC dan SNK genggam, Bandai, Atari
+        Emulator("pce_emu", "PCE.emu", listOf(t("com.PceEmu", IMAGINE), t("com.explusalpha.PceEmu", IMAGINE)), direct()),
+        ra("retroarch_pce", "Beetle PCE FAST", "mednafen_pce_fast"),
+        Emulator("ngp_emu", "NGP.emu", listOf(t("com.explusalpha.NgpEmu", IMAGINE)), direct()),
+        ra("retroarch_ngp", "Beetle NeoPop", "mednafen_ngp"),
+        Emulator("swan_emu", "Swan.emu", listOf(t("com.explusalpha.SwanEmu", IMAGINE)), direct()),
+        ra("retroarch_wswan", "Beetle WonderSwan", "mednafen_wswan"),
+        Emulator("lynx_emu", "Lynx.emu", listOf(t("com.explusalpha.LynxEmu", IMAGINE)), direct()),
+        ra("retroarch_lynx", "Handy", "handy"),
+        Emulator("a2600_emu", "2600.emu", listOf(t("com.explusalpha.A2600Emu", IMAGINE)), direct()),
+        ra("retroarch_stella", "Stella", "stella"),
+        // Komputer lama
+        Emulator("msx_emu", "MSX.emu", listOf(t("com.explusalpha.MsxEmu", IMAGINE)), direct()),
+        ra("retroarch_bluemsx", "blueMSX", "bluemsx"),
+        Emulator("c64_emu", "C64.emu", listOf(t("com.explusalpha.C64Emu", IMAGINE)), direct()),
+        ra("retroarch_vice", "VICE x64sc", "vice_x64sc"),
+        // Lainnya
+        ra("retroarch_vb", "Beetle VB", "mednafen_vb"),
+        ra("retroarch_3do", "Opera", "opera"),
         Emulator(
             "chooser", "Pilih aplikasi tiap kali main",
             emptyList(),

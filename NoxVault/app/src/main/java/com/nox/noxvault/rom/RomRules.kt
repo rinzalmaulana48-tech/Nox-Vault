@@ -206,6 +206,20 @@ object RomRules {
         alias("megadrive", "megadrive", "md", "genesis", "segagenesis", "segamegadrive", "megadrivegenesis", "segamegadrivegenesis")
         alias("gamegear", "gamegear", "gg", "segagamegear")
         alias("saturn", "saturn", "segasaturn")
+        alias("psvita", "psvita", "vita", "psv", "playstationvita", "sonyplaystationvita")
+        alias("segacd", "segacd", "megacd", "scd", "segamegacd", "segamegacdsegacd")
+        alias("sega32x", "sega32x", "32x", "segagenesis32x")
+        alias("arcade", "arcade", "mame", "fbneo", "fba", "finalburnneo", "cps1", "cps2", "cps3")
+        alias("neogeo", "neogeo", "snkneogeo", "neogeoaes", "neogeomvs")
+        alias("pce", "pce", "pcengine", "tg16", "turbografx16", "turbografx", "necpcengine", "necpcenginetg16", "necpcengineturbografx16", "pcenginecd", "tgcd", "supergrafx")
+        alias("ngp", "ngp", "ngpc", "neogeopocket", "neogeopocketcolor", "snkneogeopocket", "snkneogeopocketcolor")
+        alias("wonderswan", "wonderswan", "ws", "wsc", "wonderswancolor", "bandaiwonderswan", "bandaiwonderswancolor")
+        alias("lynx", "lynx", "atarilynx")
+        alias("atari2600", "atari2600", "2600", "a2600", "vcs")
+        alias("virtualboy", "virtualboy", "vb", "nintendovirtualboy")
+        alias("3do", "3do", "panasonic3do", "the3docompany3do")
+        alias("msx", "msx", "msx1", "msx2", "microsoftmsx", "microsoftmsx2")
+        alias("c64", "c64", "commodore64", "commodore")
     }
 
     /** Nama folder seperti "psp", "PS2", "GameCube", atau "Nintendo - Game Boy Advance" menjadi ID platform. */

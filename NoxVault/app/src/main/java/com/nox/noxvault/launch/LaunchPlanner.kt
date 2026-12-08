@@ -9,6 +9,8 @@ data class RomRef(
     val documentUri: String,
     val documentId: String,
     val authority: String?,
+    /** Title ID untuk emulator yang membuka game terpasang (PS Vita), misalnya "PCSE00120". */
+    val titleId: String? = null,
 )
 
 /** Rencana intent yang masih murni data, supaya bisa diuji tanpa perangkat. */
@@ -20,6 +22,7 @@ data class LaunchSpec(
     val dataUri: String?,
     val stringExtras: Map<String, String> = emptyMap(),
     val boolExtras: Map<String, Boolean> = emptyMap(),
+    val arrayExtras: Map<String, List<String>> = emptyMap(),
     val categories: List<String> = emptyList(),
     val grantUri: String? = null,
     val useChooser: Boolean = false,
@@ -82,6 +85,23 @@ object LaunchPlanner {
                             "LIBRETRO" to "/data/data/$installedPackage/cores/${style.core}_libretro_android.so",
                             "CONFIGFILE" to "/storage/emulated/0/Android/data/$installedPackage/files/retroarch.cfg",
                         ),
+                    ),
+                )
+            }
+            is LaunchStyle.TitleId -> {
+                val id = rom.titleId ?: return LaunchPlan.Failed(
+                    tr(
+                        "Title ID game ini tidak ditemukan. Beri nama file dengan Title ID, misalnya \"Persona 4 Golden [PCSE00120].psvita\", atau tulis Title ID di dalam file .psvita.",
+                        "This game's Title ID wasn't found. Put the Title ID in the file name, for example \"Persona 4 Golden [PCSE00120].psvita\", or write it inside the .psvita file.",
+                    ),
+                )
+                LaunchPlan.Ready(
+                    LaunchSpec(
+                        action = style.actionPrefix?.let { it + id } ?: ACTION_MAIN,
+                        packageName = installedPackage,
+                        classNames = classes,
+                        dataUri = null,
+                        arrayExtras = mapOf(style.arrayExtra to listOf(style.flag, id)),
                     ),
                 )
             }

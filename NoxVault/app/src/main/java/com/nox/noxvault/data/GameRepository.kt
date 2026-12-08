@@ -167,10 +167,19 @@ class GameRepository(
         val existing = games.byPlatform(platformId).associateBy { it.sourceKey }
         val now = System.currentTimeMillis()
         val rows = found.distinctBy { it.second.documentUri }.map { (folder, rom) ->
-            val title = RomRules.cleanTitle(rom.fileName, rom.parentName)
-            existing[rom.documentUri]?.copy(
+            val old = existing[rom.documentUri]
+            // PS Vita: Title ID (dan judul dari param.sfo) dibaca sekali saat file pertama kali ditemukan
+            // atau ukurannya berubah, supaya pemindaian ulang tetap cepat.
+            val vita = if (platform.usesTitleId && (old == null || old.titleId == null || old.sizeBytes != rom.sizeBytes || old.fileName != rom.fileName)) {
+                scanner.vitaInfo(rom.documentUri, rom.fileName)
+            } else {
+                null
+            }
+            val title = vita?.title ?: if (platform.usesTitleId && old != null && old.fileName == rom.fileName) old.title else RomRules.cleanTitle(rom.fileName, rom.parentName)
+            val titleId = vita?.titleId ?: old?.titleId
+            old?.copy(
                 title = title, romDocId = rom.documentId, fileName = rom.fileName,
-                sizeBytes = rom.sizeBytes, folderUri = folder.treeUri,
+                sizeBytes = rom.sizeBytes, folderUri = folder.treeUri, titleId = titleId,
             ) ?: GameEntity(
                 platformId = platformId,
                 sourceKey = rom.documentUri,
@@ -181,6 +190,7 @@ class GameRepository(
                 sizeBytes = rom.sizeBytes,
                 folderUri = folder.treeUri,
                 addedAt = now,
+                titleId = titleId,
             )
         }
         val keep = rows.map { it.sourceKey }.toSet()

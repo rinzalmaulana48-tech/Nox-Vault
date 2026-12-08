@@ -16,12 +16,15 @@ data class Platform(
     val name: String get() = if (isAndroid) tr(baseName, "Android games") else baseName
     /** Platform yang memakai daftar disk .m3u: file disk yang disebut di dalamnya disembunyikan. */
     val usesM3u: Boolean get() = "m3u" in extensions
+    /** Game dibuka lewat Title ID yang sudah terpasang di emulator (PS Vita), bukan lewat file. */
+    val usesTitleId: Boolean get() = id == Platforms.VITA_ID
 }
 
 object Platforms {
     const val RECENT_ID = "recent"
     const val FAVORITES_ID = "favorites"
     const val ANDROID_ID = "android"
+    const val VITA_ID = "psvita"
 
     val android = Platform(ANDROID_ID, "Game Android", "Android", emptySet(), emptyList())
 
@@ -44,6 +47,12 @@ object Platforms {
             setOf("iso", "cso", "chd", "pbp"),
             listOf("ppsspp", "retroarch_psp", "chooser"),
             "Sony_-_PlayStation_Portable",
+        ),
+        Platform(
+            Platforms.VITA_ID, "PlayStation Vita", "Vita",
+            setOf("psvita", "vpk"),
+            listOf("vita3k", "vita3k_zm", "emucorev"),
+            "Sony_-_PlayStation_Vita",
         ),
         Platform(
             "ps3", "PlayStation 3", "PS3",
@@ -150,6 +159,84 @@ object Platforms {
             setOf("cdi", "gdi", "chd", "cue", "m3u"),
             listOf("redream", "flycast", "retroarch_dc", "chooser"),
             "Sega_-_Dreamcast",
+        ),
+        Platform(
+            "segacd", "Sega CD / Mega-CD", "SCD",
+            setOf("cue", "chd", "iso", "m3u"),
+            listOf("md_emu", "retroarch_segacd", "retroarch_picodrive", "chooser"),
+            "Sega_-_Mega-CD_-_Sega_CD",
+        ),
+        Platform(
+            "sega32x", "Sega 32X", "32X",
+            setOf("32x", "zip"),
+            listOf("retroarch_picodrive", "chooser"),
+            "Sega_-_32X",
+        ),
+        Platform(
+            "arcade", "Arcade (MAME / FBNeo)", "Arcade",
+            setOf("zip", "7z"),
+            listOf("mame4droid_2024", "mame4droid", "retroarch_fbneo", "retroarch_mame2003", "neo_emu", "chooser"),
+            "MAME",
+        ),
+        Platform(
+            "neogeo", "Neo Geo", "NeoGeo",
+            setOf("zip", "7z", "neo"),
+            listOf("neo_emu", "mame4droid_2024", "retroarch_fbneo", "chooser"),
+            "SNK_-_Neo_Geo",
+        ),
+        Platform(
+            "pce", "PC Engine / TurboGrafx-16", "PCE",
+            setOf("pce", "sgx", "cue", "chd", "ccd", "m3u", "zip"),
+            listOf("pce_emu", "retroarch_pce", "chooser"),
+            "NEC_-_PC_Engine_-_TurboGrafx_16",
+        ),
+        Platform(
+            "ngp", "Neo Geo Pocket / Color", "NGP",
+            setOf("ngp", "ngc", "ngpc", "npc", "zip"),
+            listOf("ngp_emu", "retroarch_ngp", "chooser"),
+            "SNK_-_Neo_Geo_Pocket_Color",
+        ),
+        Platform(
+            "wonderswan", "WonderSwan / Color", "WS",
+            setOf("ws", "wsc", "pc2", "zip"),
+            listOf("swan_emu", "retroarch_wswan", "chooser"),
+            "Bandai_-_WonderSwan_Color",
+        ),
+        Platform(
+            "lynx", "Atari Lynx", "Lynx",
+            setOf("lnx", "lyx", "o", "zip"),
+            listOf("lynx_emu", "retroarch_lynx", "chooser"),
+            "Atari_-_Lynx",
+        ),
+        Platform(
+            "atari2600", "Atari 2600", "2600",
+            setOf("a26", "bin", "zip"),
+            listOf("a2600_emu", "retroarch_stella", "chooser"),
+            "Atari_-_2600",
+        ),
+        Platform(
+            "virtualboy", "Virtual Boy", "VB",
+            setOf("vb", "vboy", "zip"),
+            listOf("retroarch_vb", "chooser"),
+            "Nintendo_-_Virtual_Boy",
+        ),
+        Platform(
+            "3do", "3DO", "3DO",
+            setOf("iso", "chd", "cue"),
+            listOf("retroarch_3do", "chooser"),
+            "The_3DO_Company_-_3DO",
+        ),
+        Platform(
+            "msx", "MSX / MSX2", "MSX",
+            setOf("rom", "mx1", "mx2", "dsk", "cas", "zip"),
+            listOf("msx_emu", "retroarch_bluemsx", "chooser"),
+            "Microsoft_-_MSX",
+        ),
+        Platform(
+            "c64", "Commodore 64", "C64",
+            setOf("d64", "t64", "prg", "crt", "tap", "g64", "zip"),
+            listOf("c64_emu", "retroarch_vice", "chooser"),
+            "Commodore_-_64",
         ),
     )
 

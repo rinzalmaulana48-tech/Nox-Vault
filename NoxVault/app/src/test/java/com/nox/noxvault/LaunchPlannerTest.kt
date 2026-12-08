@@ -88,7 +88,8 @@ class LaunchPlannerTest {
     @Test fun everyPlatformHasAKnownEmulatorAndChooser() {
         com.nox.noxvault.model.Platforms.consoles.forEach { p ->
             assertTrue(p.id, p.emulatorIds.all { Emulators.byId(it) != null })
-            assertEquals(p.id, "chooser", p.emulatorIds.last())
+            // Game PS Vita dibuka lewat Title ID; file .psvita tidak bisa dibuka aplikasi lain.
+            if (p.usesTitleId) assertTrue(p.id, "chooser" !in p.emulatorIds) else assertEquals(p.id, "chooser", p.emulatorIds.last())
         }
         assertTrue("armsx2" in com.nox.noxvault.model.Platforms.byId("ps2")!!.emulatorIds)
     }
@@ -126,7 +127,7 @@ class LaunchPlannerTest {
     @Test fun everyPlatformEmulatorExists() {
         com.nox.noxvault.model.Platforms.consoles.forEach { p ->
             p.emulatorIds.forEach { id -> assertTrue("${p.id}: $id", Emulators.byId(id) != null) }
-            assertTrue(p.id, "chooser" in p.emulatorIds)
+            if (!p.usesTitleId) assertTrue(p.id, "chooser" in p.emulatorIds)
         }
         assertEquals(Emulators.list.size, Emulators.list.map { it.id }.toSet().size)
     }

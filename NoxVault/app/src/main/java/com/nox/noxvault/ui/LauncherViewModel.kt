@@ -467,7 +467,7 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
             val emulator = emulatorFor(platform)
             val installed = launcher.installedPackage(emulator)
             val uri = game.romUri ?: return
-            val rom = RomRef(uri, game.romDocId ?: "", Uri.parse(uri).authority)
+            val rom = RomRef(uri, game.romDocId ?: "", Uri.parse(uri).authority, game.titleId)
             when (val plan = LaunchPlanner.plan(emulator, installed, rom)) {
                 is LaunchPlan.Failed -> {
                     sfx(Sfx.BACK)

@@ -6,6 +6,8 @@ import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import com.nox.noxvault.model.Platform
 import com.nox.noxvault.rom.RomRules
+import com.nox.noxvault.rom.VitaInfo
+import com.nox.noxvault.rom.VitaTitle
 import java.io.IOException
 import com.nox.noxvault.i18n.tr
 
@@ -34,6 +36,40 @@ class RomScanner(private val context: Context) {
             }.getOrDefault(emptySet())
         }.toSet()
         return out.filter { RomRules.extensionOf(it.fileName) == "m3u" || it.fileName !in listed }
+    }
+
+    /** Title ID dan judul game PS Vita dari file .psvita atau .vpk. Null kalau tidak terbaca. */
+    fun vitaInfo(documentUri: String, fileName: String): VitaInfo {
+        val uri = Uri.parse(documentUri)
+        val fromName = VitaTitle.idIn(fileName.substringBeforeLast('.'))
+        return when (RomRules.extensionOf(fileName)) {
+            "psvita" -> {
+                val text = runCatching {
+                    context.contentResolver.openInputStream(uri)?.use { String(it.readNBytesCompat(4096)) }
+                }.getOrNull().orEmpty()
+                VitaInfo(VitaTitle.idInPsvitaFile(text) ?: fromName, null)
+            }
+            "vpk" -> {
+                val sfo = runCatching {
+                    context.contentResolver.openFileDescriptor(uri, "r")?.use { pfd ->
+                        java.io.FileInputStream(pfd.fileDescriptor).channel.use { ch ->
+                            VitaTitle.sfoFromVpk(ch.size()) { pos, into ->
+                                val buf = java.nio.ByteBuffer.wrap(into)
+                                var p = pos
+                                while (buf.hasRemaining()) {
+                                    val n = ch.read(buf, p)
+                                    if (n <= 0) break
+                                    p += n
+                                }
+                                buf.position()
+                            }
+                        }
+                    }
+                }.getOrNull()?.let(VitaTitle::parseSfo)
+                VitaInfo(sfo?.titleId ?: fromName, sfo?.title)
+            }
+            else -> VitaInfo(fromName, null)
+        }
     }
 
     /** Subfolder langsung di bawah tree (untuk deteksi konsol dari nama folder). */

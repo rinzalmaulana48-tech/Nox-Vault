@@ -528,7 +528,7 @@ internal fun AchievementsSetup(vm: LauncherViewModel) {
         }
         Spacer(Modifier.height(8.dp))
         Note(
-            tr("Game dicocokkan dari judul dan konsol: PS1, PS2, PSP, SNES, GBA, NDS, N64, GameCube, Wii, Dreamcast, dan 3DS. ", "Games are matched by title and console: PS1, PS2, PSP, SNES, GBA, NDS, N64, GameCube, Wii, Dreamcast, and 3DS. ") +
+            tr("Game dicocokkan dari judul dan konsol, untuk semua konsol yang didukung RetroAchievements (PS Vita, Switch, Wii U, dan PS3 belum didukung). ", "Games are matched by title and console, for every console RetroAchievements supports (PS Vita, Switch, Wii U and PS3 aren't supported yet). ") +
                 tr("Progres diperbarui otomatis paling sering tiap 6 jam saat NoxVault dibuka.", "Progress refreshes automatically at most every 6 hours while NoxVault is open."),
         )
     }

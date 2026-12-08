@@ -2,7 +2,15 @@
 
 Launcher game Android untuk layar landscape. Satu tempat untuk game Android yang terpasang dan game konsol yang dijalankan lewat emulator.
 
-Versi: 0.5.1
+Versi: 0.5.2
+
+## Yang baru di 0.5.2
+
+- **PlayStation Vita** dengan Vita3K, Vita3K Plus, Vita3K+ ZM, dan EmuCoreV. Vita3K membuka game yang sudah dipasang di dalamnya lewat Title ID (misalnya `PCSE00120`), jadi pasang game-nya dulu di Vita3K. Di folder ROM, taruh file `.vpk` (Title ID dan judul dibaca otomatis dari `param.sfo`, termasuk VPK di atas 4 GB) atau file `.psvita`: file teks berisi Title ID, seperti di ES-DE. Title ID di nama file juga dikenali, misalnya `Persona 4 Golden [PCSE00120].psvita`.
+- **14 konsol baru:** PlayStation Vita, Sega CD / Mega-CD, Sega 32X, Arcade (MAME / FBNeo), Neo Geo, PC Engine / TurboGrafx-16, Neo Geo Pocket / Color, WonderSwan / Color, Atari Lynx, Atari 2600, Virtual Boy, 3DO, MSX / MSX2, dan Commodore 64.
+- **Emulator baru:** MAME4droid 2024, MAME4droid (0.139), NEO.emu, PCE.emu, NGP.emu, Swan.emu, Lynx.emu, 2600.emu, MSX.emu, C64.emu, dan core RetroArch FinalBurn Neo, MAME 2003-Plus, Genesis Plus GX (Sega CD), Beetle PCE FAST, Beetle NeoPop, Beetle WonderSwan, Handy, Stella, Beetle VB, Opera, blueMSX, VICE.
+- Deteksi otomatis folder mengenali `psvita`, `vita`, `segacd`, `32x`, `arcade`, `mame`, `fbneo`, `neogeo`, `pce`, `tg16`, `ngp`, `wonderswan`, `lynx`, `atari2600`, `virtualboy`, `3do`, `msx`, `c64`, dan nama sejenisnya.
+- Sampul untuk konsol baru dicari dari Libretro Thumbnails, LaunchBox, dan IGDB. Untuk Arcade, nama file pendek seperti `mslug.zip` belum tentu cocok dengan sampul; ganti nama file atau pilih sampul lewat Cari gambar online.
 
 ## Yang baru di 0.5.1
 

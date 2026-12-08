@@ -84,6 +84,7 @@ class ScreenshotTest {
         val folder = "content://com.android.externalstorage.documents/tree/primary%3AROMs%2Fps2"
         db.folderDao().put(RomFolderEntity(folder, "ps2", "Memori internal / ROMs/ps2"))
         db.folderDao().put(RomFolderEntity(folder.replace("ps2", "switch"), "switch", "Memori internal / ROMs/switch"))
+        db.folderDao().put(RomFolderEntity(folder.replace("ps2", "psvita"), "psvita", "Memori internal / ROMs/psvita"))
         fun rom(
             id: Long, p: String, title: String, file: String, played: Long?, fav: Boolean = false,
             cover: String? = null, art: String? = null, release: Long? = null, genre: String? = null,
@@ -117,6 +118,7 @@ class ScreenshotTest {
                 rom(7, "gba", "Golden Sun", "Golden Sun (USA).gba", null),
                 rom(8, "psx", "Final Fantasy VII", "Final Fantasy VII (USA).m3u", null),
                 rom(9, "switch", "Hollow Knight", "Hollow Knight.nsp", null),
+                rom(10, "psvita", "Persona 4 Golden", "Persona 4 Golden [PCSE00120].psvita", null).copy(titleId = "PCSE00120"),
             ),
         )
         val col = db.collectionDao().insert(CollectionEntity(name = "Sedang dimainkan", createdAt = now))
@@ -200,6 +202,8 @@ class ScreenshotTest {
         click("Batal")
         click("Nintendo Switch")
         shot("05c-emulator-switch")
+        click("PlayStation Vita")
+        shot("05d-emulator-vita")
         click("Tampilan")
         shot("06-pengaturan-tampilan")
         rule.onNode(hasText("Gerak pelan")).performScrollTo()

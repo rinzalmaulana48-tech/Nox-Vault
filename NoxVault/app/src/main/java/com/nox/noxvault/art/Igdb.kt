@@ -66,6 +66,9 @@ class Igdb(private val settings: AppSettings) {
             "nds" to 20, "n64" to 4, "gc" to 21, "wii" to 5, "dc" to 23, "3ds" to 37,
             "ps3" to 9, "nes" to 18, "gb" to 33, "gbc" to 22, "wiiu" to 41, "switch" to 130,
             "mastersystem" to 64, "megadrive" to 29, "gamegear" to 35, "saturn" to 32,
+            "psvita" to 46, "segacd" to 78, "sega32x" to 30, "arcade" to 52, "neogeo" to 80, "pce" to 86,
+            "ngp" to 120, "wonderswan" to 123, "lynx" to 61, "atari2600" to 59, "virtualboy" to 87, "3do" to 50,
+            "msx" to 27, "c64" to 15,
         )
     }
 }

@@ -194,6 +194,18 @@ private fun ConsoleDetail(vm: LauncherViewModel, platform: Platform, count: Int,
             )
         }
         ScanLine(scan)
+        if (platform.usesTitleId) {
+            Note(
+                tr(
+                    "Game PS Vita dibuka lewat Title ID, jadi pasang dulu game-nya di Vita3K. Di folder ROM, taruh file .vpk " +
+                        "(Title ID dan judul dibaca otomatis) atau file .psvita: file teks berisi Title ID, misalnya \"Persona 4 Golden.psvita\" " +
+                        "berisi PCSE00120. Title ID di nama file juga dikenali, misalnya \"Persona 4 Golden [PCSE00120].psvita\".",
+                    "PS Vita games open by Title ID, so install the game in Vita3K first. In the ROM folder, put .vpk files " +
+                        "(the Title ID and title are read automatically) or .psvita files: text files holding the Title ID, for example \"Persona 4 Golden.psvita\" " +
+                        "containing PCSE00120. A Title ID in the file name also works, for example \"Persona 4 Golden [PCSE00120].psvita\".",
+                ),
+            )
+        }
         if (folders.isEmpty()) Note(tr("Semua folder ${platform.shortName} sudah dihapus. Konsol ini hilang dari daftar setelah kamu pindah halaman.", "All ${platform.shortName} folders were removed. This console leaves the list once you change pages."))
 
         Spacer(Modifier.height(8.dp))

@@ -140,6 +140,8 @@ class RetroAchievements(private val user: String, private val key: String) {
             "psx" to 12, "ps2" to 21, "psp" to 41, "snes" to 3, "gba" to 5, "nds" to 18,
             "n64" to 2, "gc" to 16, "wii" to 19, "dc" to 40, "3ds" to 62,
             "nes" to 7, "gb" to 4, "gbc" to 6, "megadrive" to 1, "mastersystem" to 11, "gamegear" to 15, "saturn" to 39,
+            "segacd" to 9, "sega32x" to 10, "arcade" to 27, "neogeo" to 27, "pce" to 8, "ngp" to 14, "wonderswan" to 53,
+            "lynx" to 13, "atari2600" to 25, "virtualboy" to 28, "3do" to 43, "msx" to 29,
         )
     }
 }

@@ -62,6 +62,9 @@ data class GameEntity(
     val customLogo: String? = null,
     /** Game ini selalu memakai judul teks walau tampilan logo aktif. */
     @ColumnInfo(defaultValue = "0") val hideLogo: Boolean = false,
+    // Sejak versi 6
+    /** Title ID game PS Vita (misalnya "PCSE00120") untuk Vita3K. */
+    val titleId: String? = null,
 ) {
     val cover: String? get() = customCover ?: coverUrl
     /** Logo yang dipakai, null kalau game ini memakai judul teks. */
