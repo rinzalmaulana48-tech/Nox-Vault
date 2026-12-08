@@ -1,0 +1,19 @@
+{
+  "name": "born-in-animate-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Film out/video_only.mp4 --concurrency=1 --gl=swangle --crf=18 --muted"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.547",
+    "@remotion/cli": "4.0.547",
+    "@remotion/renderer": "4.0.547",
+    "@types/react": "^18.3.32",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.547",
+    "typescript": "^5.6.0"
+  }
+}

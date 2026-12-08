@@ -1,0 +1,13 @@
+{
+  "_catatan": "File musik di assets/music/. music: [file, mulai_video, offset_lagu, selesai_video|null, fade_in, fade_out]. music_dips: [mulai, selesai, faktor]. quiet: [mulai, selesai] tanpa whoosh. sfx: [shot, frame_lokal, ekspresi_synth, gain, pan]. Fungsi synth: whoosh rustle scribble metal creak boom thump stamp camflash blip glass knock drip foghorn gull waves wind tick beep train whistle sweep whisper crash splash jingle typewriter.",
+  "music": [
+    ["lagu_bab_awal.mp3", 0.0, 0.0, 180.0, 0.0, 1.5],
+    ["lagu_bab_tengah.mp3", 179.5, 0.0, null, 1.5, 4.0]
+  ],
+  "music_dips": [[354.6, 361.6, 0.55]],
+  "quiet": [],
+  "sfx": [
+    ["O04", 20, "rustle(0.5, 1)", 0.14, 0],
+    ["B03", 18, "stamp(1)", 0.3, 0]
+  ]
+}

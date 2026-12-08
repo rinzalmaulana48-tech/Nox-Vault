@@ -1,0 +1,334 @@
+---
+videomd: 1
+part: rhythm
+tokens: 12847
+---
+
+# Rhythm and key frames
+
+30 fps. The @number after a time is the original's frame number (from 0): line cuts and key frames up by frame number, rounded seconds can be a frame off.
+
+## Key frames per shot
+
+- #1: 0.000s @0 first, 0.500s @15 change, 0.700s @21 change, 0.733s @22 change, 1.467s @44 change
+- #2: 1.500s @45 first, 1.900s @57 change, 2.367s @71 change, 2.433s @73 change, 2.500s @75 change
+- #3: 2.533s @76 first, 2.900s @87 change, 2.967s @89 change
+- #4: 3.000s @90 first, 3.367s @101 change, 3.467s @104 change, 4.000s @120 change, 4.133s @124 change, 4.533s @136 change, 5.067s @152 change, 5.600s @168 change, 5.733s @172 change, 5.800s @174 change, 5.867s @176 change
+- #5: 5.900s @177 first, 6.367s @191 change, 7.000s @210 change, 7.500s @225 change, 7.700s @231 change, 8.233s @247 change, 8.433s @253 change, 8.967s @269 change, 9.000s @270 change, 9.033s @271 change
+- #6: 9.067s @272 first, 9.567s @287 change, 9.700s @291 change, 9.867s @296 change, 9.933s @298 change
+- #7: 9.967s @299 first, 10.467s @314 change, 10.900s @327 change, 11.300s @339 change, 11.767s @353 change, 12.200s @366 change, 12.500s @375 change, 12.600s @378 change, 12.833s @385 change, 13.567s @407 change, 13.700s @411 change, 13.767s @413 change
+- #8: 13.800s @414 first, 14.167s @425 change, 14.267s @428 change, 14.333s @430 change
+- #9: 14.367s @431 first, 14.867s @446 change, 14.967s @449 change, 15.000s @450 change, 15.500s @465 change, 15.533s @466 change, 15.600s @468 change
+- #10: 15.633s @469 first, 16.133s @484 change, 16.300s @489 change, 16.400s @492 change, 16.767s @503 change, 17.033s @511 change, 17.100s @513 change
+- #11: 17.133s @514 first, 17.467s @524 change, 17.767s @533 change, 18.200s @546 change, 18.533s @556 change, 18.600s @558 change, 18.667s @560 change
+- #12: 18.700s @561 first, 19.133s @574 change, 19.433s @583 change, 19.900s @597 change, 20.533s @616 change, 20.867s @626 change, 21.433s @643 change, 21.500s @645 change, 21.567s @647 change
+- #13: 21.600s @648 first, 21.767s @653 change, 23.033s @691 change, 23.567s @707 change, 24.067s @722 change, 24.567s @737 change, 24.933s @748 change, 25.133s @754 change, 25.167s @755 change, 25.267s @758 change, 25.633s @769 change, 25.700s @771 change
+- #14: 25.733s @772 first, 26.300s @789 change, 26.433s @793 change, 26.967s @809 change, 27.133s @814 change, 27.233s @817 change
+- #15: 27.267s @818 first, 27.800s @834 change, 28.300s @849 change, 28.800s @864 change, 29.300s @879 change, 29.800s @894 change, 30.300s @909 change, 30.800s @924 change, 30.867s @926 change
+- #16: 30.900s @927 first, 31.033s @931 change, 31.933s @958 change, 32.467s @974 change, 32.733s @982 change, 33.700s @1011 change
+- #17: 33.733s @1012 first, 35.000s @1050 change, 35.533s @1066 change, 36.033s @1081 change, 36.533s @1096 change, 36.733s @1102 change, 37.033s @1111 change, 37.267s @1118 change, 37.567s @1127 change, 38.333s @1150 change, 38.567s @1157 change, 39.333s @1180 change
+- #18: 39.367s @1181 first, 39.400s @1182 change, 39.500s @1185 change, 39.733s @1192 change, 39.967s @1199 change, 41.200s @1236 change, 41.600s @1248 change, 43.133s @1294 change
+- #19: 43.167s @1295 first, 43.233s @1297 change, 43.467s @1304 change, 43.667s @1310 change, 44.200s @1326 change, 44.567s @1337 change, 44.900s @1347 change, 45.200s @1356 change, 45.267s @1358 change
+- #20: 45.300s @1359 first, 45.800s @1374 change, 46.467s @1394 change, 47.067s @1412 change, 47.233s @1417 change, 47.800s @1434 change, 48.233s @1447 change
+- #21: 48.267s @1448 first, 48.300s @1449 change, 48.367s @1451 change, 52.000s @1560 change
+- #22: 52.033s @1561 first, 52.967s @1589 change, 53.433s @1603 change, 53.867s @1616 change, 54.400s @1632 change, 54.900s @1647 change, 55.400s @1662 change, 55.800s @1674 change, 55.867s @1676 change
+- #23: 55.900s @1677 first, 56.167s @1685 change, 56.400s @1692 change, 58.200s @1746 change, 58.733s @1762 change, 59.033s @1771 change, 59.100s @1773 change
+- #24: 59.133s @1774 first, 59.333s @1780 change, 59.633s @1789 change, 59.800s @1794 change, 60.700s @1821 change, 60.967s @1829 change, 61.033s @1831 change
+- #25: 61.067s @1832 first, 61.400s @1842 change, 62.100s @1863 change, 62.300s @1869 change, 64.633s @1939 change
+- #26: 64.667s @1940 first, 65.200s @1956 change, 65.600s @1968 change, 66.167s @1985 change, 66.400s @1992 change, 66.900s @2007 change
+- #27: 66.933s @2008 first, 67.367s @2021 change, 67.900s @2037 change, 68.233s @2047 change, 68.633s @2059 change, 68.767s @2063 change, 69.167s @2075 change
+- #28: 69.200s @2076 first, 69.633s @2089 change, 69.800s @2094 change, 70.833s @2125 change, 71.067s @2132 change, 72.533s @2176 change
+- #29: 72.567s @2177 first, 72.967s @2189 change, 73.167s @2195 change, 73.300s @2199 change, 73.600s @2208 change, 73.667s @2210 change
+- #30: 73.700s @2211 first, 74.200s @2226 change, 74.700s @2241 change, 75.000s @2250 change, 75.067s @2252 change
+- #31: 75.100s @2253 first, 75.167s @2255 change, 75.700s @2271 change
+- #32: 75.733s @2272 first, 75.767s @2273 change, 75.800s @2274 change, 77.133s @2314 change
+- #33: 77.167s @2315 first, 77.367s @2321 change, 77.667s @2330 change, 77.833s @2335 change, 77.900s @2337 change, 79.667s @2390 change
+- #34: 79.700s @2391 first, 79.833s @2395 change, 79.900s @2397 change
+- #35: 79.933s @2398 first, 80.033s @2401 change, 80.100s @2403 change
+- #36: 80.133s @2404 first, 80.233s @2407 change, 80.300s @2409 change
+- #37: 80.333s @2410 first, 80.433s @2413 change, 80.500s @2415 change
+- #38: 80.533s @2416 first, 80.600s @2418 change, 80.667s @2420 change
+- #39: 80.700s @2421 first, 80.733s @2422 change, 80.800s @2424 change, 80.867s @2426 change
+- #40: 80.900s @2427 first, 81.400s @2442 change, 81.800s @2454 change, 81.867s @2456 change
+- #41: 81.900s @2457 first, 81.933s @2458 change, 82.467s @2474 change, 82.800s @2484 change, 83.133s @2494 change, 83.167s @2495 change, 84.167s @2525 change, 84.700s @2541 change, 85.067s @2552 change, 85.200s @2556 change, 85.767s @2573 change, 86.267s @2588 change
+- #42: 86.300s @2589 first, 86.333s @2590 change, 86.367s @2591 change, 87.233s @2617 change, 87.767s @2633 change, 87.967s @2639 change, 88.233s @2647 change, 88.267s @2648 change, 88.500s @2655 change, 88.567s @2657 change
+- #43: 88.600s @2658 first, 88.633s @2659 change, 88.667s @2660 change, 88.800s @2664 change, 88.967s @2669 change, 90.033s @2701 change, 90.167s @2705 change, 90.967s @2729 change
+- #44: 91.000s @2730 first, 91.533s @2746 change, 92.033s @2761 change, 92.533s @2776 change, 92.767s @2783 change, 92.933s @2788 change
+- #45: 92.967s @2789 first, 93.100s @2793 change, 95.333s @2860 change
+- #46: 95.367s @2861 first, 95.600s @2868 change, 95.833s @2875 change, 96.133s @2884 change, 96.667s @2900 change, 97.167s @2915 change, 97.500s @2925 change, 97.800s @2934 change, 98.267s @2948 change
+- #47: 98.300s @2949 first, 99.667s @2990 change, 100.200s @3006 change, 100.433s @3013 change, 101.667s @3050 change
+- #48: 101.700s @3051 first, 102.033s @3061 change, 102.800s @3084 change, 103.167s @3095 change, 103.867s @3116 change, 104.233s @3127 change, 104.667s @3140 change, 105.300s @3159 change, 105.400s @3162 change, 105.800s @3174 change, 106.800s @3204 change, 106.967s @3209 change
+- #49: 107.000s @3210 first, 107.200s @3216 change, 107.500s @3225 change, 107.633s @3229 change, 108.600s @3258 change, 108.967s @3269 change, 109.033s @3271 change
+- #50: 109.067s @3272 first, 109.300s @3279 change, 109.633s @3289 change, 110.167s @3305 change, 110.667s @3320 change, 110.933s @3328 change, 111.133s @3334 change, 111.667s @3350 change, 112.133s @3364 change, 112.333s @3370 change
+- #51: 112.367s @3371 first, 112.700s @3381 change, 113.000s @3390 change, 114.667s @3440 change
+- #52: 114.700s @3441 first, 114.767s @3443 change, 115.400s @3462 change, 115.600s @3468 change, 115.767s @3473 change, 115.833s @3475 change
+- #53: 115.867s @3476 first, 116.167s @3485 change, 116.367s @3491 change, 116.867s @3506 change, 118.233s @3547 change
+- #54: 118.267s @3548 first, 118.433s @3553 change, 118.967s @3569 change, 119.500s @3585 change, 120.000s @3600 change, 120.500s @3615 change, 120.667s @3620 change, 120.967s @3629 change, 121.100s @3633 change, 121.233s @3637 change
+- #55: 121.267s @3638 first, 121.533s @3646 change, 122.633s @3679 change, 123.133s @3694 change, 124.467s @3734 change
+- #56: 124.500s @3735 first, 125.033s @3751 change, 125.533s @3766 change, 126.033s @3781 change, 126.433s @3793 change, 127.600s @3828 change
+- #57: 127.633s @3829 first, 128.000s @3840 change, 128.633s @3859 change, 128.967s @3869 change, 129.633s @3889 change, 129.700s @3891 change, 129.833s @3895 change, 129.900s @3897 change, 129.967s @3899 change
+- #58: 130.000s @3900 first, 130.533s @3916 change, 131.233s @3937 change, 131.633s @3949 change, 133.267s @3998 change, 133.767s @4013 change, 134.267s @4028 change, 134.767s @4043 change, 135.400s @4062 change, 136.100s @4083 change, 136.933s @4108 change, 137.467s @4124 change
+- #59: 137.500s @4125 first, 137.633s @4129 change, 137.733s @4132 change, 138.267s @4148 change, 138.767s @4163 change, 139.133s @4174 change, 139.233s @4177 change
+- #60: 139.267s @4178 first, 139.300s @4179 change, 139.633s @4189 change, 140.200s @4206 change, 140.467s @4214 change, 140.667s @4220 change, 140.800s @4224 change, 141.567s @4247 change, 142.100s @4263 change, 142.633s @4279 change, 142.700s @4281 change
+- #61: 142.733s @4282 first, 143.400s @4302 change, 143.767s @4313 change
+- #62: 143.800s @4314 first, 144.333s @4330 change, 144.633s @4339 change, 145.567s @4367 change, 146.100s @4383 change, 146.600s @4398 change, 147.100s @4413 change, 147.367s @4421 change, 147.733s @4432 change, 148.033s @4441 change, 149.033s @4471 change
+- #63: 149.067s @4472 first, 149.300s @4479 change, 149.600s @4488 change, 150.100s @4503 change, 150.733s @4522 change, 151.567s @4547 change, 152.100s @4563 change, 152.300s @4569 change, 152.633s @4579 change
+- #64: 152.667s @4580 first, 153.000s @4590 change, 154.533s @4636 change
+- #65: 154.567s @4637 first, 155.967s @4679 change, 156.033s @4681 change, 156.967s @4709 change
+- #66: 157.000s @4710 first, 157.367s @4721 change, 157.533s @4726 change, 158.033s @4741 change, 158.233s @4747 change, 160.367s @4811 change, 160.900s @4827 change, 161.400s @4842 change, 161.633s @4849 change, 161.700s @4851 change
+- #67: 161.733s @4852 first, 162.267s @4868 change, 162.333s @4870 change, 162.500s @4875 change, 162.567s @4877 change
+- #68: 162.600s @4878 first, 162.733s @4882 change, 162.900s @4887 change, 163.567s @4907 change, 164.533s @4936 change, 165.067s @4952 change, 165.267s @4958 change, 165.633s @4969 change
+- #69: 165.667s @4970 first, 165.933s @4978 change, 166.467s @4994 change, 166.767s @5003 change, 166.900s @5007 change, 167.333s @5020 change, 167.433s @5023 change, 167.967s @5039 change, 168.433s @5053 change, 168.933s @5068 change, 169.300s @5079 change, 169.867s @5096 change
+- #70: 169.900s @5097 first, 170.033s @5101 change, 170.867s @5126 change, 171.200s @5136 change, 172.133s @5164 change
+- #71: 172.167s @5165 first, 172.700s @5181 change, 173.200s @5196 change, 173.700s @5211 change, 174.200s @5226 change, 174.700s @5241 change, 175.533s @5266 change
+- #72: 175.567s @5267 first, 176.100s @5283 change, 176.600s @5298 change, 177.100s @5313 change, 177.600s @5328 change, 178.100s @5343 change, 178.533s @5356 change, 178.633s @5359 change
+- #73: 178.667s @5360 first, 179.133s @5374 change, 179.233s @5377 change, 179.833s @5395 change, 180.100s @5403 change, 180.667s @5420 change, 180.733s @5422 change, 180.800s @5424 change
+- #74: 180.833s @5425 first, 181.100s @5433 change, 181.267s @5438 change, 181.467s @5444 change, 181.533s @5446 change
+- #75: 181.567s @5447 first, 182.167s @5465 change, 182.500s @5475 change, 182.600s @5478 change, 183.133s @5494 change, 183.567s @5507 change, 183.633s @5509 change
+- #76: 183.667s @5510 first, 183.700s @5511 change, 184.133s @5524 change, 184.233s @5527 change, 184.733s @5542 change, 185.233s @5557 change, 185.733s @5572 change, 186.100s @5583 change, 186.200s @5586 change
+- #77: 186.233s @5587 first, 186.733s @5602 change, 186.900s @5607 change, 187.233s @5617 change, 187.733s @5632 change, 187.800s @5634 change
+- #78: 187.833s @5635 first, 188.367s @5651 change, 188.867s @5666 change, 189.367s @5681 change, 189.867s @5696 change, 190.367s @5711 change, 190.433s @5713 change
+- #79: 190.467s @5714 first, 190.500s @5715 change, 190.533s @5716 change, 191.500s @5745 change, 191.733s @5752 change, 191.900s @5757 change, 192.433s @5773 change, 192.700s @5781 change, 194.033s @5821 change
+- #80: 194.067s @5822 first, 194.567s @5837 change, 195.167s @5855 change, 195.233s @5857 change
+- #81: 195.267s @5858 first, 195.467s @5864 change, 196.200s @5886 change, 196.333s @5890 change, 197.167s @5915 change
+- #82: 197.200s @5916 first, 197.333s @5920 change, 197.867s @5936 change, 198.367s @5951 change, 198.900s @5967 change, 199.067s @5972 change
+- #83: 199.100s @5973 first, 199.600s @5988 change, 200.100s @6003 change, 200.600s @6018 change, 201.100s @6033 change, 201.600s @6048 change, 202.000s @6060 change, 202.100s @6063 change
+- #84: 202.133s @6064 first, 202.667s @6080 change, 203.167s @6095 change, 203.667s @6110 change, 204.167s @6125 change, 204.667s @6140 change, 204.833s @6145 change, 204.900s @6147 change
+- #85: 204.933s @6148 first, 205.467s @6164 change, 205.967s @6179 change, 206.467s @6194 change, 206.800s @6204 change, 207.267s @6218 change, 207.367s @6221 change, 207.900s @6237 change, 208.133s @6244 change, 208.300s @6249 change, 208.567s @6257 change, 208.767s @6263 change
+- #86: 208.800s @6264 first, 209.633s @6289 change, 209.733s @6292 change, 209.800s @6294 change
+- #87: 209.833s @6295 first, 210.333s @6310 change, 210.500s @6315 change, 210.867s @6326 change
+- #88: 210.900s @6327 first, 211.100s @6333 change, 211.567s @6347 change, 212.100s @6363 change, 212.600s @6378 change, 212.800s @6384 change, 213.500s @6405 change
+- #89: 213.533s @6406 first, 214.067s @6422 change, 214.567s @6437 change, 214.900s @6447 change, 215.300s @6459 change, 215.500s @6465 change, 215.900s @6477 change, 217.000s @6510 change
+- #90: 217.033s @6511 first, 217.567s @6527 change, 218.067s @6542 change, 218.367s @6551 change, 218.433s @6553 change
+- #91: 218.467s @6554 first, 218.967s @6569 change, 219.533s @6586 change, 220.333s @6610 change
+- #92: 220.367s @6611 first, 222.100s @6663 change, 222.500s @6675 change, 222.733s @6682 change, 222.900s @6687 change, 224.333s @6730 change
+- #93: 224.367s @6731 first, 224.500s @6735 change, 225.400s @6762 change, 225.600s @6768 change, 226.167s @6785 change, 226.200s @6786 change, 226.267s @6788 change
+- #94: 226.300s @6789 first, 226.467s @6794 change, 226.767s @6803 change, 227.000s @6810 change, 227.833s @6835 change, 228.033s @6841 change, 228.133s @6844 change
+- #95: 228.167s @6845 first, 228.700s @6861 change, 229.200s @6876 change, 229.767s @6893 change, 230.633s @6919 change, 230.933s @6928 change, 231.233s @6937 change
+- #96: 231.267s @6938 first, 231.800s @6954 change, 232.467s @6974 change, 232.700s @6981 change, 232.933s @6988 change, 233.067s @6992 change, 233.433s @7003 change, 233.767s @7013 change, 233.867s @7016 change
+- #97: 233.900s @7017 first, 234.000s @7020 change, 234.867s @7046 change, 235.067s @7052 change, 236.133s @7084 change
+- #98: 236.167s @7085 first, 236.200s @7086 change, 236.267s @7088 change, 236.900s @7107 change, 237.133s @7114 change, 238.200s @7146 change
+- #99: 238.233s @7147 first, 238.267s @7148 change, 238.800s @7164 change, 239.300s @7179 change, 239.800s @7194 change, 239.967s @7199 change, 241.400s @7242 change, 241.767s @7253 change, 241.900s @7257 change
+- #100: 241.933s @7258 first, 242.533s @7276 change, 243.200s @7296 change, 243.733s @7312 change, 243.967s @7319 change, 245.400s @7362 change
+- #101: 245.433s @7363 first, 245.500s @7365 change, 245.900s @7377 change, 247.033s @7411 change
+- #102: 247.067s @7412 first, 247.100s @7413 change, 247.133s @7414 change, 247.367s @7421 change, 247.900s @7437 change, 248.400s @7452 change, 248.567s @7457 change, 248.767s @7463 change
+- #103: 248.800s @7464 first, 248.833s @7465 change, 248.867s @7466 change, 248.967s @7469 change, 249.167s @7475 change, 249.567s @7487 change, 249.900s @7497 change, 250.067s @7502 change, 250.667s @7520 change, 250.800s @7524 change, 250.867s @7526 change, 251.333s @7540 change
+- #104: 251.367s @7541 first, 251.667s @7550 change, 251.967s @7559 change, 252.000s @7560 change, 252.767s @7583 change
+- #105: 252.800s @7584 first, 252.833s @7585 change, 252.900s @7587 change, 254.033s @7621 change, 254.367s @7631 change, 255.733s @7672 change
+- #106: 255.767s @7673 first, 256.167s @7685 change, 256.400s @7692 change, 256.500s @7695 change, 256.567s @7697 change
+- #107: 256.600s @7698 first, 257.200s @7716 change, 257.433s @7723 change, 257.567s @7727 change, 257.833s @7735 change
+- #108: 257.867s @7736 first, 257.900s @7737 change, 257.967s @7739 change, 259.267s @7778 change, 259.800s @7794 change, 260.333s @7810 change, 261.700s @7851 change
+- #109: 261.733s @7852 first, 261.767s @7853 change, 261.833s @7855 change, 262.767s @7883 change, 262.900s @7887 change, 263.867s @7916 change
+- #110: 263.900s @7917 first, 263.933s @7918 change, 263.967s @7919 change, 264.033s @7921 change
+- #111: 264.067s @7922 first, 264.567s @7937 change, 264.633s @7939 change
+- #112: 264.667s @7940 first, 264.933s @7948 change, 266.033s @7981 change
+- #113: 266.067s @7982 first, 266.100s @7983 change, 266.167s @7985 change, 267.200s @8016 change, 267.733s @8032 change, 268.233s @8047 change, 268.767s @8063 change, 269.600s @8088 change, 269.633s @8089 change, 269.667s @8090 change
+- #114: 269.700s @8091 first, 269.933s @8098 change, 270.133s @8104 change, 270.667s @8120 change, 271.300s @8139 change, 271.700s @8151 change
+- #115: 271.733s @8152 first, 272.233s @8167 change, 272.500s @8175 change, 275.867s @8276 change
+- #116: 275.900s @8277 first, 276.333s @8290 change, 276.700s @8301 change, 277.233s @8317 change, 277.733s @8332 change, 278.500s @8355 change, 279.367s @8381 change, 279.767s @8393 change, 280.300s @8409 change, 281.067s @8432 change, 281.833s @8455 change, 282.100s @8463 change
+- #117: 282.133s @8464 first, 282.567s @8477 change, 283.033s @8491 change, 283.233s @8497 change, 284.200s @8526 change, 284.567s @8537 change, 285.433s @8563 change
+- #118: 285.467s @8564 first, 285.500s @8565 change, 285.567s @8567 change, 288.167s @8645 change, 288.700s @8661 change, 289.233s @8677 change, 289.733s @8692 change
+- #119: 289.767s @8693 first, 289.800s @8694 change, 289.900s @8697 change, 290.833s @8725 change, 290.967s @8729 change, 291.033s @8731 change
+- #120: 291.067s @8732 first, 291.567s @8747 change, 291.867s @8756 change, 292.067s @8762 change, 292.533s @8776 change, 292.633s @8779 change
+- #121: 292.667s @8780 first, 293.167s @8795 change, 293.667s @8810 change, 293.733s @8812 change
+- #122: 293.767s @8813 first, 293.800s @8814 change, 293.833s @8815 change, 294.100s @8823 change, 294.333s @8830 change, 295.167s @8855 change, 295.467s @8864 change, 295.533s @8866 change
+- #123: 295.567s @8867 first, 295.933s @8878 change, 297.133s @8914 change, 297.667s @8930 change, 298.000s @8940 change, 298.467s @8954 change, 298.667s @8960 change, 299.133s @8974 change, 299.267s @8978 change, 299.800s @8994 change, 300.133s @9004 change, 300.333s @9010 change
+- #124: 300.367s @9011 first, 300.433s @9013 change, 300.467s @9014 change, 300.733s @9022 change, 301.000s @9030 change, 301.667s @9050 change, 301.767s @9053 change, 302.067s @9062 change, 302.100s @9063 change, 303.400s @9102 change, 303.467s @9104 change, 303.533s @9106 change
+- #125: 303.567s @9107 first, 304.067s @9122 change, 304.567s @9137 change, 305.067s @9152 change, 305.300s @9159 change, 305.433s @9163 change
+- #126: 305.467s @9164 first, 305.700s @9171 change, 308.367s @9251 change
+- #127: 308.400s @9252 first, 308.433s @9253 change, 308.533s @9256 change, 309.200s @9276 change, 309.367s @9281 change, 310.100s @9303 change
+- #128: 310.133s @9304 first, 310.667s @9320 change, 311.133s @9334 change, 311.167s @9335 change, 311.433s @9343 change, 311.667s @9350 change, 312.167s @9365 change, 312.567s @9377 change, 312.633s @9379 change
+- #129: 312.667s @9380 first, 312.800s @9384 change, 313.767s @9413 change, 313.867s @9416 change, 313.933s @9418 change
+- #130: 313.967s @9419 first, 314.467s @9434 change, 315.267s @9458 change
+- #131: 315.300s @9459 first, 315.833s @9475 change, 316.400s @9492 change, 317.133s @9514 change, 317.667s @9530 change, 318.100s @9543 change, 318.700s @9561 change
+- #132: 318.733s @9562 first, 318.900s @9567 change, 321.100s @9633 change
+- #133: 321.133s @9634 first, 321.300s @9639 change, 321.400s @9642 change, 321.933s @9658 change, 322.433s @9673 change, 322.700s @9681 change, 322.933s @9688 change, 323.100s @9693 change, 323.167s @9695 change, 323.567s @9707 change, 323.633s @9709 change, 324.100s @9723 change
+- #134: 324.133s @9724 first, 324.300s @9729 change, 324.800s @9744 change, 324.933s @9748 change, 325.133s @9754 change, 325.667s @9770 change, 326.267s @9788 change, 326.533s @9796 change, 327.067s @9812 change, 327.567s @9827 change, 328.067s @9842 change, 328.633s @9859 change
+- #135: 328.667s @9860 first, 328.800s @9864 change, 328.967s @9869 change, 329.033s @9871 change, 329.367s @9881 change, 330.033s @9901 change, 330.200s @9906 change, 330.800s @9924 change, 331.167s @9935 change, 331.700s @9951 change, 331.967s @9959 change, 332.100s @9963 change
+- #136: 332.133s @9964 first, 332.367s @9971 change, 332.667s @9980 change, 332.967s @9989 change, 333.267s @9998 change, 333.567s @10007 change, 333.633s @10009 change
+- #137: 333.667s @10010 first, 334.233s @10027 change, 334.333s @10030 change, 334.633s @10039 change, 335.900s @10077 change
+- #138: 335.933s @10078 first, 336.467s @10094 change, 338.333s @10150 change, 338.500s @10155 change, 338.900s @10167 change
+- #139: 338.933s @10168 first, 339.100s @10173 change, 339.300s @10179 change, 339.833s @10195 change, 340.333s @10210 change, 340.633s @10219 change, 340.967s @10229 change, 341.067s @10232 change, 341.267s @10238 change, 341.833s @10255 change, 342.033s @10261 change
+- #140: 342.067s @10262 first, 342.100s @10263 change, 342.633s @10279 change, 343.133s @10294 change, 343.633s @10309 change, 344.133s @10324 change, 344.667s @10340 change, 344.733s @10342 change
+- #141: 344.767s @10343 first, 344.900s @10347 change, 346.933s @10408 change
+- #142: 346.967s @10409 first, 348.100s @10443 change, 348.667s @10460 change, 349.867s @10496 change
+- #143: 349.900s @10497 first, 350.000s @10500 change, 350.267s @10508 change, 350.400s @10512 change, 350.600s @10518 change, 350.733s @10522 change, 350.967s @10529 change, 351.500s @10545 change, 351.967s @10559 change, 352.300s @10569 change, 352.933s @10588 change, 353.267s @10598 change
+- #144: 353.300s @10599 first
+- #145: 355.200s @10656 first, 355.233s @10657 change, 355.300s @10659 change, 355.633s @10669 change, 355.767s @10673 change, 356.333s @10690 change, 356.867s @10706 change, 357.100s @10713 change, 359.267s @10778 change
+- #146: 359.300s @10779 first, 359.333s @10780 change, 359.400s @10782 change, 359.933s @10798 change, 360.067s @10802 change, 362.067s @10862 change
+- #147: 362.100s @10863 first, 362.400s @10872 change, 362.967s @10889 change, 363.333s @10900 change, 363.967s @10919 change
+- #148: 364.000s @10920 first, 364.200s @10926 change, 365.467s @10964 change, 366.000s @10980 change, 366.567s @10997 change, 366.767s @11003 change
+- #149: 366.800s @11004 first, 366.900s @11007 change, 367.800s @11034 change, 368.100s @11043 change, 368.533s @11056 change, 368.567s @11057 change, 369.800s @11094 change, 370.000s @11100 change, 370.067s @11102 change
+- #150: 370.100s @11103 first, 370.367s @11111 change, 371.767s @11153 change
+- #151: 371.800s @11154 first, 371.933s @11158 change, 372.467s @11174 change, 373.000s @11190 change, 373.500s @11205 change, 373.833s @11215 change, 374.467s @11234 change, 375.067s @11252 change, 375.367s @11261 change
+- #152: 375.400s @11262 first, 375.900s @11277 change, 376.233s @11287 change
+- #153: 376.267s @11288 first, 376.467s @11294 change, 378.500s @11355 change, 379.133s @11374 change, 379.267s @11378 change, 379.400s @11382 change, 379.633s @11389 change
+- #154: 379.667s @11390 first, 379.700s @11391 change, 380.233s @11407 change, 380.733s @11422 change, 381.367s @11441 change, 381.467s @11444 change
+- #155: 381.500s @11445 first, 381.667s @11450 change, 384.933s @11548 change
+- #156: 384.967s @11549 first, 385.133s @11554 change, 387.467s @11624 change, 387.533s @11626 change, 388.967s @11669 change
+- #157: 389.000s @11670 first, 389.333s @11680 change, 390.400s @11712 change, 391.600s @11748 change, 392.300s @11769 change, 392.767s @11783 change, 393.033s @11791 change, 396.800s @11904 change, 398.300s @11949 change, 398.867s @11966 change, 400.567s @12017 change, 400.933s @12028 change
+- #158: 400.967s @12029 first, 401.267s @12038 change, 401.533s @12046 change, 402.367s @12071 change, 402.700s @12081 change, 402.800s @12084 change
+- #159: 402.833s @12085 first, 403.367s @12101 change, 403.867s @12116 change, 404.133s @12124 change, 404.333s @12130 change, 404.867s @12146 change, 405.233s @12157 change, 405.367s @12161 change
+- #160: 405.400s @12162 first, 405.433s @12163 change, 405.467s @12164 change, 406.167s @12185 change, 406.300s @12189 change, 406.933s @12208 change
+- #161: 406.967s @12209 first, 407.167s @12215 change, 407.567s @12227 change, 407.933s @12238 change, 408.067s @12242 change, 408.433s @12253 change, 408.567s @12257 change, 408.933s @12268 change, 409.067s @12272 change, 409.567s @12287 change, 409.933s @12298 change, 410.167s @12305 change
+- #162: 410.200s @12306 first, 410.433s @12313 change, 410.967s @12329 change, 411.433s @12343 change, 411.700s @12351 change, 412.233s @12367 change, 412.800s @12384 change, 412.867s @12386 change
+- #163: 412.900s @12387 first, 413.333s @12400 change, 415.200s @12456 change
+- #164: 415.233s @12457 first, 415.633s @12469 change, 416.200s @12486 change, 416.400s @12492 change, 417.033s @12511 change, 417.533s @12526 change, 417.567s @12527 change, 418.067s @12542 change, 418.467s @12554 change, 419.567s @12587 change
+- #165: 419.600s @12588 first, 420.767s @12623 change, 420.800s @12624 change, 421.600s @12648 change
+- #166: 421.633s @12649 first, 421.967s @12659 change, 422.233s @12667 change, 422.933s @12688 change, 423.300s @12699 change, 424.300s @12729 change
+- #167: 424.333s @12730 first, 424.900s @12747 change, 425.300s @12759 change, 427.400s @12822 change
+- #168: 427.433s @12823 first, 427.467s @12824 change, 427.733s @12832 change, 428.167s @12845 change, 428.500s @12855 change, 429.967s @12899 change
+- #169: 430.000s @12900 first, 430.500s @12915 change, 430.633s @12919 change, 430.900s @12927 change, 431.333s @12940 change, 431.467s @12944 change, 432.167s @12965 change, 432.300s @12969 change, 432.533s @12976 change, 432.833s @12985 change, 433.133s @12994 change, 433.567s @13007 change
+- #170: 433.600s @13008 first
+- #171: 435.267s @13058 first, 435.400s @13062 change, 435.667s @13070 change, 435.867s @13076 change, 436.833s @13105 change, 437.367s @13121 change, 438.167s @13145 change
+- #172: 438.200s @13146 first, 438.467s @13154 change, 438.600s @13158 change, 439.133s @13174 change, 439.267s @13178 change, 439.833s @13195 change, 439.900s @13197 change, 440.500s @13215 change, 440.567s @13217 change, 440.833s @13225 change
+- #173: 440.867s @13226 first, 440.900s @13227 change, 440.933s @13228 change, 441.033s @13231 change, 441.467s @13244 change, 442.900s @13287 change
+- #174: 442.933s @13288 first, 443.233s @13297 change, 443.767s @13313 change, 443.933s @13318 change, 444.833s @13345 change
+- #175: 444.867s @13346 first, 444.900s @13347 change, 444.967s @13349 change, 446.200s @13386 change, 446.733s @13402 change, 447.233s @13417 change, 447.733s @13432 change, 448.233s @13447 change, 448.733s @13462 change, 448.967s @13469 change, 449.033s @13471 change
+- #176: 449.067s @13472 first, 449.600s @13488 change, 449.833s @13495 change, 450.067s @13502 change, 450.300s @13509 change, 450.367s @13511 change
+- #177: 450.400s @13512 first, 450.433s @13513 change, 450.667s @13520 change, 450.967s @13529 change, 451.133s @13534 change, 451.467s @13544 change, 451.700s @13551 change, 451.800s @13554 change, 452.067s @13562 change, 452.133s @13564 change
+- #178: 452.167s @13565 first, 452.200s @13566 change, 452.267s @13568 change, 454.067s @13622 change
+- #179: 454.100s @13623 first, 454.133s @13624 change, 454.333s @13630 change, 454.633s @13639 change, 454.767s @13643 change, 455.033s @13651 change, 455.167s @13655 change, 455.433s @13663 change, 455.567s @13667 change, 455.867s @13676 change, 456.000s @13680 change, 456.100s @13683 change
+- #180: 456.133s @13684 first, 456.167s @13685 change, 456.233s @13687 change, 456.567s @13697 change, 456.867s @13706 change, 458.100s @13743 change
+- #181: 458.133s @13744 first, 458.700s @13761 change, 459.433s @13783 change, 459.467s @13784 change, 459.500s @13785 change
+- #182: 459.533s @13786 first, 459.600s @13788 change, 459.933s @13798 change, 460.067s @13802 change, 460.133s @13804 change
+- #183: 460.167s @13805 first, 460.400s @13812 change, 460.733s @13822 change, 461.167s @13835 change, 461.833s @13855 change, 461.900s @13857 change, 461.967s @13859 change
+- #184: 462.000s @13860 first, 462.167s @13865 change, 462.367s @13871 change, 462.500s @13875 change, 462.567s @13877 change
+- #185: 462.600s @13878 first, 462.867s @13886 change, 463.000s @13890 change, 463.333s @13900 change, 463.467s @13904 change, 463.833s @13915 change, 463.900s @13917 change, 464.267s @13928 change, 464.333s @13930 change, 464.733s @13942 change, 464.800s @13944 change, 464.967s @13949 change
+- #186: 465.000s @13950 first, 465.100s @13953 change, 465.667s @13970 change, 466.200s @13986 change, 466.700s @14001 change, 466.933s @14008 change, 467.033s @14011 change, 467.433s @14023 change, 467.767s @14033 change
+- #187: 467.800s @14034 first, 467.833s @14035 change, 467.933s @14038 change, 468.767s @14063 change, 469.067s @14072 change, 469.133s @14074 change
+- #188: 469.167s @14075 first, 469.700s @14091 change, 470.200s @14106 change, 470.700s @14121 change, 471.200s @14136 change, 471.700s @14151 change, 472.000s @14160 change, 472.600s @14178 change
+- #189: 472.633s @14179 first, 472.667s @14180 change, 472.700s @14181 change, 472.967s @14189 change, 473.500s @14205 change, 473.900s @14217 change, 474.500s @14235 change
+- #190: 474.533s @14236 first, 475.967s @14279 change, 476.267s @14288 change, 477.433s @14323 change
+- #191: 477.467s @14324 first, 477.600s @14328 change, 477.767s @14333 change, 477.867s @14336 change, 478.733s @14362 change, 479.167s @14375 change, 480.833s @14425 change, 481.167s @14435 change, 481.233s @14437 change
+- #192: 481.267s @14438 first, 481.800s @14454 change, 482.100s @14463 change, 482.333s @14470 change, 482.967s @14489 change, 484.200s @14526 change
+- #193: 484.233s @14527 first, 484.533s @14536 change, 485.067s @14552 change, 485.733s @14572 change, 486.767s @14603 change, 487.800s @14634 change, 488.833s @14665 change, 489.567s @14687 change, 490.100s @14703 change, 491.333s @14740 change, 491.867s @14756 change, 492.333s @14770 change
+- #194: 492.367s @14771 first, 492.500s @14775 change, 492.633s @14779 change, 492.967s @14789 change, 494.333s @14830 change, 494.567s @14837 change, 496.133s @14884 change
+- #195: 496.167s @14885 first, 496.300s @14889 change, 497.133s @14914 change, 497.200s @14916 change, 497.533s @14926 change, 497.933s @14938 change, 498.633s @14959 change, 498.833s @14965 change, 498.900s @14967 change
+- #196: 498.933s @14968 first, 498.967s @14969 change, 499.033s @14971 change, 499.733s @14992 change, 499.900s @14997 change, 499.967s @14999 change
+- #197: 500.000s @15000 first, 500.400s @15012 change, 500.967s @15029 change, 501.200s @15036 change, 501.533s @15046 change, 501.567s @15047 change, 502.800s @15084 change
+- #198: 502.833s @15085 first, 502.867s @15086 change, 503.400s @15102 change, 503.900s @15117 change, 504.467s @15134 change, 504.567s @15137 change
+- #199: 504.600s @15138 first, 504.633s @15139 change, 504.700s @15141 change, 507.300s @15219 change, 507.333s @15220 change, 507.400s @15222 change
+- #200: 507.433s @15223 first, 507.467s @15224 change, 507.500s @15225 change, 507.700s @15231 change, 508.033s @15241 change, 508.800s @15264 change, 509.333s @15280 change, 509.833s @15295 change, 510.267s @15308 change, 510.567s @15317 change, 510.767s @15323 change, 511.233s @15337 change
+- #201: 511.267s @15338 first, 511.633s @15349 change, 512.100s @15363 change, 512.600s @15378 change, 512.800s @15384 change
+- #202: 512.833s @15385 first, 512.867s @15386 change, 512.933s @15388 change, 515.633s @15469 change
+- #203: 515.667s @15470 first, 515.833s @15475 change, 516.567s @15497 change, 517.100s @15513 change, 517.700s @15531 change, 518.633s @15559 change
+- #204: 518.667s @15560 first, 519.067s @15572 change, 519.333s @15580 change, 519.533s @15586 change, 521.667s @15650 change
+- #205: 521.700s @15651 first, 521.867s @15656 change, 522.900s @15687 change, 523.367s @15701 change, 524.433s @15733 change
+- #206: 524.467s @15734 first, 524.800s @15744 change, 527.600s @15828 change, 527.867s @15836 change, 528.467s @15854 change, 528.533s @15856 change, 530.200s @15906 change
+- #207: 530.233s @15907 first, 530.367s @15911 change, 531.800s @15954 change, 532.000s @15960 change, 532.267s @15968 change, 532.567s @15977 change, 534.267s @16028 change
+- #208: 534.300s @16029 first, 534.467s @16034 change, 536.200s @16086 change, 536.367s @16091 change, 536.433s @16093 change
+- #209: 536.467s @16094 first, 536.500s @16095 change, 536.667s @16100 change, 538.133s @16144 change
+- #210: 538.167s @16145 first, 538.300s @16149 change, 539.267s @16178 change, 539.567s @16187 change, 541.467s @16244 change
+- #211: 541.500s @16245 first, 541.533s @16246 change, 541.600s @16248 change, 544.467s @16334 change
+- #212: 544.500s @16335 first, 544.800s @16344 change, 548.600s @16458 change, 549.033s @16471 change, 550.967s @16529 change, 551.167s @16535 change, 551.233s @16537 change
+- #213: 551.267s @16538 first, 553.900s @16617 change, 555.000s @16650 change, 555.133s @16654 change, 557.600s @16728 change, 557.867s @16736 change, 558.033s @16741 change, 558.567s @16757 change, 558.933s @16768 change, 559.100s @16773 change, 559.167s @16775 change, 559.233s @16777 change
+- #214: 559.267s @16778 first, 559.467s @16784 change, 559.733s @16792 change, 559.967s @16799 change, 560.800s @16824 change, 561.233s @16837 change, 561.300s @16839 change
+- #215: 561.333s @16840 first, 561.833s @16855 change, 562.333s @16870 change, 562.833s @16885 change, 563.267s @16898 change, 563.333s @16900 change
+- #216: 563.367s @16901 first, 563.867s @16916 change, 564.367s @16931 change, 564.867s @16946 change, 565.500s @16965 change, 565.600s @16968 change, 565.667s @16970 change, 566.867s @17006 change
+- #217: 566.900s @17007 first, 567.400s @17022 change, 567.900s @17037 change, 568.167s @17045 change, 568.367s @17051 change, 568.933s @17068 change, 570.267s @17108 change
+- #218: 570.300s @17109 first, 570.500s @17115 change, 572.000s @17160 change, 572.033s @17161 change, 572.200s @17166 change, 572.267s @17168 change, 572.333s @17170 change
+- #219: 572.367s @17171 first, 572.467s @17174 change, 573.667s @17210 change, 573.700s @17211 change, 573.733s @17212 change
+- #220: 573.767s @17213 first, 573.900s @17217 change, 574.200s @17226 change
+- #221: 574.233s @17227 first, 574.600s @17238 change, 576.667s @17300 change
+- #222: 576.700s @17301 first
+- #223: 579.500s @17385 first, 579.533s @17386 change, 579.600s @17388 change, 580.000s @17400 change, 580.400s @17412 change, 580.900s @17427 change, 580.967s @17429 change, 581.767s @17453 change
+- #224: 581.800s @17454 first, 581.833s @17455 change, 581.900s @17457 change, 582.000s @17460 change, 582.400s @17472 change, 584.367s @17531 change
+- #225: 584.400s @17532 first, 584.867s @17546 change, 585.333s @17560 change, 586.400s @17592 change
+- #226: 586.433s @17593 first, 586.467s @17594 change, 586.500s @17595 change, 586.767s @17603 change, 586.900s @17607 change, 587.100s @17613 change, 587.333s @17620 change, 587.633s @17629 change, 588.133s @17644 change, 588.633s @17659 change, 588.867s @17666 change, 589.000s @17670 change
+- #227: 589.033s @17671 first, 589.167s @17675 change, 590.267s @17708 change, 590.933s @17728 change, 592.233s @17767 change
+- #228: 592.267s @17768 first, 592.800s @17784 change, 593.300s @17799 change, 593.800s @17814 change, 594.300s @17829 change, 594.800s @17844 change, 595.300s @17859 change, 595.567s @17867 change, 595.633s @17869 change
+- #229: 595.667s @17870 first, 596.200s @17886 change, 596.700s @17901 change, 597.200s @17916 change, 597.700s @17931 change, 597.900s @17937 change, 598.833s @17965 change
+- #230: 598.867s @17966 first, 598.900s @17967 change, 599.433s @17983 change, 599.833s @17995 change, 600.067s @18002 change
+- #231: 600.100s @18003 first, 600.233s @18007 change, 600.767s @18023 change, 600.967s @18029 change, 601.167s @18035 change, 601.433s @18043 change, 601.500s @18045 change
+- #232: 601.533s @18046 first, 602.067s @18062 change, 602.467s @18074 change, 602.567s @18077 change, 603.067s @18092 change, 603.100s @18093 change, 603.500s @18105 change, 603.567s @18107 change
+- #233: 603.600s @18108 first, 604.100s @18123 change, 604.267s @18128 change, 605.400s @18162 change
+- #234: 605.433s @18163 first, 605.467s @18164 change, 605.533s @18166 change, 607.233s @18217 change, 607.633s @18229 change, 608.167s @18245 change
+- #235: 608.200s @18246 first, 608.233s @18247 change, 608.267s @18248 change, 609.867s @18296 change, 610.000s @18300 change, 610.533s @18316 change, 610.967s @18329 change, 611.233s @18337 change
+- #236: 611.267s @18338 first, 611.767s @18353 change, 612.267s @18368 change, 612.767s @18383 change, 613.333s @18400 change, 613.400s @18402 change
+- #237: 613.433s @18403 first, 613.467s @18404 change, 614.000s @18420 change, 614.500s @18435 change, 615.000s @18450 change, 615.500s @18465 change, 616.000s @18480 change, 616.500s @18495 change, 617.000s @18510 change, 617.333s @18520 change, 617.433s @18523 change
+- #238: 617.467s @18524 first, 617.500s @18525 change, 617.567s @18527 change
+- #239: 617.600s @18528 first, 617.933s @18538 change, 619.700s @18591 change
+- #240: 619.733s @18592 first, 620.000s @18600 change, 620.133s @18604 change, 620.733s @18622 change, 620.767s @18623 change, 621.033s @18631 change, 621.333s @18640 change, 622.667s @18680 change
+- #241: 622.700s @18681 first, 622.733s @18682 change, 622.800s @18684 change, 625.100s @18753 change
+- #242: 625.133s @18754 first, 625.167s @18755 change, 625.567s @18767 change, 625.733s @18772 change
+- #243: 625.767s @18773 first, 625.800s @18774 change, 625.867s @18776 change, 626.400s @18792 change, 626.500s @18795 change, 627.167s @18815 change, 627.233s @18817 change, 628.100s @18843 change, 628.233s @18847 change, 628.300s @18849 change
+- #244: 628.333s @18850 first, 628.433s @18853 change, 628.733s @18862 change, 628.933s @18868 change, 629.800s @18894 change, 630.067s @18902 change, 630.167s @18905 change
+- #245: 630.200s @18906 first, 630.767s @18923 change, 631.300s @18939 change, 631.800s @18954 change, 632.100s @18963 change, 632.700s @18981 change, 633.067s @18992 change, 633.600s @19008 change, 634.033s @19021 change, 634.700s @19041 change, 635.033s @19051 change, 636.600s @19098 change
+- #246: 636.633s @19099 first, 636.667s @19100 change, 636.700s @19101 change, 638.533s @19156 change, 639.200s @19176 change, 639.467s @19184 change
+- #247: 639.500s @19185 first, 640.033s @19201 change, 640.200s @19206 change, 640.533s @19216 change, 640.867s @19226 change, 641.033s @19231 change, 641.233s @19237 change, 641.400s @19242 change, 641.933s @19258 change, 642.133s @19264 change, 642.467s @19274 change, 642.533s @19276 change
+- #248: 642.567s @19277 first, 642.733s @19282 change, 643.600s @19308 change, 643.700s @19311 change, 645.000s @19350 change, 645.533s @19366 change, 645.833s @19375 change, 646.633s @19399 change
+- #249: 646.667s @19400 first, 647.200s @19416 change, 647.433s @19423 change, 647.500s @19425 change
+- #250: 647.533s @19426 first, 648.033s @19441 change, 648.333s @19450 change, 648.500s @19455 change, 648.800s @19464 change, 649.600s @19488 change
+- #251: 649.633s @19489 first, 649.767s @19493 change, 651.867s @19556 change, 651.900s @19557 change, 653.700s @19611 change
+- #252: 653.733s @19612 first, 653.867s @19616 change, 654.000s @19620 change, 654.533s @19636 change, 654.700s @19641 change, 655.200s @19656 change, 655.533s @19666 change, 655.967s @19679 change, 656.400s @19692 change, 656.533s @19696 change, 656.700s @19701 change, 656.867s @19706 change
+- #253: 656.900s @19707 first, 657.033s @19711 change, 657.567s @19727 change, 657.733s @19732 change, 658.133s @19744 change, 658.767s @19763 change, 658.900s @19767 change, 658.967s @19769 change, 659.900s @19797 change
+- #254: 659.933s @19798 first, 660.033s @19801 change, 660.467s @19814 change, 661.733s @19852 change, 661.867s @19856 change, 662.567s @19877 change
+- #255: 662.600s @19878 first, 662.933s @19888 change, 663.533s @19906 change, 663.667s @19910 change, 664.400s @19932 change, 664.767s @19943 change, 665.233s @19957 change
+- #256: 665.267s @19958 first, 665.600s @19968 change, 668.133s @20044 change
+- #257: 668.167s @20045 first, 668.200s @20046 change, 668.233s @20047 change, 670.200s @20106 change, 670.233s @20107 change, 672.100s @20163 change
+- #258: 672.133s @20164 first, 672.167s @20165 change, 672.200s @20166 change, 673.667s @20210 change, 673.800s @20214 change, 675.000s @20250 change
+- #259: 675.033s @20251 first, 675.233s @20257 change, 676.500s @20295 change, 676.533s @20296 change, 676.600s @20298 change
+- #260: 676.633s @20299 first, 676.800s @20304 change, 677.967s @20339 change
+- #261: 678.000s @20340 first, 678.467s @20354 change, 679.000s @20370 change, 679.500s @20385 change, 680.000s @20400 change, 680.433s @20413 change, 681.133s @20434 change
+- #262: 681.167s @20435 first, 681.200s @20436 change, 681.267s @20438 change, 681.767s @20453 change, 681.833s @20455 change, 685.433s @20563 change
+- #263: 685.467s @20564 first, 685.500s @20565 change, 685.900s @20577 change, 686.900s @20607 change, 687.233s @20617 change, 687.733s @20632 change
+- #264: 687.767s @20633 first, 688.000s @20640 change, 688.300s @20649 change, 688.567s @20657 change, 689.067s @20672 change, 689.267s @20678 change, 689.333s @20680 change
+- #265: 689.367s @20681 first, 689.867s @20696 change, 689.967s @20699 change, 690.367s @20711 change, 691.000s @20730 change, 691.100s @20733 change
+- #266: 691.133s @20734 first, 691.167s @20735 change, 691.700s @20751 change, 691.967s @20759 change, 692.433s @20773 change, 692.967s @20789 change, 693.400s @20802 change, 693.667s @20810 change
+- #267: 693.700s @20811 first, 693.733s @20812 change, 693.800s @20814 change, 697.567s @20927 change
+- #268: 697.600s @20928 first, 698.133s @20944 change, 698.633s @20959 change, 699.133s @20974 change, 699.633s @20989 change, 699.800s @20994 change, 699.867s @20996 change
+- #269: 699.900s @20997 first, 700.033s @21001 change, 700.733s @21022 change, 701.100s @21033 change, 703.333s @21100 change, 703.367s @21101 change, 703.433s @21103 change
+- #270: 703.467s @21104 first, 703.767s @21113 change, 706.267s @21188 change
+- #271: 706.300s @21189 first, 707.600s @21228 change, 707.633s @21229 change, 708.700s @21261 change, 708.833s @21265 change, 708.933s @21268 change
+- #272: 708.967s @21269 first, 709.000s @21270 change, 709.533s @21286 change, 710.033s @21301 change, 710.500s @21315 change, 710.567s @21317 change
+- #273: 710.600s @21318 first, 710.700s @21321 change, 711.333s @21340 change, 711.833s @21355 change, 712.667s @21380 change
+- #274: 712.700s @21381 first, 713.033s @21391 change, 713.400s @21402 change, 713.933s @21418 change, 714.333s @21430 change, 714.733s @21442 change, 714.900s @21447 change, 715.000s @21450 change
+- #275: 715.033s @21451 first, 715.200s @21456 change, 715.633s @21469 change, 718.100s @21543 change
+- #276: 718.133s @21544 first, 718.333s @21550 change, 718.867s @21566 change, 719.367s @21581 change, 719.600s @21588 change, 719.667s @21590 change
+- #277: 719.700s @21591 first, 720.200s @21606 change, 720.500s @21615 change, 720.900s @21627 change, 721.433s @21643 change, 721.867s @21656 change, 723.500s @21705 change
+- #278: 723.533s @21706 first, 723.567s @21707 change, 723.600s @21708 change, 725.533s @21766 change
+- #279: 725.567s @21767 first, 725.600s @21768 change, 725.667s @21770 change, 728.333s @21850 change
+- #280: 728.367s @21851 first, 728.400s @21852 change, 728.467s @21854 change, 729.433s @21883 change, 729.500s @21885 change, 731.867s @21956 change
+- #281: 731.900s @21957 first, 731.933s @21958 change, 732.000s @21960 change, 732.567s @21977 change, 732.900s @21987 change, 733.100s @21993 change, 733.600s @22008 change, 734.100s @22023 change, 734.433s @22033 change, 734.600s @22038 change
+- #282: 734.633s @22039 first, 735.033s @22051 change, 735.733s @22072 change, 735.800s @22074 change, 738.300s @22149 change
+- #283: 738.333s @22150 first, 738.367s @22151 change, 738.467s @22154 change, 738.833s @22165 change, 739.333s @22180 change, 739.533s @22186 change, 740.167s @22205 change, 740.267s @22208 change
+- #284: 740.300s @22209 first, 740.633s @22219 change, 741.767s @22253 change, 741.900s @22257 change, 741.967s @22259 change
+- #285: 742.000s @22260 first, 742.167s @22265 change, 742.467s @22274 change
+- #286: 742.500s @22275 first, 743.233s @22297 change, 743.867s @22316 change, 744.300s @22329 change, 744.333s @22330 change, 744.400s @22332 change
+- #287: 744.433s @22333 first, 744.933s @22348 change, 745.333s @22360 change, 745.600s @22368 change, 745.833s @22375 change, 746.633s @22399 change, 746.867s @22406 change, 746.967s @22409 change
+- #288: 747.000s @22410 first, 747.400s @22422 change, 751.700s @22551 change, 751.800s @22554 change, 752.100s @22563 change
+- #289: 752.133s @22564 first, 752.333s @22570 change, 752.567s @22577 change, 752.867s @22586 change, 752.900s @22587 change, 752.967s @22589 change, 753.300s @22599 change, 754.167s @22625 change, 754.567s @22637 change, 754.833s @22645 change, 755.333s @22660 change
+- #290: 755.367s @22661 first, 755.400s @22662 change, 755.433s @22663 change, 757.267s @22718 change
+- #291: 757.300s @22719 first, 757.400s @22722 change, 757.833s @22735 change, 759.567s @22787 change, 759.867s @22796 change, 759.933s @22798 change
+- #292: 759.967s @22799 first, 760.367s @22811 change, 760.467s @22814 change, 760.700s @22821 change, 760.967s @22829 change, 761.000s @22830 change, 761.400s @22842 change, 762.000s @22860 change, 762.333s @22870 change, 762.400s @22872 change
+- #293: 762.433s @22873 first, 762.667s @22880 change, 763.867s @22916 change, 764.133s @22924 change, 764.633s @22939 change
+- #294: 764.667s @22940 first, 764.700s @22941 change, 764.767s @22943 change, 766.667s @23000 change
+- #295: 766.700s @23001 first, 766.733s @23002 change, 766.767s @23003 change, 767.333s @23020 change, 767.633s @23029 change, 770.267s @23108 change
+- #296: 770.300s @23109 first, 770.467s @23114 change, 770.567s @23117 change, 770.700s @23121 change, 770.800s @23124 change
+- #297: 770.833s @23125 first, 771.167s @23135 change, 771.367s @23141 change, 771.567s @23147 change, 771.700s @23151 change, 772.167s @23165 change, 772.367s @23171 change, 772.700s @23181 change, 773.000s @23190 change, 773.133s @23194 change, 773.267s @23198 change, 773.333s @23200 change
+- #298: 773.367s @23201 first, 773.600s @23208 change, 773.667s @23210 change, 774.067s @23222 change, 774.567s @23237 change, 776.133s @23284 change
+- #299: 776.167s @23285 first, 776.267s @23288 change, 778.233s @23347 change
+- #300: 778.267s @23348 first, 778.300s @23349 change, 778.333s @23350 change, 780.767s @23423 change
+- #301: 780.800s @23424 first, 781.167s @23435 change, 783.100s @23493 change
+- #302: 783.133s @23494 first, 783.467s @23504 change, 784.833s @23545 change
+- #303: 784.867s @23546 first, 785.367s @23561 change, 785.867s @23576 change, 786.033s @23581 change, 787.667s @23630 change
+- #304: 787.700s @23631 first, 788.067s @23642 change, 789.933s @23698 change, 790.133s @23704 change, 790.833s @23725 change, 791.200s @23736 change, 791.400s @23742 change, 791.500s @23745 change, 792.167s @23765 change, 792.233s @23767 change, 792.300s @23769 change
+- #305: 792.333s @23770 first, 792.500s @23775 change, 792.800s @23784 change, 793.100s @23793 change, 794.433s @23833 change, 794.833s @23845 change, 795.067s @23852 change, 797.167s @23915 change, 797.833s @23935 change, 798.233s @23947 change
+- #306: 798.267s @23948 first, 798.300s @23949 change, 798.833s @23965 change, 799.333s @23980 change, 799.633s @23989 change, 799.800s @23994 change, 800.333s @24010 change, 800.833s @24025 change, 801.400s @24042 change, 801.467s @24044 change
+- #307: 801.500s @24045 first, 801.533s @24046 change, 801.600s @24048 change, 801.767s @24053 change, 802.300s @24069 change, 802.733s @24082 change, 802.933s @24088 change, 803.067s @24092 change, 803.200s @24096 change
+- #308: 803.233s @24097 first, 803.600s @24108 change, 804.433s @24133 change, 804.500s @24135 change, 805.200s @24156 change, 805.633s @24169 change, 806.067s @24182 change, 806.467s @24194 change, 806.533s @24196 change
+- #309: 806.567s @24197 first, 806.700s @24201 change, 807.333s @24220 change, 808.000s @24240 change, 808.867s @24266 change
+- #310: 808.900s @24267 first, 808.933s @24268 change, 809.000s @24270 change, 810.067s @24302 change, 810.200s @24306 change, 811.833s @24355 change
+- #311: 811.867s @24356 first, 812.000s @24360 change, 812.167s @24365 change, 812.267s @24368 change, 812.667s @24380 change, 812.733s @24382 change, 814.967s @24449 change
+- #312: 815.000s @24450 first, 815.033s @24451 change, 815.067s @24452 change, 817.500s @24525 change
+- #313: 817.533s @24526 first
+- #314: 820.400s @24612 first
+- #315: 821.267s @24638 first, 821.367s @24641 change, 822.433s @24673 change
+- #316: 822.467s @24674 first, 822.500s @24675 change, 822.533s @24676 change, 823.233s @24697 change, 823.667s @24710 change, 823.867s @24716 change, 824.133s @24724 change, 824.200s @24726 change
+- #317: 824.233s @24727 first, 825.433s @24763 change, 825.467s @24764 change, 825.500s @24765 change
+- #318: 825.533s @24766 first, 825.900s @24777 change, 826.467s @24794 change, 826.767s @24803 change, 829.467s @24884 change
+- #319: 829.500s @24885 first, 829.533s @24886 change, 829.600s @24888 change, 832.300s @24969 change
+- #320: 832.333s @24970 first, 834.433s @25033 change, 834.467s @25034 change, 834.533s @25036 change
+- #321: 834.567s @25037 first, 834.733s @25042 change, 837.033s @25111 change, 837.200s @25116 change, 855.867s @25676 change, 856.000s @25680 change, 856.067s @25682 change
+- #322: 856.100s @25683 first, 856.333s @25690 change, 856.500s @25695 change
