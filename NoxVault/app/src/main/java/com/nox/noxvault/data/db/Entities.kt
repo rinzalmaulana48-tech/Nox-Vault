@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.nox.noxvault.model.FrameKind
+import com.nox.noxvault.model.Framing
 
 /** Satu game. sourceKey = nama paket untuk Android, URI dokumen untuk ROM. */
 @Entity(
@@ -65,7 +67,28 @@ data class GameEntity(
     // Sejak versi 6
     /** Title ID game PS Vita (misalnya "PCSE00120") untuk Vita3K. */
     val titleId: String? = null,
+    // Sejak versi 7: nama dan posisi gambar pilihan pengguna
+    /** Nama yang diketik pengguna. Selama terisi, pemindaian ulang tidak mengganti judul. */
+    val customTitle: String? = null,
+    @ColumnInfo(defaultValue = "1") val coverZoom: Float = 1f,
+    @ColumnInfo(defaultValue = "0") val coverX: Float = 0f,
+    @ColumnInfo(defaultValue = "0") val coverY: Float = 0f,
+    @ColumnInfo(defaultValue = "1") val bgZoom: Float = 1f,
+    @ColumnInfo(defaultValue = "0") val bgX: Float = 0f,
+    @ColumnInfo(defaultValue = "0") val bgY: Float = 0f,
+    @ColumnInfo(defaultValue = "1") val logoZoom: Float = 1f,
+    @ColumnInfo(defaultValue = "-1") val logoX: Float = -1f,
+    @ColumnInfo(defaultValue = "0") val logoY: Float = 0f,
 ) {
+    val coverFrame: Framing get() = Framing(coverZoom, coverX, coverY)
+    val bgFrame: Framing get() = Framing(bgZoom, bgX, bgY)
+    val logoFrame: Framing get() = Framing(logoZoom, logoX, logoY)
+    fun frame(kind: FrameKind): Framing = when (kind) {
+        FrameKind.COVER -> coverFrame
+        FrameKind.BACKGROUND -> bgFrame
+        FrameKind.LOGO -> logoFrame
+    }
+
     val cover: String? get() = customCover ?: coverUrl
     /** Logo yang dipakai, null kalau game ini memakai judul teks. */
     val logo: String? get() = if (hideLogo) null else customLogo ?: logoUrl

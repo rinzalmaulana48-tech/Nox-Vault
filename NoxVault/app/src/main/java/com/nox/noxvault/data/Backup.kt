@@ -20,6 +20,8 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import com.nox.noxvault.i18n.tr
+import com.nox.noxvault.model.FrameKind
+import com.nox.noxvault.model.Framing
 
 data class BackupSummary(val games: Int, val collections: Int, val images: Int)
 
@@ -61,10 +63,15 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
             image(g.customLogo, "${g.id}-logo")?.let { o.put("logo", it) }
             if (g.hideLogo) o.put("hideLogo", true)
             g.customVideo?.takeIf { it.startsWith("http") }?.let { o.put("video", it) }
+            g.customTitle?.let { o.put("title", it) }
+            FrameKind.entries.forEach { kind ->
+                val f = g.frame(kind)
+                if (f != Framing.default(kind)) o.put("frame_${kind.name.lowercase()}", JSONArray().put(f.zoom.toDouble()).put(f.x.toDouble()).put(f.y.toDouble()))
+            }
             // Simpan hanya game yang punya data pengguna.
             if (g.isFavorite || g.playMinutes > 0 || g.playCount > 0 ||
                 o.has("cover") || o.has("background") ||
-                o.has("logo") || g.hideLogo
+                o.has("logo") || g.hideLogo || o.has("title") || o.keys().asSequence().any { it.startsWith("frame_") }
             ) {
                 gameArr.put(o)
             }
@@ -184,6 +191,16 @@ class BackupManager(private val context: Context, private val db: AppDatabase, p
                     o.optString("video").ifBlank { null },
                     o.optString("logo").ifBlank { null }, o.optBoolean("hideLogo"),
                 )
+                o.optString("title").ifBlank { null }?.let { db.gameDao().setTitle(g.id, it, it) }
+                FrameKind.entries.forEach { kind ->
+                    val a = o.optJSONArray("frame_${kind.name.lowercase()}") ?: return@forEach
+                    val f = Framing(a.optDouble(0, 1.0).toFloat(), a.optDouble(1, 0.0).toFloat(), a.optDouble(2, 0.0).toFloat()).clamped(kind)
+                    when (kind) {
+                        FrameKind.COVER -> db.gameDao().setCoverFrame(g.id, f.zoom, f.x, f.y)
+                        FrameKind.BACKGROUND -> db.gameDao().setBackgroundFrame(g.id, f.zoom, f.x, f.y)
+                        FrameKind.LOGO -> db.gameDao().setLogoFrame(g.id, f.zoom, f.x, f.y)
+                    }
+                }
             }
             // Koleksi dicocokkan dari nama. Anggota yang belum ada menunggu.
             val existing = db.collectionDao().getAll().associateBy { it.name }.toMutableMap()

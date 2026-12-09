@@ -195,6 +195,24 @@ class ScreenshotTest {
         shot("04-detail")
         rule.onAllNodes(hasText("Pakai teks")).onFirst().performScrollTo()
         shot("04b-detail-logo")
+        // 0.6: atur posisi sampul, latar, dan logo. Dialog ganti nama diuji di RenameDialogTest.
+        rule.onAllNodes(hasText("Atur sampul") and hasClickAction()).onFirst().performScrollTo().performClick()
+        repeat(4) { click("Perbesar") }
+        repeat(3) { click("Kanan") }
+        shot("04d-atur-sampul")
+        click("Simpan")
+        rule.onAllNodes(hasText("Atur latar") and hasClickAction()).onFirst().performScrollTo().performClick()
+        repeat(3) { click("Perbesar") }
+        repeat(2) { click("Atas") }
+        shot("04e-atur-latar")
+        click("Simpan")
+        rule.onAllNodes(hasText("Atur logo") and hasClickAction()).onFirst().performScrollTo().performClick()
+        click("Tengah")
+        repeat(3) { click("Perkecil") }
+        shot("04f-atur-logo")
+        click("Simpan")
+        rule.onAllNodes(hasText("Main") and hasClickAction()).onFirst().performScrollTo()
+        shot("04g-detail-setelah-diatur")
         rule.onAllNodes(hasText("Ganti emulator") and hasClickAction()).onFirst().performScrollTo().performClick()
         shot("05-pengaturan-console")
         click("Tambah ROM")

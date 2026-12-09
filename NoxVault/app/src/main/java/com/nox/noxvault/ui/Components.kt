@@ -228,6 +228,10 @@ fun GameCover(
     round: Boolean = false,
     /** Untuk gambar mini di samping judul: tanpa sampul cukup label platform di tengah. */
     thumb: Boolean = false,
+    /** Posisi gambar. Bawaan: yang disimpan untuk game ini. Editor posisi mengisi nilai sementara. */
+    frame: com.nox.noxvault.model.Framing = game.coverFrame,
+    /** Dipanggil dengan ukuran asli gambar setelah dimuat (untuk editor posisi). */
+    onImageSize: ((androidx.compose.ui.geometry.Size) -> Unit)? = null,
 ) {
     val c = Nox.colors
     Box(modifier.background(c.surface2)) {
@@ -276,8 +280,10 @@ fun GameCover(
         val cover = game.cover
         if (cover != null) {
             val context = androidx.compose.ui.platform.LocalContext.current
-            val model = remember(cover, loadSizePx) {
-                if (loadSizePx <= 0) cover else coil.request.ImageRequest.Builder(context).data(cover).size(loadSizePx).build()
+            // Sampul yang diperbesar diunduh lebih tajam, sampai 2048 piksel.
+            val sizePx = if (loadSizePx <= 0) 0 else (loadSizePx * frame.zoom).toInt().coerceAtMost(maxOf(loadSizePx, 2048))
+            val model = remember(cover, sizePx) {
+                if (sizePx <= 0) cover else coil.request.ImageRequest.Builder(context).data(cover).size(sizePx).build()
             }
             val whole = !LocalCoverStyle.current.fill && !round && !thumb
             if (whole) {
@@ -293,7 +299,9 @@ fun GameCover(
             coil.compose.AsyncImage(
                 model = model,
                 contentDescription = tr("Sampul ${game.title}", "${game.title} cover"),
-                contentScale = if (whole) androidx.compose.ui.layout.ContentScale.Fit else androidx.compose.ui.layout.ContentScale.Crop,
+                contentScale = ZoomScale(frame.zoom, fit = whole),
+                alignment = frame.alignment(),
+                onSuccess = if (onImageSize == null) null else { st -> onImageSize(st.painter.intrinsicSize) },
                 modifier = Modifier.fillMaxSize(),
             )
         }

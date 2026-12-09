@@ -2,7 +2,13 @@
 
 Launcher game Android untuk layar landscape. Satu tempat untuk game Android yang terpasang dan game konsol yang dijalankan lewat emulator.
 
-Versi: 0.5.2
+Versi: 0.6.0
+
+## Yang baru di 0.6.0
+
+- **Ganti nama game.** Tahan game lalu pilih Ganti nama, atau buka Detail > Ganti nama. Hanya nama di NoxVault yang berubah; file ROM dan aplikasinya tidak disentuh. Nama baru tetap dipakai setelah pindai ulang dan ikut disimpan di cadangan. "Pakai nama asli" mengembalikan nama dari file atau label aplikasi.
+- **Atur posisi dan ukuran gambar.** Di Detail ada Atur sampul, Atur latar, dan Atur logo. Geser gambar dengan jari dan cubit untuk memperbesar, atau pakai tombol Perbesar, Perkecil, Kiri, Kanan, Atas, Bawah (bisa dengan gamepad). Logo bisa diperkecil, diperbesar, dan diratakan kiri, tengah, atau kanan. Atur ulang mengembalikan posisi bawaan.
+- Pengaturan posisi berlaku di semua tampilan (Galeri, Grid, Gelembung, Daftar, Rak, Cari, Detail, dan latar beranda) dan ikut disimpan di cadangan. Kalau sampul, latar, atau logo diganti dengan gambar lain, posisinya kembali ke bawaan karena gambar baru punya bentuk berbeda.
 
 ## Yang baru di 0.5.2
 

@@ -79,6 +79,8 @@ private fun AppContent(vm: LauncherViewModel, screen: Screen, message: UiMessage
         GameMenuHost(vm)
         CollectionDialogHost(vm)
         OnlineImagesHost(vm)
+        RenameDialogHost(vm)
+        FrameEditorHost(vm)
     }
 }
 

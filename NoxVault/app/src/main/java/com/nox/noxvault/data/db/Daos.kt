@@ -89,6 +89,21 @@ interface GameDao {
     @Query("UPDATE games SET hideLogo = :hide WHERE id = :id")
     suspend fun setHideLogo(id: Long, hide: Boolean)
 
+    @Query("UPDATE games SET title = :title, customTitle = :custom WHERE id = :id")
+    suspend fun setTitle(id: Long, title: String, custom: String?)
+
+    @Query("UPDATE games SET titleId = NULL WHERE id = :id")
+    suspend fun clearTitleId(id: Long)
+
+    @Query("UPDATE games SET coverZoom = :zoom, coverX = :x, coverY = :y WHERE id = :id")
+    suspend fun setCoverFrame(id: Long, zoom: Float, x: Float, y: Float)
+
+    @Query("UPDATE games SET bgZoom = :zoom, bgX = :x, bgY = :y WHERE id = :id")
+    suspend fun setBackgroundFrame(id: Long, zoom: Float, x: Float, y: Float)
+
+    @Query("UPDATE games SET logoZoom = :zoom, logoX = :x, logoY = :y WHERE id = :id")
+    suspend fun setLogoFrame(id: Long, zoom: Float, x: Float, y: Float)
+
     @Query("SELECT COUNT(*) FROM games WHERE artCheckedAt IS NULL OR artVersion < :version")
     fun observePendingArt(version: Int): Flow<Int>
 }

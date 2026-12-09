@@ -13,8 +13,8 @@ android {
         applicationId = "com.nox.noxvault"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.5.2"
+        versionCode = 8
+        versionName = "0.6.0"
     }
 
     // Kunci debug milik proyek (kata sandi bawaan Android "android"), bukan kunci rilis Play Store.

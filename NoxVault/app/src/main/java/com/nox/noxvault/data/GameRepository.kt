@@ -15,6 +15,8 @@ import com.nox.noxvault.data.db.GameEntity
 import com.nox.noxvault.data.db.PlatformSettingEntity
 import com.nox.noxvault.data.db.RomFolderEntity
 import com.nox.noxvault.model.Emulators
+import com.nox.noxvault.model.FrameKind
+import com.nox.noxvault.model.Framing
 import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.rom.RomRules
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +60,7 @@ class GameRepository(
         val existing = games.byPlatform(Platforms.ANDROID_ID).associateBy { it.sourceKey }
         val now = System.currentTimeMillis()
         val rows = wanted.map { app ->
-            existing[app.packageName]?.copy(title = app.label) ?: GameEntity(
+            existing[app.packageName]?.let { it.copy(title = it.customTitle ?: app.label) } ?: GameEntity(
                 platformId = Platforms.ANDROID_ID,
                 sourceKey = app.packageName,
                 title = app.label,
@@ -175,7 +177,9 @@ class GameRepository(
             } else {
                 null
             }
-            val title = vita?.title ?: if (platform.usesTitleId && old != null && old.fileName == rom.fileName) old.title else RomRules.cleanTitle(rom.fileName, rom.parentName)
+            val title = old?.customTitle
+                ?: vita?.title
+                ?: if (platform.usesTitleId && old != null && old.fileName == rom.fileName) old.title else RomRules.cleanTitle(rom.fileName, rom.parentName)
             val titleId = vita?.titleId ?: old?.titleId
             old?.copy(
                 title = title, romDocId = rom.documentId, fileName = rom.fileName,
@@ -241,15 +245,49 @@ class GameRepository(
      * Simpan sampul/latar pilihan pengguna: URI galeri (izinnya dibuat permanen supaya tetap terbaca setelah restart)
      * atau alamat gambar online yang dipilih dari LaunchBox/GameTDB.
      */
+    /** Gambar baru memakai posisi bawaan lagi: posisi gambar lama belum tentu cocok. */
     suspend fun setCustomImage(id: Long, value: String?, background: Boolean) = withContext(Dispatchers.IO) {
         persist(value)
-        if (background) games.setCustomBackground(id, value) else games.setCustomCover(id, value)
+        db.withTransaction {
+            if (background) games.setCustomBackground(id, value) else games.setCustomCover(id, value)
+            setFrameNow(id, if (background) FrameKind.BACKGROUND else FrameKind.COVER, null)
+        }
     }
 
     suspend fun setCustomLogo(id: Long, value: String?) = withContext(Dispatchers.IO) {
         persist(value)
-        games.setCustomLogo(id, value)
-        if (value != null) games.setHideLogo(id, false)
+        db.withTransaction {
+            games.setCustomLogo(id, value)
+            if (value != null) games.setHideLogo(id, false)
+            setFrameNow(id, FrameKind.LOGO, null)
+        }
+    }
+
+    /** Simpan posisi dan ukuran gambar. null = kembali ke posisi bawaan. */
+    suspend fun setFrame(id: Long, kind: FrameKind, frame: Framing?) = withContext(Dispatchers.IO) { setFrameNow(id, kind, frame) }
+
+    private suspend fun setFrameNow(id: Long, kind: FrameKind, frame: Framing?) {
+        val f = (frame ?: Framing.default(kind)).clamped(kind)
+        when (kind) {
+            FrameKind.COVER -> games.setCoverFrame(id, f.zoom, f.x, f.y)
+            FrameKind.BACKGROUND -> games.setBackgroundFrame(id, f.zoom, f.x, f.y)
+            FrameKind.LOGO -> games.setLogoFrame(id, f.zoom, f.x, f.y)
+        }
+    }
+
+    /**
+     * Ganti nama game. null atau teks kosong = kembali ke nama dari file atau aplikasi;
+     * nama aslinya dibaca lagi saat pemindaian berikutnya.
+     */
+    suspend fun renameGame(game: GameEntity, name: String?) = withContext(Dispatchers.IO) {
+        val clean = name?.trim()?.replace(Regex("\\s+"), " ")?.take(120)?.ifEmpty { null }
+        if (clean != null) {
+            games.setTitle(game.id, clean, clean)
+        } else {
+            val original = game.fileName?.let { RomRules.cleanTitle(it) } ?: game.title
+            games.setTitle(game.id, original, null)
+            if (game.titleId != null) games.clearTitleId(game.id)
+        }
     }
 
     suspend fun setHideLogo(id: Long, hide: Boolean) = withContext(Dispatchers.IO) { games.setHideLogo(id, hide) }

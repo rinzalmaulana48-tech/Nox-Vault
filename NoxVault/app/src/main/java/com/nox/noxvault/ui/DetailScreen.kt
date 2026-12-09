@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nox.noxvault.R
+import com.nox.noxvault.model.FrameKind
 import com.nox.noxvault.model.Platforms
 import com.nox.noxvault.ui.theme.Nox
 import com.nox.noxvault.ui.theme.NoxFonts
@@ -116,6 +117,7 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
                     icon = if (game.isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star,
                 )
                 NoxButton(tr("Koleksi", "Collections"), onClick = { vm.openCollections(game.id) }, icon = R.drawable.ic_collection)
+                NoxButton(tr("Ganti nama", "Rename"), onClick = { vm.openRename(game.id) }, icon = R.drawable.ic_edit)
                 game.videoUrl?.let { url ->
                     NoxButton(tr("Tonton trailer", "Watch trailer"), onClick = { vm.openUrl(url, context) }, icon = R.drawable.ic_video)
                 }
@@ -172,6 +174,12 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
                 if (game.customBackground != null) {
                     NoxButton(tr("Pakai latar otomatis", "Use automatic background"), onClick = { vm.setCustomImage(game, null, background = true) })
                 }
+                if (game.cover != null) {
+                    NoxButton(tr("Atur sampul", "Adjust cover"), onClick = { vm.openFrameEditor(game.id, FrameKind.COVER) }, icon = R.drawable.ic_crop)
+                }
+                if (backgroundOf(game) != null) {
+                    NoxButton(tr("Atur latar", "Adjust background"), onClick = { vm.openFrameEditor(game.id, FrameKind.BACKGROUND) }, icon = R.drawable.ic_crop)
+                }
                 NoxButton(tr("Cari gambar online", "Find images online"), onClick = { vm.openOnlineImages(game) }, icon = R.drawable.ic_search)
                 NoxButton(tr("Cari ulang gambar", "Search images again"), onClick = { vm.refetchArt(game) }, icon = R.drawable.ic_refresh)
             }
@@ -194,6 +202,9 @@ fun DetailScreen(vm: LauncherViewModel, gameId: Long) {
                 NoxButton(tr("Ganti logo", "Change logo"), onClick = { pick { logoPicker.launch(arrayOf("image/*")) } }, icon = R.drawable.ic_image)
                 if (game.customLogo != null) {
                     NoxButton(tr("Pakai logo otomatis", "Use automatic logo"), onClick = { vm.setLogo(game, null) })
+                }
+                if (game.logo != null && titleLogo) {
+                    NoxButton(tr("Atur logo", "Adjust logo"), onClick = { vm.openFrameEditor(game.id, FrameKind.LOGO) }, icon = R.drawable.ic_crop)
                 }
                 if (game.customLogo != null || game.logoUrl != null) {
                     if (game.hideLogo) {

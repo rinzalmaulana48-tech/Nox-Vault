@@ -21,6 +21,8 @@ import com.nox.noxvault.launch.LaunchPlan
 import com.nox.noxvault.launch.LaunchPlanner
 import com.nox.noxvault.launch.LaunchResult
 import com.nox.noxvault.launch.RomRef
+import com.nox.noxvault.model.FrameKind
+import com.nox.noxvault.model.Framing
 import com.nox.noxvault.model.Emulator
 import com.nox.noxvault.model.Emulators
 import com.nox.noxvault.model.Platform
@@ -551,6 +553,83 @@ class LauncherViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.setHideLogo(game.id, text)
             notify(if (text) tr("${game.title} memakai judul teks.", "${game.title} now uses a text title.") else tr("${game.title} memakai logo.", "${game.title} now uses its logo."))
+        }
+    }
+
+    // Ganti nama
+
+    /** Game yang dialog ganti namanya sedang terbuka. */
+    private val _renameGame = MutableStateFlow<Long?>(null)
+    val renameGame = _renameGame.asStateFlow()
+
+    fun openRename(gameId: Long) {
+        _menuGame.value = null
+        _renameGame.value = gameId
+        sfx(Sfx.SELECT)
+    }
+
+    fun closeRename() {
+        if (_renameGame.value != null) sfx(Sfx.BACK)
+        _renameGame.value = null
+    }
+
+    /** [name] null atau kosong = pakai lagi nama dari file atau aplikasi. */
+    fun rename(game: GameEntity, name: String?) {
+        val clean = name?.trim()?.ifEmpty { null }
+        _renameGame.value = null
+        if (clean == game.title && game.customTitle != null) return
+        viewModelScope.launch {
+            repo.renameGame(game, clean)
+            if (clean == null) {
+                notify(tr("Nama ${game.title} dikembalikan ke nama aslinya.", "${game.title} is back to its original name."))
+                // Nama asli dibaca lagi dari file (atau label aplikasi) lewat pemindaian.
+                if (game.platformId == Platforms.ANDROID_ID) repo.refreshAndroidGames() else rescan(game.platformId)
+            } else {
+                notify(tr("Nama diganti menjadi $clean.", "Renamed to $clean."))
+            }
+            // Game yang belum punya sampul dicari ulang memakai nama barunya.
+            if (game.customCover == null && game.coverUrl == null) {
+                repo.resetArt(game.id)
+                Jobs.fetchArt(getApplication())
+            }
+        }
+    }
+
+    // Atur posisi gambar
+
+    data class FrameEdit(val gameId: Long, val kind: FrameKind)
+
+    private val _frameEdit = MutableStateFlow<FrameEdit?>(null)
+    val frameEdit = _frameEdit.asStateFlow()
+
+    fun openFrameEditor(gameId: Long, kind: FrameKind) {
+        _menuGame.value = null
+        _frameEdit.value = FrameEdit(gameId, kind)
+        sfx(Sfx.SELECT)
+    }
+
+    fun closeFrameEditor() {
+        if (_frameEdit.value != null) sfx(Sfx.BACK)
+        _frameEdit.value = null
+    }
+
+    /** [frame] null = kembali ke posisi bawaan. */
+    fun saveFrame(game: GameEntity, kind: FrameKind, frame: Framing?) {
+        _frameEdit.value = null
+        viewModelScope.launch {
+            repo.setFrame(game.id, kind, frame)
+            val what = when (kind) {
+                FrameKind.COVER -> tr("sampul", "cover")
+                FrameKind.BACKGROUND -> tr("latar", "background")
+                FrameKind.LOGO -> "logo"
+            }
+            notify(
+                if (frame == null) {
+                    tr("Posisi $what ${game.title} dikembalikan.", "${game.title} $what position reset.")
+                } else {
+                    tr("Posisi $what ${game.title} disimpan.", "${game.title} $what position saved.")
+                },
+            )
         }
     }
 

@@ -77,6 +77,7 @@ fun GameMenu(vm: LauncherViewModel, game: GameEntity) {
                     if (game.isFavorite) tr("Hapus dari favorit", "Remove from favorites") else tr("Tambah ke favorit", "Add to favorites"),
                 ) { vm.toggleFavorite(game.id) }
                 MenuItem(R.drawable.ic_collection, tr("Koleksi", "Collections")) { vm.openCollections(game.id) }
+                MenuItem(R.drawable.ic_edit, tr("Ganti nama", "Rename")) { vm.openRename(game.id) }
                 game.videoUrl?.let { url ->
                     MenuItem(R.drawable.ic_video, tr("Tonton trailer", "Watch trailer")) {
                         vm.closeMenu()

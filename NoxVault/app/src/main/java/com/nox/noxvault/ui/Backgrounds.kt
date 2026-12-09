@@ -31,6 +31,7 @@ import coil.size.Size as CoilSize
 import coil.transform.Transformation
 import kotlinx.coroutines.delay
 import com.nox.noxvault.data.db.GameEntity
+import com.nox.noxvault.model.Framing
 import com.nox.noxvault.settings.BackgroundEffect
 import com.nox.noxvault.settings.BackgroundMode
 import com.nox.noxvault.settings.BackgroundTone
@@ -76,11 +77,14 @@ fun ScreenBackground(vm: LauncherViewModel, game: GameEntity?, dim: Boolean = fa
     val preset by vm.settings.backgroundPreset.flow.collectAsStateWithLifecycle()
     val customUri by vm.settings.backgroundUri.flow.collectAsStateWithLifecycle()
     val look = rememberBackgroundLook(vm)
-    val target: String? = game?.customBackground ?: when (mode) {
+    val url: String? = game?.customBackground ?: when (mode) {
         BackgroundMode.GAME -> game?.artUrl ?: game?.cover
         BackgroundMode.CUSTOM -> customUri.ifBlank { null }
         BackgroundMode.PRESET -> null
     }
+    // Posisi pilihan pengguna hanya berlaku untuk gambar milik game itu, bukan latar umum.
+    val fromGame = game != null && (game.customBackground != null || mode == BackgroundMode.GAME)
+    val target: BackgroundShot? = url?.let { BackgroundShot(it, if (fromGame) game!!.bgFrame else Framing.BACKGROUND_DEFAULT) }
     // Saat game digeser cepat, latar baru ganti setelah berhenti sebentar. Tanpa ini tiap game
     // yang dilewati memicu unduh gambar dan animasi pudar, dan itu yang terasa patah-patah.
     var shown by remember { mutableStateOf(target) }
@@ -99,13 +103,16 @@ fun ScreenBackground(vm: LauncherViewModel, game: GameEntity?, dim: Boolean = fa
     }
     val c = Nox.colors
     Box(Modifier.fillMaxSize().background(c.bg)) {
-        Crossfade(targetState = shown, animationSpec = tween(300), label = "latar") { url ->
-            if (url == null) PresetBackground(preset, Modifier.fillMaxSize()) else BackgroundImage(url, look, Modifier.fillMaxSize())
+        Crossfade(targetState = shown, animationSpec = tween(300), label = "latar") { shot ->
+            if (shot == null) PresetBackground(preset, Modifier.fillMaxSize()) else BackgroundImage(shot.url, look, Modifier.fillMaxSize(), shot.frame)
         }
         playing?.let { VideoLayer(vm, it, Modifier.fillMaxSize()) }
         Scrim(look.dim, dim)
     }
 }
+
+/** Gambar latar yang sedang tampil beserta posisinya. */
+data class BackgroundShot(val url: String, val frame: Framing)
 
 /** Lapisan pembaca: lebih pekat di bawah, tempat sampul dan teks info. */
 @Composable
@@ -131,7 +138,13 @@ fun Scrim(level: Float, extra: Boolean, modifier: Modifier = Modifier.fillMaxSiz
  * Warna diubah dengan ColorFilter saat digambar, tanpa membuat bitmap baru.
  */
 @Composable
-fun BackgroundImage(url: String, look: BackgroundLook, modifier: Modifier) {
+fun BackgroundImage(
+    url: String,
+    look: BackgroundLook,
+    modifier: Modifier,
+    frame: Framing = Framing.BACKGROUND_DEFAULT,
+    onImageSize: ((androidx.compose.ui.geometry.Size) -> Unit)? = null,
+) {
     val context = LocalContext.current
     val c = Nox.colors
     val request = remember(url, look.effect) {
@@ -153,7 +166,9 @@ fun BackgroundImage(url: String, look: BackgroundLook, modifier: Modifier) {
     AsyncImage(
         model = request,
         contentDescription = null,
-        contentScale = ContentScale.Crop,
+        contentScale = ZoomScale(frame.zoom),
+        alignment = frame.alignment(),
+        onSuccess = if (onImageSize == null) null else { st -> onImageSize(st.painter.intrinsicSize) },
         filterQuality = if (look.effect == BackgroundEffect.PIXEL) FilterQuality.None else FilterQuality.Low,
         colorFilter = filter,
         modifier = modifier.then(
